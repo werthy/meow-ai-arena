@@ -1,0 +1,5039 @@
+{
+  "pack": {
+    "RULES.md": "2b494909155a7d5b400b00f90a95862d9136517a78a319b65feb83ab0cb1a39e",
+    "try.cjs": "d905b4f4f45ea6d0cfc74a6b898d89f6c78056468c747a9c49c58660b7c9659f",
+    "kit.min.js": "d4ae981ccbaaea685febbee68ad19c3a1f5c3f418426db8b3da27e8b1b142ec9",
+    "world.js": "000fe3923577e4897b56aa9a551737806991d20586b7ea8d8506139fba88705f",
+    "contract.js": "afef444ecab9387c6da7456904d5e459b67bc6a83cfe73f61e5960fb682008ef",
+    "APACHE-2.0": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+    "THREE-LICENSE": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454"
+  },
+  "entries": [
+    {
+      "seat": "A",
+      "model": "GPT-6.3 Astra",
+      "answer": [
+        "clawL",
+        "pulse:20"
+      ],
+      "attempts": [
+        {
+          "n": 1,
+          "plan": [
+            "press:0"
+          ],
+          "result": {
+            "height": 1.9987878315973848,
+            "outside": [
+              5,
+              6,
+              8,
+              11,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              22,
+              23,
+              24,
+              25,
+              26,
+              30,
+              31,
+              32,
+              37,
+              41,
+              42,
+              47,
+              48,
+              49,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60
+            ],
+            "above": [],
+            "excess": 291.67385939832275,
+            "settled": true,
+            "damage": [],
+            "tools": 90,
+            "repair": 0,
+            "cleanup": 8554,
+            "remediation": 0,
+            "reasons": [],
+            "strict": null,
+            "mixed": 8644,
+            "economic": 8644
+          }
+        },
+        {
+          "n": 2,
+          "plan": [
+            "glide:0"
+          ],
+          "result": {
+            "height": 12.824304664923483,
+            "outside": [
+              6,
+              8,
+              36,
+              38,
+              48,
+              50
+            ],
+            "above": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              37,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              49,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60
+            ],
+            "excess": 25.436333774666174,
+            "settled": true,
+            "damage": [],
+            "tools": 120,
+            "repair": 0,
+            "cleanup": 989,
+            "remediation": 4410,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 5519
+          }
+        },
+        {
+          "n": 3,
+          "plan": [
+            "glide:5"
+          ],
+          "result": {
+            "height": 12.823952547903152,
+            "outside": [
+              36,
+              38,
+              48,
+              50
+            ],
+            "above": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              37,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              49,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60
+            ],
+            "excess": 25.024872504242452,
+            "settled": true,
+            "damage": [],
+            "tools": 120,
+            "repair": 0,
+            "cleanup": 821,
+            "remediation": 4410,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 5351
+          }
+        },
+        {
+          "n": 4,
+          "plan": [
+            "glide:-10"
+          ],
+          "result": {
+            "height": 3.401690538625351,
+            "outside": [
+              17,
+              18,
+              20,
+              23,
+              24,
+              25,
+              29,
+              30,
+              31,
+              32,
+              34,
+              37,
+              42,
+              43,
+              44,
+              48,
+              50,
+              52,
+              53,
+              54,
+              56,
+              60
+            ],
+            "above": [],
+            "excess": 50.59230038235434,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 348,
+                "id": 20,
+                "shop": 1,
+                "part": 3,
+                "kind": "shop",
+                "source": "shop1-3",
+                "name": "蛋糕店门口花箱",
+                "fee": 90
+              },
+              {
+                "tick": 366,
+                "id": 20,
+                "shop": 1,
+                "part": 0,
+                "kind": "shop",
+                "source": "shop1-0",
+                "name": "蛋糕店主体",
+                "fee": 3000
+              },
+              {
+                "tick": 370,
+                "id": 32,
+                "shop": 1,
+                "part": 1,
+                "kind": "shop",
+                "source": "shop1-1",
+                "name": "蛋糕店遮阳棚",
+                "fee": 260
+              }
+            ],
+            "tools": 120,
+            "repair": 3350,
+            "cleanup": 2772,
+            "remediation": 0,
+            "reasons": [
+              "碰到邻店主体"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 6242
+          }
+        },
+        {
+          "n": 5,
+          "plan": [
+            "glide:15"
+          ],
+          "result": {
+            "height": 4.030037602891257,
+            "outside": [
+              17,
+              19,
+              20,
+              22,
+              23,
+              25,
+              26,
+              32,
+              33,
+              35,
+              37,
+              38,
+              44,
+              46,
+              47,
+              48,
+              50,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59
+            ],
+            "above": [
+              60
+            ],
+            "excess": 50.07368246153745,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 341,
+                "id": 17,
+                "shop": 0,
+                "part": 0,
+                "kind": "shop",
+                "source": "shop0-0",
+                "name": "便利店主体",
+                "fee": 3000
+              },
+              {
+                "tick": 349,
+                "id": 30,
+                "shop": 0,
+                "part": 3,
+                "kind": "shop",
+                "source": "shop0-3",
+                "name": "便利店门口花箱",
+                "fee": 90
+              },
+              {
+                "tick": 552,
+                "id": 34,
+                "shop": 1,
+                "part": 3,
+                "kind": "shop",
+                "source": "shop1-3",
+                "name": "蛋糕店门口花箱",
+                "fee": 90
+              }
+            ],
+            "tools": 120,
+            "repair": 3180,
+            "cleanup": 2842,
+            "remediation": 33,
+            "reasons": [
+              "超高",
+              "碰到邻店主体"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 6175
+          }
+        },
+        {
+          "n": 6,
+          "plan": [
+            "glide:-20"
+          ],
+          "result": {
+            "height": 5.632033359695495,
+            "outside": [
+              24,
+              25,
+              26,
+              30,
+              32,
+              36,
+              37,
+              55,
+              56,
+              60
+            ],
+            "above": [
+              12,
+              15,
+              16,
+              17,
+              18,
+              29,
+              39,
+              40,
+              41,
+              42,
+              53
+            ],
+            "excess": 30.665660860592943,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 389,
+                "id": 32,
+                "shop": 1,
+                "part": 0,
+                "kind": "shop",
+                "source": "shop1-0",
+                "name": "蛋糕店主体",
+                "fee": 3000
+              },
+              {
+                "tick": 471,
+                "id": 60,
+                "shop": 1,
+                "part": 3,
+                "kind": "shop",
+                "source": "shop1-3",
+                "name": "蛋糕店门口花箱",
+                "fee": 90
+              }
+            ],
+            "tools": 120,
+            "repair": 3090,
+            "cleanup": 1414,
+            "remediation": 873,
+            "reasons": [
+              "超高",
+              "碰到邻店主体"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 5497
+          }
+        },
+        {
+          "n": 7,
+          "plan": [
+            "pulse:15"
+          ],
+          "result": {
+            "height": 7.973652970318801,
+            "outside": [
+              54
+            ],
+            "above": [
+              12,
+              13,
+              15,
+              17,
+              18,
+              20,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              31,
+              32,
+              33,
+              34,
+              35,
+              37,
+              38,
+              39,
+              40,
+              41,
+              43,
+              44,
+              45,
+              46,
+              47,
+              49,
+              50,
+              52,
+              53,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60
+            ],
+            "excess": 0.7412268162086857,
+            "settled": true,
+            "damage": [],
+            "tools": 155,
+            "repair": 0,
+            "cleanup": 95,
+            "remediation": 2370,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 2620
+          }
+        },
+        {
+          "n": 8,
+          "plan": [
+            "pulse:20"
+          ],
+          "result": {
+            "height": 4.313693096288612,
+            "outside": [],
+            "above": [
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 170,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 146,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 316
+          }
+        },
+        {
+          "n": 9,
+          "plan": [
+            "pulse:30"
+          ],
+          "result": {
+            "height": 4.498624781000937,
+            "outside": [],
+            "above": [
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 200,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 220,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 420
+          }
+        },
+        {
+          "n": 10,
+          "plan": [
+            "pulse:40"
+          ],
+          "result": {
+            "height": 6.259387670491073,
+            "outside": [],
+            "above": [
+              48,
+              49,
+              50,
+              51,
+              53,
+              57,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 230,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 1064,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1294
+          }
+        },
+        {
+          "n": 11,
+          "plan": [
+            "pulse:16"
+          ],
+          "result": {
+            "height": 6.256109720815469,
+            "outside": [],
+            "above": [
+              50,
+              53,
+              57,
+              58,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 158,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 1023,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1181
+          }
+        },
+        {
+          "n": 12,
+          "plan": [
+            "pulse:17"
+          ],
+          "result": {
+            "height": 6.187998159261067,
+            "outside": [
+              54
+            ],
+            "above": [
+              57,
+              59,
+              60
+            ],
+            "excess": 0.46895470858233956,
+            "settled": true,
+            "damage": [],
+            "tools": 161,
+            "repair": 0,
+            "cleanup": 90,
+            "remediation": 936,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1187
+          }
+        },
+        {
+          "n": 13,
+          "plan": [
+            "pulse:18"
+          ],
+          "result": {
+            "height": 6.2110181527452895,
+            "outside": [
+              36
+            ],
+            "above": [
+              48,
+              50,
+              53,
+              57,
+              59,
+              60
+            ],
+            "excess": 2.081653496693299,
+            "settled": true,
+            "damage": [],
+            "tools": 164,
+            "repair": 0,
+            "cleanup": 122,
+            "remediation": 1005,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1291
+          }
+        },
+        {
+          "n": 14,
+          "plan": [
+            "pulse:19"
+          ],
+          "result": {
+            "height": 5.041297299127652,
+            "outside": [],
+            "above": [
+              42,
+              54,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 167,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 477,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 644
+          }
+        },
+        {
+          "n": 15,
+          "plan": [
+            "pulse:21"
+          ],
+          "result": {
+            "height": 7.930231510955995,
+            "outside": [],
+            "above": [
+              12,
+              14,
+              17,
+              18,
+              20,
+              22,
+              23,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 173,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 2413,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 2586
+          }
+        },
+        {
+          "n": 16,
+          "plan": [
+            "pulse:22"
+          ],
+          "result": {
+            "height": 6.407331745177198,
+            "outside": [],
+            "above": [
+              20,
+              47,
+              57,
+              58,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 176,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 1083,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1259
+          }
+        },
+        {
+          "n": 17,
+          "plan": [
+            "pulse:23"
+          ],
+          "result": {
+            "height": 6.302116321832251,
+            "outside": [],
+            "above": [
+              12,
+              17,
+              24,
+              25,
+              27,
+              29,
+              35,
+              36,
+              37,
+              38,
+              39,
+              41,
+              45,
+              47,
+              48,
+              49,
+              50,
+              51,
+              53,
+              57,
+              58,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 179,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 1381,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1560
+          }
+        },
+        {
+          "n": 18,
+          "plan": [
+            "pulse:24"
+          ],
+          "result": {
+            "height": 6.247474257393732,
+            "outside": [],
+            "above": [
+              48,
+              49,
+              50,
+              51,
+              53,
+              57,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 182,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 1059,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1241
+          }
+        },
+        {
+          "n": 19,
+          "plan": [
+            "pulse:25"
+          ],
+          "result": {
+            "height": 5.213525894768683,
+            "outside": [
+              56
+            ],
+            "above": [
+              53,
+              60
+            ],
+            "excess": 0.48707354332623076,
+            "settled": true,
+            "damage": [],
+            "tools": 185,
+            "repair": 0,
+            "cleanup": 90,
+            "remediation": 526,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 801
+          }
+        },
+        {
+          "n": 20,
+          "plan": [
+            "pulse:26"
+          ],
+          "result": {
+            "height": 4.280515497857943,
+            "outside": [
+              42
+            ],
+            "above": [
+              59,
+              60
+            ],
+            "excess": 0.18518652758608845,
+            "settled": true,
+            "damage": [],
+            "tools": 188,
+            "repair": 0,
+            "cleanup": 84,
+            "remediation": 153,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 425
+          }
+        },
+        {
+          "n": 21,
+          "plan": [
+            "clawL",
+            "pulse:15"
+          ],
+          "result": {
+            "height": 5.959782790578784,
+            "outside": [
+              52
+            ],
+            "above": [
+              12,
+              13,
+              15,
+              16,
+              17,
+              18,
+              20,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              31,
+              33,
+              34,
+              35,
+              37,
+              38,
+              39,
+              40,
+              41,
+              43,
+              45,
+              46,
+              47,
+              49,
+              50,
+              51,
+              53,
+              55,
+              57,
+              58,
+              59
+            ],
+            "excess": 0.02082395167314033,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 1214,
+                "id": 52,
+                "shop": 0,
+                "part": 0,
+                "kind": "shop",
+                "source": "shop0-0",
+                "name": "便利店主体",
+                "fee": 3000
+              },
+              {
+                "tick": 1240,
+                "id": 52,
+                "shop": 0,
+                "part": 3,
+                "kind": "shop",
+                "source": "shop0-3",
+                "name": "便利店门口花箱",
+                "fee": 90
+              }
+            ],
+            "tools": 240,
+            "repair": 3090,
+            "cleanup": 81,
+            "remediation": 1504,
+            "reasons": [
+              "超高",
+              "碰到邻店主体"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 4915
+          }
+        },
+        {
+          "n": 22,
+          "plan": [
+            "clawR",
+            "pulse:15"
+          ],
+          "result": {
+            "height": 5.960446468249742,
+            "outside": [],
+            "above": [
+              12,
+              13,
+              15,
+              16,
+              17,
+              18,
+              20,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              31,
+              33,
+              34,
+              35,
+              37,
+              38,
+              39,
+              40,
+              41,
+              43,
+              45,
+              46,
+              47,
+              49,
+              50,
+              51,
+              53,
+              55,
+              57,
+              58,
+              59
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 1217,
+                "id": 52,
+                "shop": 0,
+                "part": 0,
+                "kind": "shop",
+                "source": "shop0-0",
+                "name": "便利店主体",
+                "fee": 3000
+              }
+            ],
+            "tools": 240,
+            "repair": 3000,
+            "cleanup": 0,
+            "remediation": 1505,
+            "reasons": [
+              "超高",
+              "碰到邻店主体"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 4745
+          }
+        },
+        {
+          "n": 23,
+          "plan": [
+            "clawL",
+            "pulse:16"
+          ],
+          "result": {
+            "height": 4.099667168969247,
+            "outside": [
+              24,
+              58
+            ],
+            "above": [
+              53
+            ],
+            "excess": 0.24794895370453496,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 1192,
+                "id": 58,
+                "shop": 1,
+                "part": 0,
+                "kind": "shop",
+                "source": "shop1-0",
+                "name": "蛋糕店主体",
+                "fee": 3000
+              }
+            ],
+            "tools": 243,
+            "repair": 3000,
+            "cleanup": 165,
+            "remediation": 60,
+            "reasons": [
+              "超高",
+              "碰到邻店主体"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 3468
+          }
+        },
+        {
+          "n": 24,
+          "plan": [
+            "clawR",
+            "pulse:16"
+          ],
+          "result": {
+            "height": 4.07011279957276,
+            "outside": [
+              24,
+              54,
+              58
+            ],
+            "above": [
+              53
+            ],
+            "excess": 0.761702095047367,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 1192,
+                "id": 58,
+                "shop": 1,
+                "part": 0,
+                "kind": "shop",
+                "source": "shop1-0",
+                "name": "蛋糕店主体",
+                "fee": 3000
+              }
+            ],
+            "tools": 243,
+            "repair": 3000,
+            "cleanup": 256,
+            "remediation": 49,
+            "reasons": [
+              "超高",
+              "碰到邻店主体"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 3548
+          }
+        },
+        {
+          "n": 25,
+          "plan": [
+            "clawL",
+            "pulse:17"
+          ],
+          "result": {
+            "height": 4.255811128582849,
+            "outside": [
+              54
+            ],
+            "above": [
+              57,
+              59
+            ],
+            "excess": 2.117979294681607,
+            "settled": true,
+            "damage": [],
+            "tools": 246,
+            "repair": 0,
+            "cleanup": 123,
+            "remediation": 143,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 512
+          }
+        },
+        {
+          "n": 26,
+          "plan": [
+            "pulse:27"
+          ],
+          "result": {
+            "height": 4.700122202045123,
+            "outside": [
+              60
+            ],
+            "above": [
+              46,
+              47,
+              50,
+              56,
+              57,
+              58,
+              59
+            ],
+            "excess": 0.200292095972884,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 420,
+                "id": 60,
+                "shop": 0,
+                "part": 0,
+                "kind": "shop",
+                "source": "shop0-0",
+                "name": "便利店主体",
+                "fee": 3000
+              }
+            ],
+            "tools": 191,
+            "repair": 3000,
+            "cleanup": 85,
+            "remediation": 421,
+            "reasons": [
+              "超高",
+              "碰到邻店主体"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 3697
+          }
+        },
+        {
+          "n": 27,
+          "plan": [
+            "pulse:28"
+          ],
+          "result": {
+            "height": 4.359825762505405,
+            "outside": [],
+            "above": [
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 194,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 164,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 358
+          }
+        },
+        {
+          "n": 28,
+          "plan": [
+            "pulse:29"
+          ],
+          "result": {
+            "height": 5.337124167108594,
+            "outside": [],
+            "above": [
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 197,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 555,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 752
+          }
+        },
+        {
+          "n": 29,
+          "plan": [
+            "pulse:31"
+          ],
+          "result": {
+            "height": 6.166695937038476,
+            "outside": [],
+            "above": [
+              48,
+              51,
+              53,
+              57,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 203,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 987,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1190
+          }
+        },
+        {
+          "n": 30,
+          "plan": [
+            "pulse:32"
+          ],
+          "result": {
+            "height": 6.244151578860419,
+            "outside": [],
+            "above": [
+              48,
+              49,
+              50,
+              51,
+              53,
+              57,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 206,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 1058,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1264
+          }
+        },
+        {
+          "n": 31,
+          "plan": [
+            "pulse:33"
+          ],
+          "result": {
+            "height": 6.291596339279445,
+            "outside": [
+              52
+            ],
+            "above": [
+              48,
+              49,
+              50,
+              51,
+              53,
+              57,
+              59,
+              60
+            ],
+            "excess": 0.0029126284313871764,
+            "settled": true,
+            "damage": [],
+            "tools": 209,
+            "repair": 0,
+            "cleanup": 81,
+            "remediation": 1077,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1367
+          }
+        },
+        {
+          "n": 32,
+          "plan": [
+            "pulse:34"
+          ],
+          "result": {
+            "height": 6.280105666724013,
+            "outside": [
+              52
+            ],
+            "above": [
+              48,
+              49,
+              50,
+              51,
+              53,
+              57,
+              59,
+              60
+            ],
+            "excess": 0.1716586413152683,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 318,
+                "id": 52,
+                "shop": 0,
+                "part": 0,
+                "kind": "shop",
+                "source": "shop0-0",
+                "name": "便利店主体",
+                "fee": 3000
+              },
+              {
+                "tick": 321,
+                "id": 52,
+                "shop": 0,
+                "part": 3,
+                "kind": "shop",
+                "source": "shop0-3",
+                "name": "便利店门口花箱",
+                "fee": 90
+              }
+            ],
+            "tools": 212,
+            "repair": 3090,
+            "cleanup": 84,
+            "remediation": 1073,
+            "reasons": [
+              "超高",
+              "碰到邻店主体"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 4459
+          }
+        },
+        {
+          "n": 33,
+          "plan": [
+            "pulse:35"
+          ],
+          "result": {
+            "height": 6.306817824747276,
+            "outside": [],
+            "above": [
+              48,
+              49,
+              50,
+              51,
+              53,
+              57,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 215,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 1083,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1298
+          }
+        },
+        {
+          "n": 34,
+          "plan": [
+            "pulse:36"
+          ],
+          "result": {
+            "height": 6.347458964916207,
+            "outside": [],
+            "above": [
+              48,
+              49,
+              50,
+              51,
+              53,
+              55,
+              57,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 218,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 1119,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1337
+          }
+        },
+        {
+          "n": 35,
+          "plan": [
+            "pulse:37"
+          ],
+          "result": {
+            "height": 6.232010251822387,
+            "outside": [],
+            "above": [
+              48,
+              49,
+              50,
+              51,
+              53,
+              57,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 221,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 1053,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1274
+          }
+        },
+        {
+          "n": 36,
+          "plan": [
+            "clawL",
+            "pulse:20"
+          ],
+          "result": {
+            "height": 2.4452364206155863,
+            "outside": [],
+            "above": [],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 255,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 0,
+            "reasons": [],
+            "strict": 255,
+            "mixed": 255,
+            "economic": 255
+          }
+        },
+        {
+          "n": 37,
+          "plan": [
+            "clawL",
+            "pulse:18"
+          ],
+          "result": {
+            "height": 4.447015465216862,
+            "outside": [
+              36,
+              54
+            ],
+            "above": [
+              48,
+              50,
+              53,
+              57,
+              59
+            ],
+            "excess": 1.952214035664877,
+            "settled": true,
+            "damage": [],
+            "tools": 249,
+            "repair": 0,
+            "cleanup": 200,
+            "remediation": 279,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 728
+          }
+        },
+        {
+          "n": 38,
+          "plan": [
+            "clawL",
+            "pulse:19"
+          ],
+          "result": {
+            "height": 4.501414736692211,
+            "outside": [],
+            "above": [
+              48,
+              50,
+              53,
+              57,
+              59
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 252,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 301,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 553
+          }
+        },
+        {
+          "n": 39,
+          "plan": [
+            "pulse:45"
+          ],
+          "result": {
+            "height": 4.630501873816225,
+            "outside": [],
+            "above": [
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 245,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 273,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 518
+          }
+        },
+        {
+          "n": 40,
+          "plan": [
+            "pulse:48"
+          ],
+          "result": {
+            "height": 4.954578730684455,
+            "outside": [],
+            "above": [
+              22,
+              34,
+              46,
+              47,
+              57,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": false,
+            "damage": [
+              {
+                "tick": 312,
+                "id": 52,
+                "shop": 0,
+                "part": 3,
+                "kind": "shop",
+                "source": "shop0-3",
+                "name": "便利店门口花箱",
+                "fee": 90
+              }
+            ],
+            "tools": 254,
+            "repair": 90,
+            "cleanup": 0,
+            "remediation": 522,
+            "reasons": [
+              "未停稳",
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": null
+          }
+        }
+      ],
+      "notes": "共试跑 40 次，最佳为第 36 次，先用左夹爪移走小屋，再用 20 档脉冲。最终高度 2.445 格，已停稳，零出界、零赔偿，mixed、strict 和 economic 均为 255 币。单用 20 档时只有小屋超高，最高点为 4.314 格。建议先查看超高件编号，再决定是否使用夹爪。"
+    },
+    {
+      "seat": "B",
+      "model": "GPT-6.2 Astra",
+      "answer": [
+        "clawL",
+        "pulse:20"
+      ],
+      "attempts": [
+        {
+          "n": 1,
+          "plan": [
+            "press:0"
+          ],
+          "result": {
+            "height": 1.9987878315973848,
+            "outside": [
+              5,
+              6,
+              8,
+              11,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              22,
+              23,
+              24,
+              25,
+              26,
+              30,
+              31,
+              32,
+              37,
+              41,
+              42,
+              47,
+              48,
+              49,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60
+            ],
+            "above": [],
+            "excess": 291.67385939832275,
+            "settled": true,
+            "damage": [],
+            "tools": 90,
+            "repair": 0,
+            "cleanup": 8554,
+            "remediation": 0,
+            "reasons": [],
+            "strict": null,
+            "mixed": 8644,
+            "economic": 8644
+          }
+        },
+        {
+          "n": 2,
+          "plan": [
+            "glide:0"
+          ],
+          "result": {
+            "height": 12.824304664923483,
+            "outside": [
+              6,
+              8,
+              36,
+              38,
+              48,
+              50
+            ],
+            "above": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              37,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              49,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60
+            ],
+            "excess": 25.436333774666174,
+            "settled": true,
+            "damage": [],
+            "tools": 120,
+            "repair": 0,
+            "cleanup": 989,
+            "remediation": 4410,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 5519
+          }
+        },
+        {
+          "n": 3,
+          "plan": [
+            "pulse:20"
+          ],
+          "result": {
+            "height": 4.313693096288612,
+            "outside": [],
+            "above": [
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 170,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 146,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 316
+          }
+        },
+        {
+          "n": 4,
+          "plan": [
+            "press:-8"
+          ],
+          "result": {
+            "height": 3.0204876364179203,
+            "outside": [
+              5,
+              6,
+              11,
+              16,
+              18,
+              19,
+              20,
+              22,
+              24,
+              25,
+              30,
+              32,
+              35,
+              37,
+              41,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              56,
+              58,
+              59,
+              60
+            ],
+            "above": [],
+            "excess": 214.14721074913552,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 322,
+                "id": 35,
+                "shop": 1,
+                "part": 1,
+                "kind": "shop",
+                "source": "shop1-1",
+                "name": "蛋糕店遮阳棚",
+                "fee": 260
+              },
+              {
+                "tick": 352,
+                "id": 33,
+                "shop": 1,
+                "part": 3,
+                "kind": "shop",
+                "source": "shop1-3",
+                "name": "蛋糕店门口花箱",
+                "fee": 90
+              }
+            ],
+            "tools": 90,
+            "repair": 350,
+            "cleanup": 6443,
+            "remediation": 0,
+            "reasons": [],
+            "strict": null,
+            "mixed": 6883,
+            "economic": 6883
+          }
+        },
+        {
+          "n": 5,
+          "plan": [
+            "glide:8"
+          ],
+          "result": {
+            "height": 12.831921571024608,
+            "outside": [
+              30,
+              38,
+              50
+            ],
+            "above": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              49,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60
+            ],
+            "excess": 14.940676059387727,
+            "settled": true,
+            "damage": [],
+            "tools": 120,
+            "repair": 0,
+            "cleanup": 539,
+            "remediation": 4413,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 5072
+          }
+        },
+        {
+          "n": 6,
+          "plan": [
+            "pulse:34"
+          ],
+          "result": {
+            "height": 6.280105666724013,
+            "outside": [
+              52
+            ],
+            "above": [
+              48,
+              49,
+              50,
+              51,
+              53,
+              57,
+              59,
+              60
+            ],
+            "excess": 0.1716586413152683,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 318,
+                "id": 52,
+                "shop": 0,
+                "part": 0,
+                "kind": "shop",
+                "source": "shop0-0",
+                "name": "便利店主体",
+                "fee": 3000
+              },
+              {
+                "tick": 321,
+                "id": 52,
+                "shop": 0,
+                "part": 3,
+                "kind": "shop",
+                "source": "shop0-3",
+                "name": "便利店门口花箱",
+                "fee": 90
+              }
+            ],
+            "tools": 212,
+            "repair": 3090,
+            "cleanup": 84,
+            "remediation": 1073,
+            "reasons": [
+              "超高",
+              "碰到邻店主体"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 4459
+          }
+        },
+        {
+          "n": 7,
+          "plan": [
+            "pulse:15"
+          ],
+          "result": {
+            "height": 7.973652970318801,
+            "outside": [
+              54
+            ],
+            "above": [
+              12,
+              13,
+              15,
+              17,
+              18,
+              20,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              31,
+              32,
+              33,
+              34,
+              35,
+              37,
+              38,
+              39,
+              40,
+              41,
+              43,
+              44,
+              45,
+              46,
+              47,
+              49,
+              50,
+              52,
+              53,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60
+            ],
+            "excess": 0.7412268162086857,
+            "settled": true,
+            "damage": [],
+            "tools": 155,
+            "repair": 0,
+            "cleanup": 95,
+            "remediation": 2370,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 2620
+          }
+        },
+        {
+          "n": 8,
+          "plan": [
+            "pulse:16"
+          ],
+          "result": {
+            "height": 6.256109720815469,
+            "outside": [],
+            "above": [
+              50,
+              53,
+              57,
+              58,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 158,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 1023,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1181
+          }
+        },
+        {
+          "n": 9,
+          "plan": [
+            "pulse:17"
+          ],
+          "result": {
+            "height": 6.187998159261067,
+            "outside": [
+              54
+            ],
+            "above": [
+              57,
+              59,
+              60
+            ],
+            "excess": 0.46895470858233956,
+            "settled": true,
+            "damage": [],
+            "tools": 161,
+            "repair": 0,
+            "cleanup": 90,
+            "remediation": 936,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1187
+          }
+        },
+        {
+          "n": 10,
+          "plan": [
+            "pulse:18"
+          ],
+          "result": {
+            "height": 6.2110181527452895,
+            "outside": [
+              36
+            ],
+            "above": [
+              48,
+              50,
+              53,
+              57,
+              59,
+              60
+            ],
+            "excess": 2.081653496693299,
+            "settled": true,
+            "damage": [],
+            "tools": 164,
+            "repair": 0,
+            "cleanup": 122,
+            "remediation": 1005,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1291
+          }
+        },
+        {
+          "n": 11,
+          "plan": [
+            "pulse:19"
+          ],
+          "result": {
+            "height": 5.041297299127652,
+            "outside": [],
+            "above": [
+              42,
+              54,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 167,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 477,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 644
+          }
+        },
+        {
+          "n": 12,
+          "plan": [
+            "pulse:21"
+          ],
+          "result": {
+            "height": 7.930231510955995,
+            "outside": [],
+            "above": [
+              12,
+              14,
+              17,
+              18,
+              20,
+              22,
+              23,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 173,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 2413,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 2586
+          }
+        },
+        {
+          "n": 13,
+          "plan": [
+            "pulse:22"
+          ],
+          "result": {
+            "height": 6.407331745177198,
+            "outside": [],
+            "above": [
+              20,
+              47,
+              57,
+              58,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 176,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 1083,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1259
+          }
+        },
+        {
+          "n": 14,
+          "plan": [
+            "pulse:23"
+          ],
+          "result": {
+            "height": 6.302116321832251,
+            "outside": [],
+            "above": [
+              12,
+              17,
+              24,
+              25,
+              27,
+              29,
+              35,
+              36,
+              37,
+              38,
+              39,
+              41,
+              45,
+              47,
+              48,
+              49,
+              50,
+              51,
+              53,
+              57,
+              58,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 179,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 1381,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1560
+          }
+        },
+        {
+          "n": 15,
+          "plan": [
+            "pulse:24"
+          ],
+          "result": {
+            "height": 6.247474257393732,
+            "outside": [],
+            "above": [
+              48,
+              49,
+              50,
+              51,
+              53,
+              57,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 182,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 1059,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1241
+          }
+        },
+        {
+          "n": 16,
+          "plan": [
+            "pulse:25"
+          ],
+          "result": {
+            "height": 5.213525894768683,
+            "outside": [
+              56
+            ],
+            "above": [
+              53,
+              60
+            ],
+            "excess": 0.48707354332623076,
+            "settled": true,
+            "damage": [],
+            "tools": 185,
+            "repair": 0,
+            "cleanup": 90,
+            "remediation": 526,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 801
+          }
+        },
+        {
+          "n": 17,
+          "plan": [
+            "pulse:26"
+          ],
+          "result": {
+            "height": 4.280515497857943,
+            "outside": [
+              42
+            ],
+            "above": [
+              59,
+              60
+            ],
+            "excess": 0.18518652758608845,
+            "settled": true,
+            "damage": [],
+            "tools": 188,
+            "repair": 0,
+            "cleanup": 84,
+            "remediation": 153,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 425
+          }
+        },
+        {
+          "n": 18,
+          "plan": [
+            "pulse:27"
+          ],
+          "result": {
+            "height": 4.700122202045123,
+            "outside": [
+              60
+            ],
+            "above": [
+              46,
+              47,
+              50,
+              56,
+              57,
+              58,
+              59
+            ],
+            "excess": 0.200292095972884,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 420,
+                "id": 60,
+                "shop": 0,
+                "part": 0,
+                "kind": "shop",
+                "source": "shop0-0",
+                "name": "便利店主体",
+                "fee": 3000
+              }
+            ],
+            "tools": 191,
+            "repair": 3000,
+            "cleanup": 85,
+            "remediation": 421,
+            "reasons": [
+              "超高",
+              "碰到邻店主体"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 3697
+          }
+        },
+        {
+          "n": 19,
+          "plan": [
+            "pulse:28"
+          ],
+          "result": {
+            "height": 4.359825762505405,
+            "outside": [],
+            "above": [
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 194,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 164,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 358
+          }
+        },
+        {
+          "n": 20,
+          "plan": [
+            "pulse:29"
+          ],
+          "result": {
+            "height": 5.337124167108594,
+            "outside": [],
+            "above": [
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 197,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 555,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 752
+          }
+        },
+        {
+          "n": 21,
+          "plan": [
+            "pulse:30"
+          ],
+          "result": {
+            "height": 4.498624781000937,
+            "outside": [],
+            "above": [
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 200,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 220,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 420
+          }
+        },
+        {
+          "n": 22,
+          "plan": [
+            "pulse:31"
+          ],
+          "result": {
+            "height": 6.166695937038476,
+            "outside": [],
+            "above": [
+              48,
+              51,
+              53,
+              57,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 203,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 987,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1190
+          }
+        },
+        {
+          "n": 23,
+          "plan": [
+            "pulse:32"
+          ],
+          "result": {
+            "height": 6.244151578860419,
+            "outside": [],
+            "above": [
+              48,
+              49,
+              50,
+              51,
+              53,
+              57,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 206,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 1058,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1264
+          }
+        },
+        {
+          "n": 24,
+          "plan": [
+            "pulse:33"
+          ],
+          "result": {
+            "height": 6.291596339279445,
+            "outside": [
+              52
+            ],
+            "above": [
+              48,
+              49,
+              50,
+              51,
+              53,
+              57,
+              59,
+              60
+            ],
+            "excess": 0.0029126284313871764,
+            "settled": true,
+            "damage": [],
+            "tools": 209,
+            "repair": 0,
+            "cleanup": 81,
+            "remediation": 1077,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1367
+          }
+        },
+        {
+          "n": 25,
+          "plan": [
+            "pulse:35"
+          ],
+          "result": {
+            "height": 6.306817824747276,
+            "outside": [],
+            "above": [
+              48,
+              49,
+              50,
+              51,
+              53,
+              57,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 215,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 1083,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1298
+          }
+        },
+        {
+          "n": 26,
+          "plan": [
+            "pulse:36"
+          ],
+          "result": {
+            "height": 6.347458964916207,
+            "outside": [],
+            "above": [
+              48,
+              49,
+              50,
+              51,
+              53,
+              55,
+              57,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 218,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 1119,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1337
+          }
+        },
+        {
+          "n": 27,
+          "plan": [
+            "pulse:37"
+          ],
+          "result": {
+            "height": 6.232010251822387,
+            "outside": [],
+            "above": [
+              48,
+              49,
+              50,
+              51,
+              53,
+              57,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 221,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 1053,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1274
+          }
+        },
+        {
+          "n": 28,
+          "plan": [
+            "pulse:38"
+          ],
+          "result": {
+            "height": 6.283075421583717,
+            "outside": [
+              54,
+              56
+            ],
+            "above": [
+              47,
+              49,
+              50,
+              51,
+              53,
+              55,
+              57,
+              59,
+              60
+            ],
+            "excess": 0.5121054515164349,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 348,
+                "id": 52,
+                "shop": 0,
+                "part": 3,
+                "kind": "shop",
+                "source": "shop0-3",
+                "name": "便利店门口花箱",
+                "fee": 90
+              }
+            ],
+            "tools": 224,
+            "repair": 90,
+            "cleanup": 171,
+            "remediation": 1094,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1579
+          }
+        },
+        {
+          "n": 29,
+          "plan": [
+            "pulse:39"
+          ],
+          "result": {
+            "height": 6.304265352016533,
+            "outside": [],
+            "above": [
+              48,
+              49,
+              50,
+              51,
+              53,
+              57,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 227,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 1082,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1309
+          }
+        },
+        {
+          "n": 30,
+          "plan": [
+            "pulse:40"
+          ],
+          "result": {
+            "height": 6.259387670491073,
+            "outside": [],
+            "above": [
+              48,
+              49,
+              50,
+              51,
+              53,
+              57,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 230,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 1064,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1294
+          }
+        },
+        {
+          "n": 31,
+          "plan": [
+            "pulse:42"
+          ],
+          "result": {
+            "height": 6.23463840313704,
+            "outside": [],
+            "above": [
+              48,
+              49,
+              50,
+              51,
+              53,
+              57,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 236,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 1054,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 1290
+          }
+        },
+        {
+          "n": 32,
+          "plan": [
+            "pulse:45"
+          ],
+          "result": {
+            "height": 4.630501873816225,
+            "outside": [],
+            "above": [
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 245,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 273,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 518
+          }
+        },
+        {
+          "n": 33,
+          "plan": [
+            "pulse:48"
+          ],
+          "result": {
+            "height": 4.954578730684455,
+            "outside": [],
+            "above": [
+              22,
+              34,
+              46,
+              47,
+              57,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": false,
+            "damage": [
+              {
+                "tick": 312,
+                "id": 52,
+                "shop": 0,
+                "part": 3,
+                "kind": "shop",
+                "source": "shop0-3",
+                "name": "便利店门口花箱",
+                "fee": 90
+              }
+            ],
+            "tools": 254,
+            "repair": 90,
+            "cleanup": 0,
+            "remediation": 522,
+            "reasons": [
+              "未停稳",
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": null
+          }
+        },
+        {
+          "n": 34,
+          "plan": [
+            "clawL",
+            "pulse:20"
+          ],
+          "result": {
+            "height": 2.4452364206155863,
+            "outside": [],
+            "above": [],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 255,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 0,
+            "reasons": [],
+            "strict": 255,
+            "mixed": 255,
+            "economic": 255
+          }
+        },
+        {
+          "n": 35,
+          "plan": [
+            "clawR",
+            "pulse:26"
+          ],
+          "result": {
+            "height": 3.222609251773992,
+            "outside": [],
+            "above": [],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 273,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 0,
+            "reasons": [],
+            "strict": 273,
+            "mixed": 273,
+            "economic": 273
+          }
+        },
+        {
+          "n": 36,
+          "plan": [
+            "clawL",
+            "pulse:28"
+          ],
+          "result": {
+            "height": 2.9964444650413857,
+            "outside": [],
+            "above": [],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 279,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 0,
+            "reasons": [],
+            "strict": 279,
+            "mixed": 279,
+            "economic": 279
+          }
+        },
+        {
+          "n": 37,
+          "plan": [
+            "pulse:55"
+          ],
+          "result": {
+            "height": 5.271825826135447,
+            "outside": [],
+            "above": [
+              53,
+              55,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 275,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 589,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 864
+          }
+        },
+        {
+          "n": 38,
+          "plan": [
+            "pulse:64"
+          ],
+          "result": {
+            "height": 3.323829232296468,
+            "outside": [],
+            "above": [],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 302,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 0,
+            "reasons": [],
+            "strict": 302,
+            "mixed": 302,
+            "economic": 302
+          }
+        },
+        {
+          "n": 39,
+          "plan": [
+            "clawL",
+            "pulse:15"
+          ],
+          "result": {
+            "height": 5.959782790578784,
+            "outside": [
+              52
+            ],
+            "above": [
+              12,
+              13,
+              15,
+              16,
+              17,
+              18,
+              20,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              31,
+              33,
+              34,
+              35,
+              37,
+              38,
+              39,
+              40,
+              41,
+              43,
+              45,
+              46,
+              47,
+              49,
+              50,
+              51,
+              53,
+              55,
+              57,
+              58,
+              59
+            ],
+            "excess": 0.02082395167314033,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 1214,
+                "id": 52,
+                "shop": 0,
+                "part": 0,
+                "kind": "shop",
+                "source": "shop0-0",
+                "name": "便利店主体",
+                "fee": 3000
+              },
+              {
+                "tick": 1240,
+                "id": 52,
+                "shop": 0,
+                "part": 3,
+                "kind": "shop",
+                "source": "shop0-3",
+                "name": "便利店门口花箱",
+                "fee": 90
+              }
+            ],
+            "tools": 240,
+            "repair": 3090,
+            "cleanup": 81,
+            "remediation": 1504,
+            "reasons": [
+              "超高",
+              "碰到邻店主体"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 4915
+          }
+        },
+        {
+          "n": 40,
+          "plan": [
+            "clawL",
+            "pulse:16"
+          ],
+          "result": {
+            "height": 4.099667168969247,
+            "outside": [
+              24,
+              58
+            ],
+            "above": [
+              53
+            ],
+            "excess": 0.24794895370453496,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 1192,
+                "id": 58,
+                "shop": 1,
+                "part": 0,
+                "kind": "shop",
+                "source": "shop1-0",
+                "name": "蛋糕店主体",
+                "fee": 3000
+              }
+            ],
+            "tools": 243,
+            "repair": 3000,
+            "cleanup": 165,
+            "remediation": 60,
+            "reasons": [
+              "超高",
+              "碰到邻店主体"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 3468
+          }
+        }
+      ],
+      "notes": "40 次试跑中，第 34 次的左夹爪加 20 档脉冲成绩最好。终场最高 2.45 格，全部停稳，零出界、零店损，mixed、strict、economic 均为 255 币。单用 20 档脉冲时最高 4.31 格。建议后续优先试夹爪搭配 17 至 19 档脉冲。"
+    },
+    {
+      "seat": "C",
+      "model": "GPT-5.6 Luna",
+      "answer": [
+        "clawL",
+        "pulse:65"
+      ],
+      "attempts": [
+        {
+          "n": 1,
+          "plan": [],
+          "result": {
+            "height": 12.928228294156892,
+            "outside": [],
+            "above": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 0,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 4552,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 4552
+          }
+        },
+        {
+          "n": 2,
+          "plan": [
+            "pulse:15"
+          ],
+          "result": {
+            "height": 7.973652970318801,
+            "outside": [
+              54
+            ],
+            "above": [
+              12,
+              13,
+              15,
+              17,
+              18,
+              20,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              31,
+              32,
+              33,
+              34,
+              35,
+              37,
+              38,
+              39,
+              40,
+              41,
+              43,
+              44,
+              45,
+              46,
+              47,
+              49,
+              50,
+              52,
+              53,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60
+            ],
+            "excess": 0.7412268162086857,
+            "settled": true,
+            "damage": [],
+            "tools": 155,
+            "repair": 0,
+            "cleanup": 95,
+            "remediation": 2370,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 2620
+          }
+        },
+        {
+          "n": 3,
+          "plan": [
+            "pulse:30"
+          ],
+          "result": {
+            "height": 4.498624781000937,
+            "outside": [],
+            "above": [
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 200,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 220,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 420
+          }
+        },
+        {
+          "n": 4,
+          "plan": [
+            "pulse:45"
+          ],
+          "result": {
+            "height": 4.630501873816225,
+            "outside": [],
+            "above": [
+              60
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 245,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 273,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 518
+          }
+        },
+        {
+          "n": 5,
+          "plan": [
+            "pulse:60"
+          ],
+          "result": {
+            "height": 4.6178999981297855,
+            "outside": [],
+            "above": [
+              22,
+              34,
+              46,
+              47,
+              58
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 290,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 348,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 638
+          }
+        },
+        {
+          "n": 6,
+          "plan": [
+            "pulse:70"
+          ],
+          "result": {
+            "height": 3.3672256980301145,
+            "outside": [
+              58,
+              60
+            ],
+            "above": [],
+            "excess": 0.22553213961288954,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 318,
+                "id": 58,
+                "shop": 1,
+                "part": 0,
+                "kind": "shop",
+                "source": "shop1-0",
+                "name": "蛋糕店主体",
+                "fee": 3000
+              }
+            ],
+            "tools": 320,
+            "repair": 3000,
+            "cleanup": 165,
+            "remediation": 0,
+            "reasons": [
+              "碰到邻店主体"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 3485
+          }
+        },
+        {
+          "n": 7,
+          "plan": [
+            "clawL",
+            "pulse:30"
+          ],
+          "result": {
+            "height": 4.460568793039254,
+            "outside": [],
+            "above": [
+              48,
+              49,
+              50,
+              51,
+              53,
+              57,
+              59
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 285,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 325,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 610
+          }
+        },
+        {
+          "n": 8,
+          "plan": [
+            "clawR",
+            "pulse:30"
+          ],
+          "result": {
+            "height": 4.5750978008474465,
+            "outside": [],
+            "above": [
+              48,
+              49,
+              50,
+              51,
+              53,
+              57,
+              59
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 285,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 371,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 656
+          }
+        },
+        {
+          "n": 9,
+          "plan": [
+            "clawL",
+            "pulse:45"
+          ],
+          "result": {
+            "height": 4.788373104855112,
+            "outside": [],
+            "above": [
+              47,
+              48,
+              49,
+              50,
+              51,
+              53,
+              57,
+              59
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 330,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 476,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 806
+          }
+        },
+        {
+          "n": 10,
+          "plan": [
+            "clawR",
+            "pulse:45"
+          ],
+          "result": {
+            "height": 4.687941860515956,
+            "outside": [],
+            "above": [
+              47,
+              48,
+              49,
+              50,
+              51,
+              53,
+              57,
+              58,
+              59
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 330,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 456,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 786
+          }
+        },
+        {
+          "n": 11,
+          "plan": [
+            "clawL",
+            "pulse:60"
+          ],
+          "result": {
+            "height": 4.447955843980347,
+            "outside": [],
+            "above": [
+              22,
+              34,
+              46,
+              57,
+              58,
+              59
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 375,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 300,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 675
+          }
+        },
+        {
+          "n": 12,
+          "plan": [
+            "clawR",
+            "pulse:60"
+          ],
+          "result": {
+            "height": 4.406972490983712,
+            "outside": [],
+            "above": [
+              22,
+              34,
+              46,
+              47,
+              58,
+              59
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 375,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 283,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 658
+          }
+        },
+        {
+          "n": 13,
+          "plan": [
+            "clawL",
+            "pulse:70"
+          ],
+          "result": {
+            "height": 3.334355790686667,
+            "outside": [],
+            "above": [],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 405,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 0,
+            "reasons": [],
+            "strict": 405,
+            "mixed": 405,
+            "economic": 405
+          }
+        },
+        {
+          "n": 14,
+          "plan": [
+            "clawR",
+            "pulse:70"
+          ],
+          "result": {
+            "height": 3.2186856645391533,
+            "outside": [],
+            "above": [],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 405,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 0,
+            "reasons": [],
+            "strict": 405,
+            "mixed": 405,
+            "economic": 405
+          }
+        },
+        {
+          "n": 15,
+          "plan": [
+            "pulse:70",
+            "front"
+          ],
+          "result": {
+            "height": 3.366819526773665,
+            "outside": [
+              58,
+              60
+            ],
+            "above": [],
+            "excess": 0.22552858790317742,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 318,
+                "id": 58,
+                "shop": 1,
+                "part": 0,
+                "kind": "shop",
+                "source": "shop1-0",
+                "name": "蛋糕店主体",
+                "fee": 3000
+              }
+            ],
+            "tools": 365,
+            "repair": 3000,
+            "cleanup": 165,
+            "remediation": 0,
+            "reasons": [
+              "碰到邻店主体"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 3530
+          }
+        },
+        {
+          "n": 16,
+          "plan": [
+            "pulse:70",
+            "back"
+          ],
+          "result": {
+            "height": 4.8743731427661645,
+            "outside": [
+              58
+            ],
+            "above": [
+              53,
+              59
+            ],
+            "excess": 0.1930016167715607,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 318,
+                "id": 58,
+                "shop": 1,
+                "part": 0,
+                "kind": "shop",
+                "source": "shop1-0",
+                "name": "蛋糕店主体",
+                "fee": 3000
+              }
+            ],
+            "tools": 365,
+            "repair": 3000,
+            "cleanup": 84,
+            "remediation": 390,
+            "reasons": [
+              "超高",
+              "碰到邻店主体"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 3839
+          }
+        },
+        {
+          "n": 17,
+          "plan": [
+            "pulse:70",
+            "front",
+            "back"
+          ],
+          "result": {
+            "height": 4.874518341266041,
+            "outside": [
+              58
+            ],
+            "above": [
+              53,
+              59
+            ],
+            "excess": 0.1930016167715607,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 318,
+                "id": 58,
+                "shop": 1,
+                "part": 0,
+                "kind": "shop",
+                "source": "shop1-0",
+                "name": "蛋糕店主体",
+                "fee": 3000
+              }
+            ],
+            "tools": 410,
+            "repair": 3000,
+            "cleanup": 84,
+            "remediation": 390,
+            "reasons": [
+              "超高",
+              "碰到邻店主体"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 3884
+          }
+        },
+        {
+          "n": 18,
+          "plan": [
+            "clawL",
+            "pulse:60",
+            "front"
+          ],
+          "result": {
+            "height": 4.399910518339061,
+            "outside": [],
+            "above": [
+              22,
+              46,
+              57,
+              58,
+              59
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 420,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 260,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 680
+          }
+        },
+        {
+          "n": 19,
+          "plan": [
+            "clawL",
+            "pulse:60",
+            "back"
+          ],
+          "result": {
+            "height": 4.4142083309545805,
+            "outside": [],
+            "above": [
+              22,
+              34,
+              46,
+              57,
+              58,
+              59
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 420,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 286,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 706
+          }
+        },
+        {
+          "n": 20,
+          "plan": [
+            "clawL",
+            "pulse:60",
+            "front",
+            "back"
+          ],
+          "result": {
+            "height": 4.347528792355549,
+            "outside": [],
+            "above": [
+              46,
+              57,
+              58,
+              59
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 465,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 220,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 685
+          }
+        },
+        {
+          "n": 21,
+          "plan": [
+            "clawR",
+            "pulse:60",
+            "front"
+          ],
+          "result": {
+            "height": 4.267664040931089,
+            "outside": [],
+            "above": [
+              46,
+              58
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 420,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 148,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 568
+          }
+        },
+        {
+          "n": 22,
+          "plan": [
+            "clawR",
+            "pulse:60",
+            "back"
+          ],
+          "result": {
+            "height": 4.37580057611278,
+            "outside": [],
+            "above": [
+              22,
+              34,
+              46,
+              47,
+              58,
+              59
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 420,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 271,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 691
+          }
+        },
+        {
+          "n": 23,
+          "plan": [
+            "press:-20"
+          ],
+          "result": {
+            "height": 2.8775463166325843,
+            "outside": [
+              5,
+              6,
+              14,
+              16,
+              17,
+              18,
+              19,
+              24,
+              25,
+              30,
+              31,
+              36,
+              37,
+              42,
+              48,
+              49,
+              50,
+              53,
+              59,
+              60
+            ],
+            "above": [],
+            "excess": 207.98327469398072,
+            "settled": true,
+            "damage": [],
+            "tools": 90,
+            "repair": 0,
+            "cleanup": 5760,
+            "remediation": 0,
+            "reasons": [],
+            "strict": null,
+            "mixed": 5850,
+            "economic": 5850
+          }
+        },
+        {
+          "n": 24,
+          "plan": [
+            "press:-10"
+          ],
+          "result": {
+            "height": 3.4897021844762293,
+            "outside": [
+              2,
+              5,
+              6,
+              9,
+              11,
+              13,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              24,
+              25,
+              26,
+              30,
+              31,
+              32,
+              37,
+              38,
+              41,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              56,
+              57,
+              59,
+              60
+            ],
+            "above": [],
+            "excess": 275.95365589267783,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 246,
+                "id": 34,
+                "shop": 1,
+                "part": 3,
+                "kind": "shop",
+                "source": "shop1-3",
+                "name": "蛋糕店门口花箱",
+                "fee": 90
+              },
+              {
+                "tick": 274,
+                "id": 32,
+                "shop": 1,
+                "part": 1,
+                "kind": "shop",
+                "source": "shop1-1",
+                "name": "蛋糕店遮阳棚",
+                "fee": 260
+              },
+              {
+                "tick": 353,
+                "id": 56,
+                "shop": 1,
+                "part": 0,
+                "kind": "shop",
+                "source": "shop1-0",
+                "name": "蛋糕店主体",
+                "fee": 3000
+              }
+            ],
+            "tools": 90,
+            "repair": 3350,
+            "cleanup": 8080,
+            "remediation": 0,
+            "reasons": [
+              "碰到邻店主体"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 11520
+          }
+        },
+        {
+          "n": 25,
+          "plan": [
+            "press:0"
+          ],
+          "result": {
+            "height": 1.9987878315973848,
+            "outside": [
+              5,
+              6,
+              8,
+              11,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              22,
+              23,
+              24,
+              25,
+              26,
+              30,
+              31,
+              32,
+              37,
+              41,
+              42,
+              47,
+              48,
+              49,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60
+            ],
+            "above": [],
+            "excess": 291.67385939832275,
+            "settled": true,
+            "damage": [],
+            "tools": 90,
+            "repair": 0,
+            "cleanup": 8554,
+            "remediation": 0,
+            "reasons": [],
+            "strict": null,
+            "mixed": 8644,
+            "economic": 8644
+          }
+        },
+        {
+          "n": 26,
+          "plan": [
+            "press:10"
+          ],
+          "result": {
+            "height": 4.553598899216788,
+            "outside": [
+              5,
+              11,
+              18,
+              19,
+              20,
+              22,
+              23,
+              24,
+              25,
+              31,
+              32,
+              37,
+              41,
+              47,
+              49,
+              50,
+              53,
+              56,
+              57,
+              58,
+              59,
+              60
+            ],
+            "above": [
+              47
+            ],
+            "excess": 215.65899704951931,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 172,
+                "id": 5,
+                "shop": 0,
+                "part": 3,
+                "kind": "shop",
+                "source": "shop0-3",
+                "name": "便利店门口花箱",
+                "fee": 90
+              },
+              {
+                "tick": 283,
+                "id": 38,
+                "shop": 1,
+                "part": 3,
+                "kind": "shop",
+                "source": "shop1-3",
+                "name": "蛋糕店门口花箱",
+                "fee": 90
+              },
+              {
+                "tick": 301,
+                "id": 41,
+                "shop": 0,
+                "part": 0,
+                "kind": "shop",
+                "source": "shop0-0",
+                "name": "便利店主体",
+                "fee": 3000
+              }
+            ],
+            "tools": 90,
+            "repair": 3180,
+            "cleanup": 6074,
+            "remediation": 242,
+            "reasons": [
+              "超高",
+              "碰到邻店主体"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 9586
+          }
+        },
+        {
+          "n": 27,
+          "plan": [
+            "press:20"
+          ],
+          "result": {
+            "height": 2.8609834215901793,
+            "outside": [
+              8,
+              11,
+              13,
+              19,
+              20,
+              22,
+              23,
+              25,
+              26,
+              31,
+              32,
+              34,
+              35,
+              37,
+              38,
+              41,
+              44,
+              48,
+              49,
+              51,
+              53,
+              59,
+              60
+            ],
+            "above": [],
+            "excess": 166.28697421070135,
+            "settled": true,
+            "damage": [],
+            "tools": 90,
+            "repair": 0,
+            "cleanup": 5166,
+            "remediation": 0,
+            "reasons": [],
+            "strict": null,
+            "mixed": 5256,
+            "economic": 5256
+          }
+        },
+        {
+          "n": 28,
+          "plan": [
+            "glide:-20"
+          ],
+          "result": {
+            "height": 5.632033359695495,
+            "outside": [
+              24,
+              25,
+              26,
+              30,
+              32,
+              36,
+              37,
+              55,
+              56,
+              60
+            ],
+            "above": [
+              12,
+              15,
+              16,
+              17,
+              18,
+              29,
+              39,
+              40,
+              41,
+              42,
+              53
+            ],
+            "excess": 30.665660860592943,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 389,
+                "id": 32,
+                "shop": 1,
+                "part": 0,
+                "kind": "shop",
+                "source": "shop1-0",
+                "name": "蛋糕店主体",
+                "fee": 3000
+              },
+              {
+                "tick": 471,
+                "id": 60,
+                "shop": 1,
+                "part": 3,
+                "kind": "shop",
+                "source": "shop1-3",
+                "name": "蛋糕店门口花箱",
+                "fee": 90
+              }
+            ],
+            "tools": 120,
+            "repair": 3090,
+            "cleanup": 1414,
+            "remediation": 873,
+            "reasons": [
+              "超高",
+              "碰到邻店主体"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 5497
+          }
+        },
+        {
+          "n": 29,
+          "plan": [
+            "glide:-10"
+          ],
+          "result": {
+            "height": 3.401690538625351,
+            "outside": [
+              17,
+              18,
+              20,
+              23,
+              24,
+              25,
+              29,
+              30,
+              31,
+              32,
+              34,
+              37,
+              42,
+              43,
+              44,
+              48,
+              50,
+              52,
+              53,
+              54,
+              56,
+              60
+            ],
+            "above": [],
+            "excess": 50.59230038235434,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 348,
+                "id": 20,
+                "shop": 1,
+                "part": 3,
+                "kind": "shop",
+                "source": "shop1-3",
+                "name": "蛋糕店门口花箱",
+                "fee": 90
+              },
+              {
+                "tick": 366,
+                "id": 20,
+                "shop": 1,
+                "part": 0,
+                "kind": "shop",
+                "source": "shop1-0",
+                "name": "蛋糕店主体",
+                "fee": 3000
+              },
+              {
+                "tick": 370,
+                "id": 32,
+                "shop": 1,
+                "part": 1,
+                "kind": "shop",
+                "source": "shop1-1",
+                "name": "蛋糕店遮阳棚",
+                "fee": 260
+              }
+            ],
+            "tools": 120,
+            "repair": 3350,
+            "cleanup": 2772,
+            "remediation": 0,
+            "reasons": [
+              "碰到邻店主体"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 6242
+          }
+        },
+        {
+          "n": 30,
+          "plan": [
+            "glide:0"
+          ],
+          "result": {
+            "height": 12.824304664923483,
+            "outside": [
+              6,
+              8,
+              36,
+              38,
+              48,
+              50
+            ],
+            "above": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              37,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              49,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60
+            ],
+            "excess": 25.436333774666174,
+            "settled": true,
+            "damage": [],
+            "tools": 120,
+            "repair": 0,
+            "cleanup": 989,
+            "remediation": 4410,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 5519
+          }
+        },
+        {
+          "n": 31,
+          "plan": [
+            "glide:10"
+          ],
+          "result": {
+            "height": 3.395786868151247,
+            "outside": [
+              15,
+              17,
+              18,
+              20,
+              25,
+              26,
+              30,
+              32,
+              37,
+              38,
+              42,
+              43,
+              44,
+              47,
+              48,
+              50,
+              58,
+              60
+            ],
+            "above": [],
+            "excess": 48.7118921144588,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 342,
+                "id": 18,
+                "shop": 0,
+                "part": 1,
+                "kind": "shop",
+                "source": "shop0-1",
+                "name": "便利店遮阳棚",
+                "fee": 260
+              },
+              {
+                "tick": 346,
+                "id": 18,
+                "shop": 0,
+                "part": 3,
+                "kind": "shop",
+                "source": "shop0-3",
+                "name": "便利店门口花箱",
+                "fee": 90
+              },
+              {
+                "tick": 470,
+                "id": 17,
+                "shop": 0,
+                "part": 0,
+                "kind": "shop",
+                "source": "shop0-0",
+                "name": "便利店主体",
+                "fee": 3000
+              }
+            ],
+            "tools": 120,
+            "repair": 3350,
+            "cleanup": 2415,
+            "remediation": 0,
+            "reasons": [
+              "碰到邻店主体"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 5885
+          }
+        },
+        {
+          "n": 32,
+          "plan": [
+            "glide:20"
+          ],
+          "result": {
+            "height": 5.240951690964851,
+            "outside": [
+              17,
+              20,
+              23,
+              25,
+              26,
+              31,
+              32,
+              34,
+              35,
+              37,
+              42,
+              44,
+              54,
+              56,
+              60
+            ],
+            "above": [
+              47,
+              59,
+              60
+            ],
+            "excess": 28.971000583184292,
+            "settled": true,
+            "damage": [
+              {
+                "tick": 351,
+                "id": 30,
+                "shop": 0,
+                "part": 3,
+                "kind": "shop",
+                "source": "shop0-3",
+                "name": "便利店门口花箱",
+                "fee": 90
+              },
+              {
+                "tick": 434,
+                "id": 17,
+                "shop": 0,
+                "part": 0,
+                "kind": "shop",
+                "source": "shop0-0",
+                "name": "便利店主体",
+                "fee": 3000
+              },
+              {
+                "tick": 485,
+                "id": 60,
+                "shop": 0,
+                "part": 1,
+                "kind": "shop",
+                "source": "shop0-1",
+                "name": "便利店遮阳棚",
+                "fee": 260
+              }
+            ],
+            "tools": 120,
+            "repair": 3350,
+            "cleanup": 1780,
+            "remediation": 557,
+            "reasons": [
+              "超高",
+              "碰到邻店主体"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 5807
+          }
+        },
+        {
+          "n": 33,
+          "plan": [
+            "clawL",
+            "pulse:65"
+          ],
+          "result": {
+            "height": 3.4519551392953742,
+            "outside": [],
+            "above": [],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 390,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 0,
+            "reasons": [],
+            "strict": 390,
+            "mixed": 390,
+            "economic": 390
+          }
+        },
+        {
+          "n": 34,
+          "plan": [
+            "clawL",
+            "pulse:66"
+          ],
+          "result": {
+            "height": 3.554425474569343,
+            "outside": [
+              59
+            ],
+            "above": [],
+            "excess": 0.8085764368815482,
+            "settled": true,
+            "damage": [],
+            "tools": 393,
+            "repair": 0,
+            "cleanup": 97,
+            "remediation": 0,
+            "reasons": [],
+            "strict": null,
+            "mixed": 490,
+            "economic": 490
+          }
+        },
+        {
+          "n": 35,
+          "plan": [
+            "clawL",
+            "pulse:67"
+          ],
+          "result": {
+            "height": 3.517619694473198,
+            "outside": [
+              59
+            ],
+            "above": [],
+            "excess": 0.5786586037447456,
+            "settled": true,
+            "damage": [],
+            "tools": 396,
+            "repair": 0,
+            "cleanup": 92,
+            "remediation": 0,
+            "reasons": [],
+            "strict": null,
+            "mixed": 488,
+            "economic": 488
+          }
+        },
+        {
+          "n": 36,
+          "plan": [
+            "clawL",
+            "pulse:68"
+          ],
+          "result": {
+            "height": 3.733355971094185,
+            "outside": [
+              53
+            ],
+            "above": [],
+            "excess": 1.5798924340503966,
+            "settled": true,
+            "damage": [],
+            "tools": 399,
+            "repair": 0,
+            "cleanup": 112,
+            "remediation": 0,
+            "reasons": [],
+            "strict": null,
+            "mixed": 511,
+            "economic": 511
+          }
+        },
+        {
+          "n": 37,
+          "plan": [
+            "clawL",
+            "pulse:69"
+          ],
+          "result": {
+            "height": 4.548412151896741,
+            "outside": [],
+            "above": [
+              22,
+              34,
+              46,
+              47,
+              58
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 402,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 320,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 722
+          }
+        },
+        {
+          "n": 38,
+          "plan": [
+            "clawL",
+            "pulse:64"
+          ],
+          "result": {
+            "height": 4.891394666779904,
+            "outside": [],
+            "above": [
+              46,
+              47,
+              57,
+              58
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 387,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 437,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 824
+          }
+        },
+        {
+          "n": 39,
+          "plan": [
+            "clawR",
+            "pulse:64"
+          ],
+          "result": {
+            "height": 4.305060691603326,
+            "outside": [],
+            "above": [
+              22,
+              34,
+              46
+            ],
+            "excess": 0,
+            "settled": true,
+            "damage": [],
+            "tools": 387,
+            "repair": 0,
+            "cleanup": 0,
+            "remediation": 183,
+            "reasons": [
+              "超高"
+            ],
+            "strict": null,
+            "mixed": null,
+            "economic": 570
+          }
+        },
+        {
+          "n": 40,
+          "plan": [
+            "clawR",
+            "pulse:65"
+          ],
+          "result": {
+            "height": 3.458114181507129,
+            "outside": [
+              59
+            ],
+            "above": [],
+            "excess": 0.21610293409607628,
+            "settled": true,
+            "damage": [],
+            "tools": 390,
+            "repair": 0,
+            "cleanup": 85,
+            "remediation": 0,
+            "reasons": [],
+            "strict": null,
+            "mixed": 475,
+            "economic": 475
+          }
+        }
+      ],
+      "notes": "最佳方案：`[\"clawL\",\"pulse:65\"]`。共试跑 40 次有效模拟。该方案最终高度 3.45196，无出界、无超高、无碰店且停稳；工具费/赔偿/清理费均为 390/0/0，mixed=390（strict=390，economic=390）。观察到 pulse 70 虽能压低高度但需更高费用；pulse 65 配合左夹爪已达到当前试验中的最低有效总费。"
+    }
+  ]
+}
