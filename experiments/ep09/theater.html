@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>造桥大赛 · 第九期十人加赛</title>
+<!--NOTICES-->
+<style>
+:root{--bg:#101820;--ink:#f1f5f7;--muted:#a7b5bd;--line:#30414e;--panel:#192631;--gold:#ffca64;--mint:#7ddbb6;--red:#ff9880}
+*{box-sizing:border-box}
+html{color-scheme:dark;scroll-padding-top:12px}
+body{margin:0 auto;background:var(--bg);color:var(--ink);font:14px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1520px;margin:auto;padding:0 clamp(14px,3.4vw,60px) 38px}
+header,.row,.mode,.actions,.tabs,.watch,.stats{display:flex;align-items:center}
+header,.row{justify-content:space-between;gap:16px}
+header{padding:20px 0;border-bottom:1px solid var(--line)}
+.logo{color:var(--gold);width:44px;flex:none}
+.brand{display:flex;align-items:center;gap:14px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(18px,2vw,26px);letter-spacing:.03em}
+h2{font-size:clamp(18px,1.75vw,24px);line-height:1.4}
+small,.muted,footer{color:var(--muted)}
+small{font-size:12px}
+b{color:var(--gold)}
+a{color:var(--ink);text-underline-offset:5px;text-decoration-color:var(--gold)}
+button,select{font:inherit;border:0;padding:6px 11px;background:transparent;color:inherit;cursor:pointer;border-radius:6px}
+button:hover,select:hover{background:#304353}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold)}
+select,option{background:#243541}
+button.active,#play{background:var(--gold);color:#18232c;font-weight:700}
+#play{width:4.5em;flex:none}
+.mode,.tabs{background:#111d26;padding:4px;border-radius:9px;flex:none}
+.mode{border:1px solid var(--line)}
+.mode button{white-space:nowrap}
+.head{margin:20px 0 14px}
+#title{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bad{color:var(--red)}
+.good{color:var(--mint)}
+#state{font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(285px,24vw,358px);gap:20px}
+#screen{background:#081014;border-radius:10px;overflow:hidden;position:relative;aspect-ratio:16/9}
+iframe{position:absolute;inset:0;border:0;width:100%;height:100%}
+#loading{position:absolute;inset:0;display:grid;place-items:center;background:var(--panel);color:var(--muted)}
+#player:fullscreen{background:var(--bg);display:flex;flex-direction:column;justify-content:center}
+#player:fullscreen #screen{width:100%;height:calc(100vh - 60px)}
+#player:fullscreen .actions{padding:10px 20px}
+.actions{gap:10px;margin:10px 0}
+.actions input{width:100%;min-width:64px;accent-color:var(--gold);cursor:pointer}
+#time{font:13px ui-monospace,Consolas,monospace;white-space:nowrap}
+#full{white-space:nowrap}
+.panel{display:flex;flex-direction:column;min-height:0;border-radius:10px;background:var(--panel);padding:12px 10px;gap:10px}
+.tabs button{flex:1;padding:6px 4px}
+#list{height:0;flex:1;overflow:auto;scrollbar-width:thin}
+#list button{display:block;width:100%;text-align:left;padding:11px 10px;border-left:3px solid transparent}
+#list button.chosen{background:#2b3c48;border-color:var(--gold)}
+#list button span{display:block;font-weight:600}
+#list button small{display:block;margin-top:3px}
+#note{margin-top:13px;font-size:15px;line-height:1.8}
+#jump{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+#jump button{font-size:13px;border:1px solid var(--line);color:#c9dadd;padding:4px 9px}
+#jump button span{color:var(--gold);margin-right:6px}
+#stats{margin:32px 0 14px}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}
+th,td{padding:10px 9px;text-align:right;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--muted);background:var(--panel)}
+th button{padding:0 3px}
+th:nth-child(2),td:nth-child(2){text-align:left}
+tr.new{background:#ffca6412;color:var(--gold);font-weight:700}
+tbody tr:hover{background:#243441}
+td:nth-last-child(2){font-weight:700}
+#details{white-space:pre-wrap;margin:12px 0 0;padding:14px;color:#d5e1e6;background:var(--panel);border-radius:8px}
+summary{cursor:pointer;color:var(--muted)}
+details{margin-top:12px}
+footer{margin-top:18px;font-size:13px;line-height:1.85}
+[hidden]{display:none!important}
+body.flat .layout{grid-template-columns:1fr}
+body.flat #screen{height:clamp(520px,71vh,950px);aspect-ratio:auto}
+body.flat #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));height:auto;max-height:222px;flex:auto}
+body.flat .tabs{max-width:350px}
+body.flat .actions{justify-content:flex-end}
+body.flat .actions>*:not(#full){display:none}
+@media(max-width:930px){
+.layout{grid-template-columns:1fr;gap:12px}
+#list{flex:auto;height:auto;max-height:260px}
+header{padding:12px 0}.head{margin:12px 0}
+#list button{padding:8px}
+}
+@media(max-width:660px){
+.brand{gap:8px}.logo{width:32px}header a{font-size:12px;white-space:nowrap}
+.head,#stats{align-items:flex-start;flex-direction:column;gap:8px}
+.actions{gap:5px}.actions button,.actions select{padding:6px 8px}#time{font-size:11px}
+#jump button{font-size:12px}.mode{font-size:13px}#note{font-size:14px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 52 40" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"><path d="M1 30h50M4 37v-7l11-18 11 18 11-18 11 18v7M15 12h22M15 12v18m22 0V12"/><circle cx="26" cy="6" r="3" fill="currentColor" stroke="none"/></svg>
+    <div><h1>AI 造桥大赛</h1><small id="subtitle">第 09 期　/　十人加赛　·　GPT-6.3 Astra</small></div>
+  </div>
+  <a href="#stats">查看成绩 ↓</a>
+</header>
+<section class="head row">
+  <div><div id="title"><h2 id="name"></h2><strong id="state"></strong></div><div id="meta" class="muted"></div></div>
+  <div class="mode"><button id="three" class="active">3D 现场</button><button id="two">2D 受力分析</button></div>
+</section>
+<div class="layout">
+<section>
+  <div id="player">
+    <div id="screen"><div id="loading">正在载入回放…</div></div>
+    <div class="actions">
+      <button id="play">播放</button>
+      <input type="range" id="seek" value="0" min="0" step="1" max="1" aria-label="回放进度">
+      <span id="time">0.0 / 0.0 s</span>
+      <select id="speed" aria-label="播放速度"><option value=".25">¼×</option><option value=".5">½×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+      <button id="full">全屏</button>
+    </div>
+  </div>
+  <div id="jump"></div>
+  <p id="note"></p>
+  <details><summary>逐车结果与判定</summary><div id="details"></div></details>
+</section>
+<aside class="panel">
+  <nav class="tabs"><button>精选</button><button>闯关</button><button>守桥</button><button>进攻</button></nav>
+  <div id="list"></div>
+</aside>
+</div>
+<section id="stats" class="row"><h2>十人扩展榜</h2><small>点击表头排序　·　横线表示零分　·　分差为总分相对九人原榜的变化</small></section>
+<div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+<footer>
+  闯关分为前六关均分。决赛共 90 局，桥和捣蛋车各对阵九位对手。四辆标准车全部完好按时到达算守住，否则算攻破。攻防分 = 50 × 守住数 ÷ 9 + 50 × 攻破数 ÷ 9。七关等权计入总分。<br>
+  原赛数据与渲染器来自 meow-ai-arena（MIT），3D 使用 three.js r170（MIT）。回放基于模拟器逐帧数据，3D 用于观赏，2D 可核对杆件和事件。空格播放或暂停，左右键逐帧移动。页面可离线打开。
+</footer>
+</main>
+<script>
+'use strict';
+const MODEL=/*MODEL*/null;
+const {library,results,picks}=MODEL, {players}=results.scores;
+const $=id=>document.getElementById(id);
+const nameOf=id=>players[id].name;
+const isLevel=id=>id.startsWith('L');
+const newId='astra63', focus=nameOf(newId);
+const format=v=>v.toFixed(2);
+const pick=id=>picks.find(p=>p.id===id);
+const all=Object.keys(library);
+const tabs=[picks.map(p=>p.id),all.filter(isLevel),results.ranking.map(id=>newId+'-vs-'+id).filter(id=>library[id]),results.ranking.map(id=>id+'-vs-'+newId).filter(id=>library[id])];
+let current='',flat=false,tab=0,frame=null,rep=null,ready=false,epoch=0;
+let pos=0,max=1,playing=false,raf=0,last=0;
+if(MODEL.test){$('subtitle').textContent='历史样本 · 仅用于验收';$('stats').firstElementChild.textContent='测试数据'}
+function label(id){
+  if(isLevel(id))return '第 '+id[1]+' 关 · '+library[id].name+'　场景 '+id[3];
+  const [a,b]=id.split('-vs-');
+  return a===newId?'守桥 · 对阵 '+nameOf(b):'进攻 · 对阵 '+nameOf(a);
+}
+function status(id){return isLevel(id)?(library[id].ok?'通过':'未通过'):(library[id].ok?'守住':'攻破')}
+function subtitle(id){
+  if(isLevel(id))return library[id].scenario;
+  const [a,b]=id.split('-vs-');
+  return nameOf(a)+' 的桥　×　'+nameOf(b)+' 的捣蛋车';
+}
+function el(tag,text){const node=document.createElement(tag);node.textContent=text;return node}
+function showList(index){
+  tab=index;
+  document.querySelectorAll('.tabs button').forEach((b,i)=>b.classList.toggle('active',tab===i));
+  const list=$('list');list.replaceChildren();
+  for(const id of tabs[tab]){
+    const b=el('button',''); b.dataset.film=id;
+    b.classList.toggle('chosen',id===current);
+    const sub=tab===0?pick(id).note:tab===1?library[id].scenario+'　·　'+status(id):
+      tab===2?(library[id].ok?'守住':'失守'):(library[id].ok?'未攻破':'攻破');
+    b.append(el('span',label(id)),el('small',sub));
+    b.onclick=()=>openFilm(id);
+    list.append(b);
+  }
+  if(!list.children.length)list.append(el('small','本组无可播放的有效交卷。'));
+}
+document.querySelectorAll('.tabs button').forEach((b,i)=>b.onclick=()=>showList(i));
+async function unpack(data){
+  const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Response(stream).text();
+}
+const viewer=unpack(MODEL.viewer),runtime=unpack(MODEL.runtime);
+function pause(){cancelAnimationFrame(raf);playing=false;$('play').textContent='播放'}
+function seek(n){
+  if(!ready)return;
+  pos=Math.max(0,Math.min(max,n));
+  const w=frame.contentWindow;
+  if(flat){w.setPlaying(false);w.seekT(pos/30,false);w.draw();return}
+  const info=w.THEATER3D.draw(Math.round(pos));
+  $('seek').value=pos;$('time').textContent=info.t.toFixed(1)+' / '+(max/30).toFixed(1)+' s';
+}
+function tick(t){
+  if(!playing)return;
+  if(last)seek(pos+Math.min((t-last)/1000,.33)*30*Number($('speed').value));
+  last=t;
+  if(pos>=max)pause();else raf=requestAnimationFrame(tick);
+}
+function toggle(){
+  if(!ready)return;
+  if(flat){frame.contentDocument.getElementById('bPlay').click();return}
+  if(playing){pause();return}
+  if(pos>=max)seek(0);
+  playing=true;last=0;$('play').textContent='暂停';raf=requestAnimationFrame(tick);
+}
+$('play').onclick=toggle;
+$('seek').oninput=e=>{pause();seek(+e.target.value)};
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('player').requestFullscreen();
+$('three').onclick=()=>{if(flat)openFilm(current,false)};
+$('two').onclick=()=>{if(!flat)openFilm(current,true)};
+document.addEventListener('keydown',e=>{
+  if(['SELECT','INPUT','BUTTON'].includes(e.target.tagName))return;
+  if(e.code==='Space'){e.preventDefault();toggle()}
+  if(e.code==='ArrowLeft'||e.code==='ArrowRight'){
+    e.preventDefault();pause();const delta=e.code==='ArrowLeft'?-1:1;
+    if(ready&&flat)frame.contentWindow.step(delta);else seek(Math.round(pos)+delta);
+  }
+});
+function landmarks(){
+  const group=$('jump');group.replaceChildren();
+  const events=rep.events.map(s=>s.split(' ')),marks=[];
+  const first=(key,text,pred=()=>true)=>{
+    const evt=events.find(e=>e[1]===key&&pred(e));
+    if(evt)marks.push([+evt[0],text]);
+  };
+  first('ACT','机关启动',e=>e[2]==='hyd');
+  if(rep.ship)marks.push([rep.ship.t,'船进航道']);
+  first('BREAK','首次断裂');
+  if(rep.verdict)marks.push([12,'车队出发']);
+  first('VFAIL','首辆车失败');
+  const arrivals=events.filter(e=>e[1]==='VARRIVE'&&(!rep.verdict||e[2]!=='0'));
+  if(arrivals.length)marks.push([+arrivals.at(-1)[0],'最后一次到达']);
+  for(const [t,text] of marks.sort((a,b)=>a[0]-b[0])){
+    const b=el('button','');b.append(el('span',t.toFixed(2)+'s'),text);
+    b.title='跳转至事件前 0.8 秒';
+    b.onclick=()=>{pause();seek((t-.8)*30);toggle()};
+    group.append(b);
+  }
+}
+async function openFilm(id,useFlat=flat){
+  if(!library[id])return;
+  const seq=++epoch,keep=id===current&&ready;
+  let start=keep?pos:30*(pick(id)?.start??0);
+  if(keep&&flat)start=frame.contentWindow.curT()*30;
+  pause(); ready=false;flat=useFlat;current=id;
+  if(frame){
+    if(frame.contentWindow.THEATER3D){
+      const gl=frame.contentDocument.getElementById('gl').getContext('webgl2');
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    }
+    frame.remove();frame=null;
+  }
+  document.body.classList.toggle('flat',flat);
+  $('three').classList.toggle('active',!flat);$('two').classList.toggle('active',flat);
+  $('loading').textContent='正在载入回放…';$('loading').hidden=false;
+  $('name').textContent=label(id);
+  const attack=!isLevel(id)&&!id.startsWith(newId);
+  $('state').textContent=isLevel(id)?status(id):attack?(library[id].ok?'未攻破':'攻破'):(library[id].ok?'守住':'失守');
+  $('state').className=library[id].ok!==attack?'good':'bad';
+  $('meta').textContent=subtitle(id);
+  $('note').textContent=pick(id)?.note??'';
+  $('details').textContent='';$('jump').replaceChildren();
+  for(const b of $('list').children)b.classList.toggle('chosen',b.dataset.film===id);
+  try{
+    const [raw,script]=await Promise.all([unpack(library[id].data),flat?viewer:runtime]);
+    if(seq!==epoch)return;
+    rep=JSON.parse(raw);
+    $('meta').textContent+='　·　桥造价 '+format(rep.cost);
+    if(isLevel(id))$('meta').textContent+='　·　关卡得分 '+format(players[newId].levels[id[1]].score);
+    $('details').textContent=rep.result.text;
+    const f=document.createElement('iframe');frame=f;f.title=label(id);
+    const doc=flat?script:'<!doctype html><style>body{margin:0;background:#081014}canvas{position:absolute;inset:0;width:min(100vw,177.7778vh)!important;height:min(56.25vw,100vh)!important;margin:auto}</style><canvas id="gl"></canvas><canvas id="ov" width="1920" height="1080"></canvas>';
+    await new Promise(resolve=>{f.onload=resolve;f.srcdoc=doc;$('screen').prepend(f)});
+    if(seq!==epoch)return;
+    const w=f.contentWindow;
+    if(flat){w.load(rep);max=rep.frames.at(-1).t*30}
+    else{
+      const s=f.contentDocument.createElement('script');s.textContent=script;f.contentDocument.body.append(s);
+      const info=w.THEATER3D.setProgram({clips:[{replay:rep,slow:false,cam:{fill:.87,pitch:.22,push:.02}}]});
+      max=info.frames-1;$('seek').max=max;
+      f.contentDocument.addEventListener('click',()=>{window.focus();toggle()});
+    }
+    ready=true;seek(start);landmarks();$('loading').hidden=true;
+  }catch(e){
+    if(seq!==epoch)return;
+    if(!flat){
+      console.warn('3D 不可用，切换至 2D',e);
+      await openFilm(id,true);
+      $('note').textContent='3D 渲染不可用，已切换至 2D。'+$('note').textContent;
+    }else{$('loading').textContent='加载失败，请使用新版 Chrome 或 Edge 打开。';console.error(e)}
+  }
+}
+const labels=['名次','选手','第 1 关','第 2 关','第 3 关','第 4 关','第 5 关','第 6 关','闯关','守住','攻破','攻防','总分','分差'];
+function board(col=12){
+  const rows=results.ranking.map((id,i)=>{
+    const p=players[id],prev=results.old[id];
+    return [i+1,p.name,...Object.values(p.levels).map(l=>l.score),p.闯关,p.桥守住,p.车攻破,p.攻防,p.总分,prev?Math.round((p.总分-prev.总分)*100)/100:null];
+  });
+  if(col>=2)rows.sort((a,b)=>(b[col]??-Infinity)-(a[col]??-Infinity));
+  const tr=el('tr','');
+  labels.forEach((text,i)=>{
+    const th=el('th','');
+    if(i===1)th.textContent=text;
+    else{const btn=el('button',text+(col===i?(i===0?' ↑':' ↓'):''));btn.onclick=()=>board(i);th.append(btn)}
+    tr.append(th);
+  });
+  $('head').replaceChildren(tr);$('rows').replaceChildren();
+  for(const row of rows){
+    const tr=el('tr','');
+    if(row[1]===focus)tr.className='new';
+    row.forEach((v,i)=>{
+      let text=i<2?v:i===13?(v===null?'新参赛':(v>0?'+':'')+format(v)):i===9||i===10?v+'/9':v?format(v):'—';
+      const td=el('td',text);tr.append(td);
+    });
+    $('rows').append(tr);
+  }
+}
+board();
+const initial=location.hash.slice(1);
+const first=library[initial]?initial:picks[0]?.id||all[0];
+showList(Math.max(0,tabs.findIndex(a=>a.includes(first))));openFilm(first);
+</script>
+</body>
+</html>

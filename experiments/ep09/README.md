@@ -50,3 +50,20 @@ $tool = 'experiments/ep09/host.py'
 - `test` 不接触正式容器。分别将 Sol、Grok、Opus 从九人榜中抽出，再补算每人六关及双向 16 局，检查整张成绩表、全部逐车记录是否还原。另设空白第十席，验证缺交与攻防分母。上述校准均已通过。
 - `score` 检查封卷标识、计时、文件清单和哈希，仅把固定文件名的 JSON 复制到新的断网裁判容器。对照封卷时另存的压缩包摘要。异常停场需单独复核。运行结果保存在 `.local/results.json`，重复运行要求逐字节相同。
 - [judge.py](judge.py) 调用原版 `score.run_level`、`level_score`、`_duel`，参考成本按原精度参与计算。每人攻防分为 `round(50 * 守住 / 9 + 50 * 攻破 / 9, 2)`，总分为 `round((六关分数之和 + 攻防分) / 7, 2)`。重算全部十人，校验 90 个有向配对唯一、无自对局、每局四车状态与胜负对应。
+
+## 生成离线回放
+
+在主办方环境准备渲染依赖，选手容器不接触这些文件。成品使用现代 Chrome 或 Edge 打开，无需服务器或外网。
+
+```powershell
+npm install --prefix experiments/ep09/.local/theater --no-audit --no-fund --ignore-scripts --save-exact three@0.170.0 esbuild@0.25.12
+& $py -B -X utf8 experiments/ep09/replay.py test
+& $py -B -X utf8 experiments/ep09/theater.py test
+# 封卷评分后，按实际赛况在 picks.json 选片
+& $py -B -X utf8 experiments/ep09/replay.py render
+& $py -B -X utf8 experiments/ep09/theater.py build
+```
+
+- `test` 在本地临时目录用历史作品检验播放流程，试片带有测试标识。不存在正式赛果时，不应把试片用于比较。
+- `render` 先重算正式封卷，再用原版 [replays.py](../../bridge/tournament/replays.py) 输出全部有效场景和新增对局的独立 HTML 到 `.local/films/`。逐关验证通过场景数，逐局核对正式判定和车辆到达或失败时刻。
+- `build` 汇总回放与榜单。选片 ID 用 `L4-1`（第四关场景一）或 `桥方ID-vs-车方ID`。每条精选填写 `id`、`note`，可选 `start` 指定初始模拟秒。3D 使用[原作者渲染器](../../bridge/renderer/README.md)和 three.js，降低实时播放的采样开销。2D 保留原版控件并调整窄屏布局。两种视图共用同一份回放数据，三维画面仅作展示。
