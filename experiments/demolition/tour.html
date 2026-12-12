@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>喵喵街 · 隐藏关挑战</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf1eb;color:#193747;font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1500px;padding:16px 2.5%;margin:auto}header,nav,.row,footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+h1{font-size:23px;margin:0 auto 0 0;letter-spacing:1px}h1 span{font-size:14px;background:#193747;color:white;border-radius:6px;padding:5px 9px;vertical-align:3px}
+a{color:#14666a}button,select,textarea{font:inherit;color:inherit;border:1px solid #cad4ce;border-radius:8px;padding:7px 11px;background:white;cursor:pointer}
+button:hover,select:hover{border-color:#347f81}button[aria-pressed=true],#play,#try{background:#116968;color:white;border-color:#116968}
+nav{margin:16px 0 12px;gap:6px}nav button{flex:1;white-space:nowrap;font-size:14px}nav button:nth-child(4){margin-left:10px}
+article{display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:14px}
+section,aside,details{background:white;border-radius:15px;overflow:hidden;border:1px solid #d3dcd5}
+#stage{position:relative;height:clamp(360px,59vh,780px);background:#b4def0}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#status,#views{position:absolute;top:12px;left:12px;background:#193747e6;color:white;padding:6px 11px;border-radius:8px;font-size:14px;pointer-events:none}
+#views{top:auto;bottom:12px;background:transparent;padding:0;pointer-events:auto}#views button{color:#193747;font-size:13px}#views [aria-pressed=true]{color:white}
+#wait{position:absolute;inset:0;background:#173a4ac9;color:#fff;place-content:center;text-align:center;display:grid}#wait[hidden]{display:none}
+.track{padding:12px 14px}input{flex:1;min-width:80px;accent-color:#116968}output,small{font-size:13px;font-variant-numeric:tabular-nums}
+aside{padding:16px}h2{font-size:14px;color:#587078;margin:0 0 8px}#players{display:grid;gap:5px}
+#players button{display:flex;justify-content:space-between;text-align:left;align-items:center;font-size:14px}
+#players b{font-variant-numeric:tabular-nums}#base{width:100%;margin:7px 0;padding:8px}hr{border:0;border-top:1px solid #d7dfd7;margin:12px 0}
+#verdict{font-size:20px;font-weight:750;color:#116968}#verdict.bad{color:#b03f2a}
+#ledger{font-variant-numeric:tabular-nums;font-size:14px;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f1f5f0;padding:10px;border-radius:9px;margin:9px 0}
+#events{display:flex;flex-wrap:wrap;gap:6px}#events button{font-size:13px;background:#ffefe2;color:#99361b;border:0}
+small{color:#57717a}footer{margin-top:11px;justify-content:space-between;color:#557078;font-size:13px}
+details{padding:11px 16px;margin-top:12px}summary{cursor:pointer;font-weight:600}
+textarea{width:100%;font:14px/1.4 monospace;cursor:text;resize:vertical;margin:7px 0}#error{color:#af402a}
+@media(max-width:950px){article{grid-template-columns:1fr}nav button{flex:auto}#stage{height:48vh}nav button:nth-child(4){margin:0}
+.track{gap:5px;padding:8px}button,select{padding:6px 8px}#time{order:-1;flex-basis:100%}h1{font-size:18px}}
+</style>
+<main>
+<header><h1><span>MEOW / 02</span> 喵喵街拆楼大赛</h1><small>三席程序赛 · 3 道练习关 / 4 道隐藏关</small><a href="index.html">首轮试赛 ↗</a></header>
+<nav id="levels" aria-label="选择关卡"></nav>
+<article>
+<section>
+<div id="stage">
+<canvas aria-label="玩具城三维回放"></canvas><div id="status"></div>
+<div id="views"><button data-angle="orbit" aria-pressed="true">斜视</button> <button data-angle="front">正面</button> <button data-angle="top">俯视</button></div>
+<div id="wait">正在计算回放…</div>
+</div>
+<div class="row track"><button id="play">播放</button><button id="reset">归零</button>
+<input id="time" type="range" min="0" value="0" max="1350" aria-label="回放位置"><output id="clock">0.00 / 15 s</output>
+<select id="speed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<button id="end">验收</button></div>
+</section>
+<aside>
+<h2>隐藏关总榜 · 通过数 / 花费</h2><div id="players"></div>
+<select id="base" aria-label="固定方案对照"></select>
+<hr><h2 id="who"></h2><div id="verdict"></div>
+<div id="ledger"></div>
+<div id="events"></div>
+<small id="explain"></small>
+</aside>
+</article>
+<footer><span>拖动旋转 · 滚轮缩放 · 空格播放 · ← → 逐帧</span><span>终场红色为越界件，黄色为超高件。点事故可回到碰撞前一秒。</span></footer>
+<details><summary>查看轨迹与改写方案</summary>
+<p>每行一种设备。路径点为 [十分之一秒, x, 高度, z]，夹爪多一项半开距。可并行执行。<a href="tour/RULES.md">完整规则</a></p>
+<textarea id="plan" rows="6" aria-label="方案 JSON" spellcheck="false"></textarea>
+<div class="row"><button id="try">试跑修改</button><span id="error" role="alert"></span></div></details>
+</main>
+<script src="street3d/kit.min.js"></script><script src="street3d/world.js"></script><script src="street3d/contract.js"></script>
+<script src="tour/engine.js"></script><script src="street3d/render.js"></script><script src="tour/results.js"></script><script src="tour/variants.js"></script><script src="tour/player.js"></script>
+</html>

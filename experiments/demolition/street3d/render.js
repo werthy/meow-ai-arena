@@ -1,6 +1,6 @@
 // A small city block, viewed through a perspective camera. All moving mesh
 // transforms come from the rigid-body trace (apart from ropes, dust and light).
-function createView(canvas) {
+function createView(canvas,layout=Town.layout()) {
   const T=StreetKit, pi=Math.PI;
   const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
@@ -150,10 +150,11 @@ function createView(canvas) {
     for(const d of [-1,1])for(const side of [-1,1])part(x+d,.33,z+.66*side,.59,.59,.25,charcoal);
   }
 
-  const groups=Town.layout().map(p=>{
+  const groups=layout.map(p=>{
     parent=new T.Group();scene.add(parent);
     if(p.kind==='deck'){
-      part(0,0,0,p.w,p.h,p.d,0xe7d9b9);
+      part(0,0,0,p.w,p.h,p.d,p.w>6?teal:0xe7d9b9);
+      if(p.w>6)for(const side of [-1,1])part(0,0,side*p.d/2,p.w,.14,.04,gold);
       part(0,-.05,0,p.w+.04,.07,p.d+.03,0x9b8671);
     } else if(p.kind==='loft'){
       part(0,0,0,3,1.7,2.6,orange);
@@ -224,7 +225,7 @@ function createView(canvas) {
     scene.add(mesh);batch.mesh=mesh;
   }
   const tmp=new T.Matrix4();
-  const flags=Town.layout().map(({w,h,d})=>{
+  const flags=layout.map(({w,h,d})=>{
     const material=new T.MeshBasicMaterial({transparent:true,opacity:.55,depthTest:false,depthWrite:false});
     const m=new T.Mesh(cube,material);
     m.scale.set(w+.02,h+.02,d+.02);m.renderOrder=5;scene.add(m);
@@ -247,7 +248,9 @@ function createView(canvas) {
     const poses=r.frames[k],time=k/Town.Hz,contract=r.mode==='contract';
     const current=r.actions.find(a=>a.start<=time&&time<a.end);
     const action=contract?current?.type:r.mode;
-    const claw=action==='claw',press=action==='press'||action==='glide';
+    const index=kind=>r.tools.findIndex(t=>t.kind===kind);
+    const claw=r.tour?index('jaw')>=0:action==='claw';
+    const press=r.tour?index('blade')>=0:action==='press'||action==='glide';
     const toolIndex=r.tools.findIndex(t=>!contract||t.action===current);
     const toolStart=toolIndex+groups.length;
     // Keep only city blocks behind the camera's subject. The shops stay visible.
@@ -273,13 +276,14 @@ function createView(canvas) {
       place(g,outside||end?.above.includes(i)?poses[i]:null);
       if(g.visible)g.material.color.set(outside?0xff1f31:0xffba00);
     });
-    jawGroups.forEach((g,i)=>place(g,claw?poses[toolStart+i]:null));
-    place(blade,press?poses[toolStart]:null);
-    place(sweep,action==='sweep'?poses[toolStart]:null);
+    const start=kind=>r.tour?groups.length+index(kind):toolStart;
+    jawGroups.forEach((g,i)=>place(g,claw?poses[start('jaw')+i]:null));
+    place(blade,press?poses[start('blade')]:null);
+    place(sweep,(r.tour?index('sweep')>=0:action==='sweep')?poses[start('sweep')]:null);
     gantry.visible=claw;
     if(claw) {
       const [a,b]=jawGroups.map(g=>g.position);
-      beam.position.set((a.x+b.x)/2,a.y+1.87,a.z);beam.scale.set(7,.32,.76);
+      beam.position.set((a.x+b.x)/2,a.y+1.87,a.z);beam.scale.set(Math.max(7,b.x-a.x+.55),.32,.76);
       cables.forEach((m,i)=>{m.position.set(beam.position.x+(i?2:-2),beam.position.y+14,a.z);m.scale.set(.105,28,.105)});
     }
     rods.forEach((m,i)=>{
@@ -298,8 +302,8 @@ function createView(canvas) {
     boxes.forEach(m=>m.visible=contract);
     extras.forEach(({m,shop,part})=>m.visible=contract&&touched(shop,part));
     const localTime=time-(current?.start??0);
-    const age=localTime-1;
-    flash.visible=fx && action==='pulse' && age>=0 && age<.32;
+    const age=r.tour?time-(r.actions.find(a=>a.type==='pulse')?.start??Infinity):localTime-1;
+    flash.visible=fx && (r.tour||action==='pulse') && age>=0 && age<.32;
     if(flash.visible) {
       const s=5+age*32;
       flash.scale.set(s,.24,s);flash.position.y=.19+age*6;
@@ -307,7 +311,7 @@ function createView(canvas) {
     }
     dust.forEach((m,i)=>{
       const u=(localTime-(action==='glide'?2.6:press?1.31:1.14)-(i%9)*.13)/1.91;
-      m.visible=fx && (press||action==='pulse') && u>0 && u<1;
+      m.visible=fx && !r.tour && (press||action==='pulse') && u>0 && u<1;
       if(!m.visible)return;
       const a=i*2.39996,d=1.9+u*(3+i%5);
       m.position.set(Math.cos(a)*d,.3+u*(1.8+i%4),Math.sin(a)*d+(press?u*4:0));
@@ -323,7 +327,18 @@ function createView(canvas) {
       Math.cos(yaw)*Math.cos(elevation)*radius);
     cam.lookAt(0,focus,0);renderer.render(scene,cam);
   }
-  return {camera,render,rotate:(x,y)=>{
+  function dispose(){
+    const resources=new Set();
+    scene.traverse(obj=>{
+      if(obj.isInstancedMesh)resources.add(obj);
+      if(obj.geometry)resources.add(obj.geometry);
+      if(obj.material)resources.add(obj.material);
+      if(obj.material?.map)resources.add(obj.material.map);
+    });
+    for(const resource of resources)resource.dispose();
+    sun.shadow.dispose();renderer.dispose();
+  }
+  return {camera,render,dispose,rotate:(x,y)=>{
     yaw-=x*.007;elevation=Math.min(1.51,Math.max(.04,elevation+y*.006));
   },zoom:n=>{dist=Math.max(17,Math.min(55,dist*Math.exp(n*.001)))}};
 }

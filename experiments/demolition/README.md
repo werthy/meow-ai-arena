@@ -1,4 +1,10 @@
-# 喵喵街拆楼大赛 · 三席试赛 01
+# 喵喵街拆楼大赛
+
+## 试赛 02 · 自由轨迹与隐藏关
+
+双击 [tour.html](tour.html) 查看三种模型在七道题里的交卷，也可以改写机械轨迹并试跑。推荐先看「隐 3 · 反向阶梯」的蛋糕店事故，再看「隐 2 · 矮连廊」的 B 席去掉夹爪对照。[实验 007–009 与复核命令](ROUND2.md) · [程序赛规则](tour/RULES.md) · [选手程序](tour/entries/)
+
+## 三席试赛 01
 
 双击 [index.html](index.html) 即可离线观看三席交卷，查看工程验收单和试跑新方案。[试赛与平衡性复盘](ROUND1.md) · [统一选手说明](street3d/RULES.md) · [三席试跑与交卷](street3d/round1.json) · [全量方案结果](street3d/survey.jsonl)
 
