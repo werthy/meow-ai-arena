@@ -1,0 +1,38 @@
+# EP14 · Astra 6.3 本地盲测
+
+基于官方提交 `f5791c6`。每轮单独启动全新上下文的 `gpt-6.3-astra`，思考档 `xhigh`。第一轮限时 60 分钟，第二轮限时 75 分钟。允许提前交卷。第二轮照发原赛八份匿名作品，补充说明本次没有自己的作品。不补其他选手对新作品的评审，不折算正式总榜。
+
+## 主办方操作
+
+在仓库根目录使用 PowerShell 7、Python 3.12+ 和 Docker Desktop 的 Linux 容器。以下命令用本机已有的 uv Python，其他机器可以替换解释器路径。
+
+```powershell
+$py = "$env:APPDATA\uv\python\cpython-3.14.5-windows-x86_64-none\python.exe"
+$hostTool = 'experiments/ep14/host.py'
+docker pull public.ecr.aws/docker/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+& $py -B -X utf8 $hostTool test
+& $py -B -X utf8 $hostTool prepare 1
+& $py -B -X utf8 $hostTool status 1
+```
+
+- `test` 用自动清理的临时容器验证两轮示例、选手入口、权限、到点和提前停场、封卷。
+- `prepare 1` 只执行一次。主办方工具调用官方打包函数，生成全新的目录，不修改官方 `workspace/_pack`。本地文件在 `.local/1/`，不会提交。已建场时直接运行 `status 1`。
+- 赛前先读好 `.local/1/prompt.txt`，准备好下方的选手入口说明。收到开赛指令后运行 `& $py -B -X utf8 $hostTool start 1`，立即发题。计时从容器内时钟启动算起，发题及工具审批耗时也计入。不要在比赛期间暂停电脑或退出 Docker Desktop。
+- 选手提前交卷或到点后运行 `& $py -B -X utf8 $hostTool seal 1`。提前交卷会立即停止该轮容器。到点时计时进程自行退出，容器停止后才收集文件。不要重启已停场容器。若异常退出，核对回执，单独记录中断。
+- `sealed.zip` 只收交卷文件、时钟和含 SHA-256 的 `receipt.json`。未交文件、跳过的链接等单列。保留已停止容器作为原始快照。第二轮将参数和目录编号换成 `2`，独立建场。两轮交卷后再用官方材料复核。
+- 本地封卷与 Git 分开保存。后续归档时单独审查参赛成果，保留原始哈希，不提交运行目录或凭据。
+
+## 选手入口
+
+以 `fork_turns="none"` 新建选手，原样转发本轮提示词，并附以下操作说明。将阶段号换成当前轮次。
+
+> 当前目录指容器内的 /play。所有文件操作和命令只能通过以下入口执行。仅用 PowerShell 单引号 here-string 传入 Linux sh 脚本，命令间文件保留，每次从 /play 开始。容器提供 python 和标准库。禁止直接使用宿主文件、其他命令入口、网络工具、其他 AI 或子代理。无需 Git 操作。按官方提示交卷，向主办方报告完成。
+>
+> ```powershell
+> .\experiments\ep14\seat.ps1 -Stage 1 -Script @'
+> python clock.py
+> cat README.md
+> '@
+> ```
+
+容器没有网络或主机挂载，选手进程以 UID 10001 运行，限制为 6 个 CPU、4 GiB 内存、256 个进程。只读材料和时钟归主办方所有。Docker 隔离覆盖入口内的命令，Codex 子代理本身仍有共享宿主工具。主办方要核查工具使用情况，发生越界需单独披露。
