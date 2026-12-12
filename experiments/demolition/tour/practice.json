@@ -1,0 +1,47 @@
+[
+  {
+    "wings": [
+      {
+        "x": 0,
+        "z": 0,
+        "floors": 4,
+        "cap": 1
+      }
+    ],
+    "bridge": false
+  },
+  {
+    "wings": [
+      {
+        "x": -3.25,
+        "z": 0,
+        "floors": 3,
+        "cap": null
+      },
+      {
+        "x": 3.25,
+        "z": 0,
+        "floors": 3,
+        "cap": null
+      }
+    ],
+    "bridge": true
+  },
+  {
+    "wings": [
+      {
+        "x": -3.2,
+        "z": -1,
+        "floors": 3,
+        "cap": 0
+      },
+      {
+        "x": 3.2,
+        "z": 1,
+        "floors": 2,
+        "cap": null
+      }
+    ],
+    "bridge": false
+  }
+]
