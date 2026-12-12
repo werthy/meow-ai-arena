@@ -38,3 +38,15 @@ $tool = 'experiments/ep09/host.py'
 2. 入口开放后立即将上述消息单独交给全新上下文的 `gpt-6.3-astra`，指定 `fork_turns="none"` 和 `reasoning_effort="max"`。不得另发提示。首次通过入口进入时，容器 PID 1 在放行首条命令前记录开始和截止时间。此后所有推理、工具调用和审批均计入 5,400 秒。主办方通过 `status` 查时，不使用选手入口。
 3. 到点或选手使用 `-Submit` 时容器自行退出。若选手直接回复交卷而容器仍在运行，主办方立即运行 `stop`。只在停场后收取 `submission/`，保留已停止容器。若等待进程中断，确认已停场且尚未封卷后可运行 `collect`。禁止重启。检查 `.local/match/sealed.zip` 中的 `receipt.json`、起止时间、退出状态、缺交项和 SHA-256。
 4. 封卷后按任务书单独计算十人扩展榜。原 72 局加新增 18 局，不含自对局。有效对局按四辆标准车是否全部到达计分。官方脚本说明了[与本地 duel 裁决的差别](../../bridge/tournament/README.md)。不得改写原榜。
+
+## 独立裁判
+
+```powershell
+& $py -B -X utf8 experiments/ep09/audit.py test
+# 仅在正常封卷后运行
+& $py -B -X utf8 experiments/ep09/audit.py score
+```
+
+- `test` 不接触正式容器。分别将 Sol、Grok、Opus 从九人榜中抽出，再补算每人六关及双向 16 局，检查整张成绩表、全部逐车记录是否还原。另设空白第十席，验证缺交与攻防分母。上述校准均已通过。
+- `score` 检查封卷标识、计时、文件清单和哈希，仅把固定文件名的 JSON 复制到新的断网裁判容器。对照封卷时另存的压缩包摘要。异常停场需单独复核。运行结果保存在 `.local/results.json`，重复运行要求逐字节相同。
+- [judge.py](judge.py) 调用原版 `score.run_level`、`level_score`、`_duel`，参考成本按原精度参与计算。每人攻防分为 `round(50 * 守住 / 9 + 50 * 攻破 / 9, 2)`，总分为 `round((六关分数之和 + 攻防分) / 7, 2)`。重算全部十人，校验 90 个有向配对唯一、无自对局、每局四车状态与胜负对应。
