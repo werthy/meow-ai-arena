@@ -1,6 +1,6 @@
 # 第九期《AI 造桥大赛》独立加赛
 
-**比赛已结束。** [完整复盘与十人榜](REPORT.md) · [33 场离线回放](replays.html) · [选手交卷](submission/notes.md) · [机器可读成绩](expanded.json)
+**比赛已结束。** [90 分钟幕后故事](STORY.md) · [16 幕连播](story.html) · [完整复盘与十人榜](REPORT.md) · [33 场正式回放](replays.html) · [选手交卷](submission/notes.md) · [机器可读成绩](expanded.json)
 
 下载 `replays.html` 后用浏览器直接打开。以下是复核与建场记录，已结束的赛场不可重启。
 
