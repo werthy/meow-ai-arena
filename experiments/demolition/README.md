@@ -1,4 +1,19 @@
-# 喵喵街拆楼大赛 · 物理样片 02
+# 喵喵街拆楼大赛 · 三席试赛 01
+
+双击 [index.html](index.html) 即可离线观看三席交卷，查看工程验收单和试跑新方案。[试赛与平衡性复盘](ROUND1.md) · [统一选手说明](street3d/RULES.md) · [三席试跑与交卷](street3d/round1.json) · [全量方案结果](street3d/survey.jsonl)
+
+选择「先扫前侧」和「先扫后侧 · 花箱」，对比同一套设备只改施工顺序的结果。点红色事故按钮会从碰撞前一秒播放。点「查看终场」可高亮越界和超高件。展开「自由试跑规则与费用」可查看候选价。右侧四个单动作标签保留旧样片，使用旧版店铺碰撞盒。
+
+在本目录用 Node 24 复核。第一条跑回归测试，第二条核对选手包指纹与全部选手记录，第三条直接统计归档。最后一条会重新模拟全部 2,073 个方案，需要更长时间。
+
+```sh
+node --test street3d/contract.test.cjs street3d/world.test.cjs lab.test.js
+node street3d/match.cjs
+node street3d/analyze.cjs
+node street3d/analyze.cjs --verify
+```
+
+## 归档 · 物理样片 02
 
 双击 [index.html](index.html)，使用支持 WebGL 2 和 WebAssembly 的浏览器，无需联网。三维样片只验证动作和观赏性，赛制尚未确定。拖动画面可环绕，滚轮缩放。默认半速，空格播放，暂停后可逐帧或拖动时间轴。
 
