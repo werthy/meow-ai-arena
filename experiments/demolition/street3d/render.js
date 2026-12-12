@@ -94,7 +94,7 @@ function createView(canvas) {
     }
   }
   backdrop=null;
-  const signals=[];
+  const signals=[], extras=[], boxes=[];
   for(const [i,[x]] of Town.shops.entries()){
     const trim=i?0xeb6862:teal;
     part(x,1.78,0,5.6,3.56,5.2,cream);
@@ -127,6 +127,20 @@ function createView(canvas) {
     for(let j=0;j<3;j++)part(x+3.55*Math.sign(x),.51,4.6+j*1.06,1.4,1.3,1.32,0x438a69,leaf);
     const halo=new T.Mesh(cube,new T.MeshBasicMaterial({color:0xff3918,transparent:true,opacity:.42}));
     halo.position.set(x,1.8,0);halo.scale.set(5.83,3.72,5.51);scene.add(halo);signals.push(halo);
+    if(globalThis.Contract){
+      Contract.fixtures(i).forEach(([cx,cy,cz,w,h,d],part)=>{
+        if(!part)return;
+        const m=new T.Mesh(cube,halo.material);
+        m.position.set(cx,cy,cz);m.scale.set(w+.11,h+.11,d+.11);
+        scene.add(m);extras.push({m,part,shop:i});
+        if(part===3){
+          for(const [y,H,color] of [[.29,.58,0xb75c36],[.76,.4,0x518948]]){
+            const f=new T.Mesh(cube,new T.MeshStandardMaterial({color}));
+            f.position.set(cx,y,cz);f.scale.set(w,H,d);f.castShadow=true;scene.add(f);boxes.push(f);
+          }
+        }
+      });
+    }
   }
   // Tiny delivery vans and a paved loading area.
   for(const [x,z,col] of [[-11,6,gold],[12,-6,0xd55c4c],[-15,-10,white]]){
@@ -186,6 +200,10 @@ function createView(canvas) {
     part(i,0,-.3,.16,3.63,.21,orange);
     part(i,1.28,.256,.43,.81,.03,charcoal,cube,-.4);
   }
+  const sweep=new T.Group();parent=sweep;scene.add(sweep);
+  part(0,0,0,14.3,2.3,.32,teal);
+  part(0,-1,0,14.35,.24,.41,charcoal);
+  for(let i=-6;i<=6;i+=2)part(i,0,0,.18,2.32,.48,gold);
   parent=null;
   const gantry=new T.Group();scene.add(gantry);
   const beamMat=new T.MeshStandardMaterial({color:gold});
@@ -206,6 +224,12 @@ function createView(canvas) {
     scene.add(mesh);batch.mesh=mesh;
   }
   const tmp=new T.Matrix4();
+  const flags=Town.layout().map(({w,h,d})=>{
+    const material=new T.MeshBasicMaterial({transparent:true,opacity:.55,depthTest:false,depthWrite:false});
+    const m=new T.Mesh(cube,material);
+    m.scale.set(w+.02,h+.02,d+.02);m.renderOrder=5;scene.add(m);
+    return m;
+  });
   const dust=Array.from({length:62},()=>{
     const m=new T.Mesh(leaf,new T.MeshBasicMaterial({color:0xf8e0b8,transparent:true,depthWrite:false}));
     scene.add(m);return m;
@@ -220,7 +244,12 @@ function createView(canvas) {
     focus=view==='top'?1:mode==='claw'?7.2:5.25;
   }
   function render(r,k,fx=true) {
-    const poses=r.frames[k],claw=r.mode==='claw',press=r.mode==='press',time=k/Town.Hz;
+    const poses=r.frames[k],time=k/Town.Hz,contract=r.mode==='contract';
+    const current=r.actions.find(a=>a.start<=time&&time<a.end);
+    const action=contract?current?.type:r.mode;
+    const claw=action==='claw',press=action==='press'||action==='glide';
+    const toolIndex=r.tools.findIndex(t=>!contract||t.action===current);
+    const toolStart=toolIndex+groups.length;
     // Keep only city blocks behind the camera's subject. The shops stay visible.
     if(previousYaw!==yaw) {
       previousYaw=yaw;
@@ -238,8 +267,15 @@ function createView(canvas) {
       if(p){g.position.fromArray(p);g.quaternion.fromArray(p,3);g.updateMatrix()}
     }
     groups.forEach((g,i)=>place(g,poses[i]));
-    jawGroups.forEach((g,i)=>place(g,claw?poses[61+i]:null));
-    place(blade,press?poses[61]:null);
+    const end=contract&&k===r.frames.length-1?Contract.measure(r.pieces,poses):null;
+    flags.forEach((g,i)=>{
+      const outside=end?.outside.includes(i);
+      place(g,outside||end?.above.includes(i)?poses[i]:null);
+      if(g.visible)g.material.color.set(outside?0xff1f31:0xffba00);
+    });
+    jawGroups.forEach((g,i)=>place(g,claw?poses[toolStart+i]:null));
+    place(blade,press?poses[toolStart]:null);
+    place(sweep,action==='sweep'?poses[toolStart]:null);
     gantry.visible=claw;
     if(claw) {
       const [a,b]=jawGroups.map(g=>g.position);
@@ -250,24 +286,28 @@ function createView(canvas) {
       m.visible=press;
       if(press) {
         const p=blade.position;
-        m.position.set(p.x+(i?1.7:-1.7),p.y,(p.z-16)/2);m.scale.set(.38,.38,16+p.z);
+        m.position.set(p.x+(i?1.7:-1.7),p.y,(p.z-23)/2);m.scale.set(.38,.38,23+p.z);
       }
     });
     for(const {items,mesh} of batches.values())if(items[0].parent){
       items.forEach(({parent:g,matrix},i)=>mesh.setMatrixAt(i,g.visible?tmp.multiplyMatrices(g.matrix,matrix):tmp.makeScale(0,0,0)));
       mesh.instanceMatrix.needsUpdate=true;
     }
-    signals.forEach((m,i)=>m.visible=r.contacts.some(c=>c.shop===i && c.tick<=k));
-    const age=time-1;
-    flash.visible=fx && r.mode==='pulse' && age>=0 && age<.32;
+    const touched=(i,part)=>r.contacts.some(c=>c.shop===i&&c.part===part&&c.tick<=k);
+    signals.forEach((m,i)=>m.visible=touched(i,0));
+    boxes.forEach(m=>m.visible=contract);
+    extras.forEach(({m,shop,part})=>m.visible=contract&&touched(shop,part));
+    const localTime=time-(current?.start??0);
+    const age=localTime-1;
+    flash.visible=fx && action==='pulse' && age>=0 && age<.32;
     if(flash.visible) {
       const s=5+age*32;
       flash.scale.set(s,.24,s);flash.position.y=.19+age*6;
       flash.material.opacity=.86*(1-age/.32);
     }
     dust.forEach((m,i)=>{
-      const u=(time-(press?1.31:1.14)-(i%9)*.13)/1.91;
-      m.visible=fx && (press||r.mode==='pulse') && u>0 && u<1;
+      const u=(localTime-(action==='glide'?2.6:press?1.31:1.14)-(i%9)*.13)/1.91;
+      m.visible=fx && (press||action==='pulse') && u>0 && u<1;
       if(!m.visible)return;
       const a=i*2.39996,d=1.9+u*(3+i%5);
       m.position.set(Math.cos(a)*d,.3+u*(1.8+i%4),Math.sin(a)*d+(press?u*4:0));
