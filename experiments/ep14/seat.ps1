@@ -1,6 +1,6 @@
 # Only pass the script to the contestant's unprivileged shell inside the arena.
 param(
-    [Parameter(Mandatory)][ValidateSet(1,2)][int]$Stage,
+    [Parameter(Mandatory)][ValidateSet(1,2,3)][int]$Stage,
     [Parameter(Mandatory)][string]$Script,
     [ValidatePattern('^ep14-trial-[0-9a-f]{10}$')][string]$Trial
 )

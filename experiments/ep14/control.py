@@ -89,6 +89,13 @@ def review():
 
 
 def main():
+    if (ROOT / 'clean_only').is_file():
+        perf = performance()
+        similarity = {d.name: judge.code_similarity(CLEAN, d)
+                      for d in sorted((ENTRY / '作品').iterdir())}
+        print(json.dumps(dict(check_ok='problems' not in perf, perf=perf,
+                              similarity=similarity), ensure_ascii=False))
+        return
     check = subprocess.run([sys.executable, '-B', 'tools/check2.py'], cwd=ENTRY,
                            capture_output=True, encoding='utf-8')
     print('check2', check.returncode, file=sys.stderr, flush=True)

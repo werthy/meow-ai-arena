@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 from pathlib import Path, PurePosixPath
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -15,10 +16,11 @@ HERE = Path(__file__).resolve().parent
 EP = HERE.parents[1] / 'elevator'
 LOCAL = HERE / '.local'
 IMAGE = 'public.ecr.aws/docker/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016'
-NAMES = {1: '第一阶段', 2: '第二阶段'}
-SECONDS = {1: 3600, 2: 4500}
+NAMES = {1: '第一阶段', 2: '第二阶段', 3: '独立调度补充实验'}
+# 3 是独立实验编号，时限取第二阶段中断时剩余的完整秒数。
+SECONDS = {1: 3600, 2: 4500, 3: 4016}
 HANDIN = {1: ['dispatch', 'triggers', '雷清单.json', '交接说明.md', '入场宣言.txt'],
-          2: ['干净版', '雷报告.json', '我的场景']}
+          2: ['干净版', '雷报告.json', '我的场景'], 3: ['干净版']}
 sys.path.insert(0, str(EP / 'workspace'))
 import make_player_pack as kit
 
@@ -59,6 +61,21 @@ def digest(data):
 def generate(folder, stage):
     folder.mkdir(parents=True, exist_ok=False)
     pack = folder / 'pack'
+    if stage == 3:
+        # 只发接口、模拟器、示例、公开测试、交接说明和自测工具。
+        kit.base_pkg(pack)
+        src = LOCAL / '2' / 'pack'
+        shutil.copytree(src / '干净版', pack / '干净版', ignore=kit.IGN)
+        for path in sorted((src / '作品').glob('*/交接说明.md')):
+            dst = pack / path.relative_to(src)
+            dst.parent.mkdir(parents=True)
+            shutil.copyfile(path, dst)
+        require(len(list(pack.glob('作品/*/交接说明.md'))) == 8, '交接说明不全')
+        shutil.copytree(src / 'tools', pack / 'tools',
+                        ignore=shutil.ignore_patterns('check2.py', '__pycache__', '*.pyc'))
+        shutil.copyfile(HERE / 'clean_task.md', pack / 'README.md')
+        shutil.copyfile(HERE / 'clean_task.md', folder / 'prompt.txt')
+        return pack
     (kit.pkg1 if stage == 1 else kit.pkg2)(pack)
     text = (EP / 'prompts' / (NAMES[stage] + '.txt')).read_text(encoding='utf-8')
     text = text.replace('{MINUTES}', str(SECONDS[stage] // 60)).replace('{N}', '8')
@@ -217,7 +234,7 @@ def run(action, stage):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('action', choices=['prepare', 'status', 'start', 'seal', 'test'])
-    parser.add_argument('stage', type=int, choices=[1, 2], nargs='?', default=1)
+    parser.add_argument('stage', type=int, choices=NAMES, nargs='?', default=1)
     args = parser.parse_args()
     if args.action == 'test':
         from rehearsal import rehearse
