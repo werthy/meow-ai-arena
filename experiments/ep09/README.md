@@ -1,5 +1,9 @@
 # 第九期《AI 造桥大赛》独立加赛
 
+**比赛已结束。** [完整复盘与十人榜](REPORT.md) · [33 场离线回放](replays.html) · [选手交卷](submission/notes.md) · [机器可读成绩](expanded.json)
+
+下载 `replays.html` 后用浏览器直接打开。以下是复核与建场记录，已结束的赛场不可重启。
+
 ## 九人基准复核
 
 2026-12-12 在 `codex/ep09-bridge` 上验收，官方基线为 `f5791c6dfa145299e1c71272772716cc22f40561`。仅使用本地 Git 对象。原榜见 [scores.json](../../bridge/results/scores.json) 和 [duels.json](../../bridge/results/duels.json)。
@@ -41,6 +45,8 @@ $tool = 'experiments/ep09/host.py'
 
 ## 独立裁判
 
+公开归档复核不需要本地运行日志。完成上面的 `baseline.py` 后，运行 `& $py -B -X utf8 experiments/ep09/verify.py`。它在独立容器内把官方裁判的攻防分母改为 9，重算完整十人赛并核对 [expanded.json](expanded.json)。原作者的源文件和榜单保持原样。
+
 ```powershell
 & $py -B -X utf8 experiments/ep09/audit.py test
 # 仅在正常封卷后运行
@@ -60,10 +66,10 @@ npm install --prefix experiments/ep09/.local/theater --no-audit --no-fund --igno
 & $py -B -X utf8 experiments/ep09/replay.py test
 & $py -B -X utf8 experiments/ep09/theater.py test
 # 封卷评分后，按实际赛况在 picks.json 选片
-& $py -B -X utf8 experiments/ep09/replay.py render
+& $py -B -X utf8 experiments/ep09/replay.py archive
 & $py -B -X utf8 experiments/ep09/theater.py build
 ```
 
 - `test` 在本地临时目录用历史作品检验播放流程，试片带有测试标识。不存在正式赛果时，不应把试片用于比较。
-- `render` 先重算正式封卷，再用原版 [replays.py](../../bridge/tournament/replays.py) 输出全部有效场景和新增对局的独立 HTML 到 `.local/films/`。逐关验证通过场景数，逐局核对正式判定和车辆到达或失败时刻。
+- `archive` 用已发布的交卷和十人榜复核，`render` 用本地封卷复核。两者均用原版 [replays.py](../../bridge/tournament/replays.py) 输出全部有效场景和新增对局的独立 HTML 到 `.local/films/`。逐关验证通过场景数，逐局核对正式判定和车辆到达或失败时刻。
 - `build` 汇总回放与榜单。选片 ID 用 `L4-1`（第四关场景一）或 `桥方ID-vs-车方ID`。每条精选填写 `id`、`note`，可选 `start` 指定初始模拟秒。3D 使用[原作者渲染器](../../bridge/renderer/README.md)和 three.js，降低实时播放的采样开销。2D 保留原版控件并调整窄屏布局。两种视图共用同一份回放数据，三维画面仅作展示。

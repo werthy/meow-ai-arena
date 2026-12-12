@@ -221,12 +221,12 @@ document.addEventListener('keydown',e=>{
 });
 function landmarks(){
   const group=$('jump');group.replaceChildren();
-  const events=rep.events.map(s=>s.split(' ')),marks=[];
+  const events=rep.events.map(s=>s.split(' ')),marks=[...(pick(current)?.marks||[])];
   const first=(key,text,pred=()=>true)=>{
     const evt=events.find(e=>e[1]===key&&pred(e));
     if(evt)marks.push([+evt[0],text]);
   };
-  first('ACT','机关启动',e=>e[2]==='hyd');
+  if(!marks.length)first('ACT','机关启动',e=>e[2]==='hyd');
   if(rep.ship)marks.push([rep.ship.t,'船进航道']);
   first('BREAK','首次断裂');
   if(rep.verdict)marks.push([12,'车队出发']);
