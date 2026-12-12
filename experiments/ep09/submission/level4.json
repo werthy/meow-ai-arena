@@ -1,0 +1,412 @@
+{
+ "nodes": [
+  [
+   1.89558003,
+   -1.427966
+  ],
+  [
+   2.08692088,
+   -3.60133971
+  ],
+  [
+   0.9477900171173985,
+   -0.7139829949499287
+  ],
+  [
+   22.10329252,
+   -1.43238279
+  ],
+  [
+   21.92780594,
+   -3.60598993
+  ],
+  [
+   23.05164625816417,
+   -0.7161913973980925
+  ]
+ ],
+ "members": [
+  [
+   0,
+   1,
+   "road"
+  ],
+  [
+   "A0",
+   0,
+   "steel"
+  ],
+  [
+   "A1",
+   0,
+   "hydraulic",
+   "LX"
+  ],
+  [
+   "A1",
+   1,
+   "hydraulic",
+   "LY"
+  ],
+  [
+   "A0",
+   2,
+   "cable"
+  ],
+  [
+   2,
+   0,
+   "cable"
+  ],
+  [
+   3,
+   4,
+   "road"
+  ],
+  [
+   "A3",
+   3,
+   "steel"
+  ],
+  [
+   "A4",
+   3,
+   "hydraulic",
+   "RX"
+  ],
+  [
+   "A4",
+   4,
+   "hydraulic",
+   "RY"
+  ],
+  [
+   "A3",
+   5,
+   "cable"
+  ],
+  [
+   5,
+   3,
+   "cable"
+  ]
+ ],
+ "sensors": [
+  {
+   "id": "s",
+   "type": "start"
+  },
+  {
+   "id": "h",
+   "type": "horn"
+  }
+ ],
+ "rules": [
+  {
+   "on": "s",
+   "delay": 0,
+   "do": "hyd",
+   "group": "LX",
+   "ratio": 1.321468309868461,
+   "speed": 1.75,
+   "accel": 4
+  },
+  {
+   "on": "h",
+   "delay": 1.087292,
+   "do": "hyd",
+   "group": "LX",
+   "ratio": 2,
+   "speed": 6.1246944,
+   "accel": 96.7427421
+  },
+  {
+   "on": "s",
+   "delay": 4.28,
+   "do": "hyd",
+   "group": "LX",
+   "ratio": 1.321468309868461,
+   "speed": 5,
+   "accel": 28
+  },
+  {
+   "on": "s",
+   "delay": 4.4232331,
+   "do": "hyd",
+   "group": "LX",
+   "ratio": 1.6780395,
+   "speed": 13.3561871,
+   "accel": 86.0452438
+  },
+  {
+   "on": "s",
+   "delay": 5.21,
+   "do": "hyd",
+   "group": "LX",
+   "ratio": 1.321468309868461,
+   "speed": 2,
+   "accel": 5
+  },
+  {
+   "on": "h",
+   "delay": 2.4224001,
+   "do": "hyd",
+   "group": "LX",
+   "ratio": 1.321468309868461,
+   "speed": 1.75,
+   "accel": 4
+  },
+  {
+   "on": "s",
+   "delay": 11.0812753,
+   "do": "hyd",
+   "group": "LX",
+   "ratio": 2,
+   "speed": 6.4631441,
+   "accel": 93.800472
+  },
+  {
+   "on": "s",
+   "delay": 12.029,
+   "do": "hyd",
+   "group": "LX",
+   "ratio": 1.321468309868461,
+   "speed": 2,
+   "accel": 5
+  },
+  {
+   "on": "s",
+   "delay": 24.0797141,
+   "do": "hyd",
+   "group": "LX",
+   "ratio": 1.9649131,
+   "speed": 6.5197577,
+   "accel": 99.1377932
+  },
+  {
+   "on": "s",
+   "delay": 0,
+   "do": "hyd",
+   "group": "LY",
+   "ratio": 1.6088292549511722,
+   "speed": 1.75,
+   "accel": 4
+  },
+  {
+   "on": "h",
+   "delay": 1.097064,
+   "do": "hyd",
+   "group": "LY",
+   "ratio": 2,
+   "speed": 5.405214,
+   "accel": 117.8453273
+  },
+  {
+   "on": "s",
+   "delay": 4.28,
+   "do": "hyd",
+   "group": "LY",
+   "ratio": 1.6088292549511722,
+   "speed": 5,
+   "accel": 28
+  },
+  {
+   "on": "s",
+   "delay": 4.5253871,
+   "do": "hyd",
+   "group": "LY",
+   "ratio": 1.9328868,
+   "speed": 11.2699175,
+   "accel": 106.7267307
+  },
+  {
+   "on": "s",
+   "delay": 5.21,
+   "do": "hyd",
+   "group": "LY",
+   "ratio": 1.6088292549511722,
+   "speed": 2,
+   "accel": 5
+  },
+  {
+   "on": "h",
+   "delay": 2.5245541,
+   "do": "hyd",
+   "group": "LY",
+   "ratio": 1.6088292549511722,
+   "speed": 1.75,
+   "accel": 4
+  },
+  {
+   "on": "s",
+   "delay": 11.1014543,
+   "do": "hyd",
+   "group": "LY",
+   "ratio": 2,
+   "speed": 5.1205047,
+   "accel": 118.4837682
+  },
+  {
+   "on": "s",
+   "delay": 12.029,
+   "do": "hyd",
+   "group": "LY",
+   "ratio": 1.6088292549511722,
+   "speed": 2,
+   "accel": 5
+  },
+  {
+   "on": "s",
+   "delay": 24.1128867,
+   "do": "hyd",
+   "group": "LY",
+   "ratio": 1.9999383,
+   "speed": 5.512918,
+   "accel": 117.1473082
+  },
+  {
+   "on": "s",
+   "delay": 0,
+   "do": "hyd",
+   "group": "RX",
+   "ratio": 1.321468309868461,
+   "speed": 1.75,
+   "accel": 4
+  },
+  {
+   "on": "s",
+   "delay": 5.4204659,
+   "do": "hyd",
+   "group": "RX",
+   "ratio": 1.6757539,
+   "speed": 13.56905,
+   "accel": 84.2057242
+  },
+  {
+   "on": "s",
+   "delay": 6.2,
+   "do": "hyd",
+   "group": "RX",
+   "ratio": 1.321468309868461,
+   "speed": 2,
+   "accel": 5
+  },
+  {
+   "on": "s",
+   "delay": 8.0820939,
+   "do": "hyd",
+   "group": "RX",
+   "ratio": 1.9896253,
+   "speed": 6.8364575,
+   "accel": 97.4549051
+  },
+  {
+   "on": "s",
+   "delay": 9.03,
+   "do": "hyd",
+   "group": "RX",
+   "ratio": 1.321468309868461,
+   "speed": 2,
+   "accel": 5
+  },
+  {
+   "on": "h",
+   "delay": 14.0820325,
+   "do": "hyd",
+   "group": "RX",
+   "ratio": 1.9911447,
+   "speed": 6.5360713,
+   "accel": 97.5162607
+  },
+  {
+   "on": "h",
+   "delay": 15.029167,
+   "do": "hyd",
+   "group": "RX",
+   "ratio": 1.321468309868461,
+   "speed": 2,
+   "accel": 5
+  },
+  {
+   "on": "s",
+   "delay": 18.418888,
+   "do": "hyd",
+   "group": "RX",
+   "ratio": 1.6904511,
+   "speed": 13.5848605,
+   "accel": 87.9903493
+  },
+  {
+   "on": "s",
+   "delay": 0,
+   "do": "hyd",
+   "group": "RY",
+   "ratio": 1.6088292549511722,
+   "speed": 1.75,
+   "accel": 4
+  },
+  {
+   "on": "s",
+   "delay": 5.5273962,
+   "do": "hyd",
+   "group": "RY",
+   "ratio": 1.9420334,
+   "speed": 11.5774082,
+   "accel": 103.9341188
+  },
+  {
+   "on": "s",
+   "delay": 6.2,
+   "do": "hyd",
+   "group": "RY",
+   "ratio": 1.6088292549511722,
+   "speed": 2,
+   "accel": 5
+  },
+  {
+   "on": "s",
+   "delay": 8.0986652,
+   "do": "hyd",
+   "group": "RY",
+   "ratio": 2,
+   "speed": 5.2592733,
+   "accel": 116.4266995
+  },
+  {
+   "on": "s",
+   "delay": 9.03,
+   "do": "hyd",
+   "group": "RY",
+   "ratio": 1.6088292549511722,
+   "speed": 2,
+   "accel": 5
+  },
+  {
+   "on": "h",
+   "delay": 14.0941959,
+   "do": "hyd",
+   "group": "RY",
+   "ratio": 2,
+   "speed": 5.4564713,
+   "accel": 119.324436
+  },
+  {
+   "on": "h",
+   "delay": 15.029167,
+   "do": "hyd",
+   "group": "RY",
+   "ratio": 1.6088292549511722,
+   "speed": 2,
+   "accel": 5
+  },
+  {
+   "on": "s",
+   "delay": 18.5261966,
+   "do": "hyd",
+   "group": "RY",
+   "ratio": 1.9554483,
+   "speed": 11.5005554,
+   "accel": 103.647269
+  }
+ ]
+}

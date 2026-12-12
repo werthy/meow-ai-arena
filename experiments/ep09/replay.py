@@ -54,12 +54,17 @@ def verify(films, results):
     print(f'已核对 {len(films) - len(games)} 个关卡场景与 {len(games)} 局攻防回放')
 
 
-def main(test):
-    if test:
+def main(action):
+    if action == 'test':
         # 此处只测试回放链路，临时副本不进入正式结果。
         pack = {p.split('/')[-1]: v for p, v in official_files('designs/sol62').items()}
         results = score(pack, 'score')
         dest = LOCAL / 'preview'
+    elif action == 'archive':
+        pack = {p.name: p.read_bytes() for p in (HERE / 'submission').glob('*.json')}
+        results = (HERE / 'expanded.json').read_bytes()
+        require(json.loads(results) == json.loads(score(pack, 'score')), '归档与复核不一致')
+        dest = LOCAL / 'films'
     else:
         pack = sealed()
         results = (LOCAL / 'results.json').read_bytes()
@@ -75,5 +80,5 @@ def main(test):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('action', choices=['test', 'render'])
-    main(parser.parse_args().action == 'test')
+    parser.add_argument('action', choices=['test', 'render', 'archive'])
+    main(parser.parse_args().action)

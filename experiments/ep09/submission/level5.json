@@ -1,0 +1,195 @@
+{
+ "nodes": [
+  [
+   -8.81182941,
+   -1.5918986
+  ],
+  [
+   -7.19701992,
+   -1.85288547
+  ]
+ ],
+ "members": [
+  [
+   0,
+   1,
+   "road"
+  ],
+  [
+   "A2",
+   0,
+   "steel"
+  ],
+  [
+   "A6",
+   1,
+   "hydraulic",
+   "Y"
+  ],
+  [
+   "A6",
+   0,
+   "hydraulic",
+   "X"
+  ]
+ ],
+ "sensors": [
+  {
+   "id": "s",
+   "type": "start"
+  },
+  {
+   "id": "v",
+   "type": "gate",
+   "x": -19,
+   "dir": "right",
+   "min_mass": 1350
+  }
+ ],
+ "rules": [
+  {
+   "on": "s",
+   "delay": 0,
+   "do": "hyd",
+   "group": "Y",
+   "ratio": 1.03454433,
+   "speed": 1.25,
+   "accel": 3
+  },
+  {
+   "on": "s",
+   "delay": 0,
+   "do": "hyd",
+   "group": "X",
+   "ratio": 1.2036713,
+   "speed": 1.25,
+   "accel": 3
+  },
+  {
+   "on": "s",
+   "delay": 3.025113,
+   "do": "hyd",
+   "group": "X",
+   "ratio": 2,
+   "speed": 14.935088,
+   "accel": 103.511925
+  },
+  {
+   "on": "v",
+   "delay": 1.310113,
+   "do": "hyd",
+   "group": "X",
+   "ratio": 1.2036713,
+   "speed": 2,
+   "accel": 4
+  },
+  {
+   "on": "s",
+   "delay": 7.0242797,
+   "do": "hyd",
+   "group": "X",
+   "ratio": 2,
+   "speed": 14.935088,
+   "accel": 103.511925
+  },
+  {
+   "on": "s",
+   "delay": 7.454279700000001,
+   "do": "hyd",
+   "group": "X",
+   "ratio": 1.2036713,
+   "speed": 6,
+   "accel": 32
+  },
+  {
+   "on": "s",
+   "delay": 12.0242797,
+   "do": "hyd",
+   "group": "X",
+   "ratio": 2,
+   "speed": 14.935088,
+   "accel": 103.511925
+  },
+  {
+   "on": "v",
+   "delay": 1.6019226666666666,
+   "do": "hyd",
+   "group": "X",
+   "ratio": 1.8676144246192365,
+   "speed": 15,
+   "accel": 107.769521
+  },
+  {
+   "on": "v",
+   "delay": 2.4,
+   "do": "hyd",
+   "group": "X",
+   "ratio": 1.2036713,
+   "speed": 1.75,
+   "accel": 4
+  },
+  {
+   "on": "s",
+   "delay": 3.005485,
+   "do": "hyd",
+   "group": "Y",
+   "ratio": 2,
+   "speed": 15,
+   "accel": 118.335248
+  },
+  {
+   "on": "v",
+   "delay": 1.290485,
+   "do": "hyd",
+   "group": "Y",
+   "ratio": 1.03454433,
+   "speed": 2,
+   "accel": 4
+  },
+  {
+   "on": "s",
+   "delay": 7.0046517,
+   "do": "hyd",
+   "group": "Y",
+   "ratio": 2,
+   "speed": 15,
+   "accel": 118.335248
+  },
+  {
+   "on": "s",
+   "delay": 7.434651700000001,
+   "do": "hyd",
+   "group": "Y",
+   "ratio": 1.03454433,
+   "speed": 6,
+   "accel": 32
+  },
+  {
+   "on": "s",
+   "delay": 12.0046517,
+   "do": "hyd",
+   "group": "Y",
+   "ratio": 2,
+   "speed": 15,
+   "accel": 118.335248
+  },
+  {
+   "on": "v",
+   "delay": 1.58474,
+   "do": "hyd",
+   "group": "Y",
+   "ratio": 1.9620155426708514,
+   "speed": 14.895635,
+   "accel": 111.657888
+  },
+  {
+   "on": "v",
+   "delay": 2.4,
+   "do": "hyd",
+   "group": "Y",
+   "ratio": 1.03454433,
+   "speed": 1.75,
+   "accel": 4
+  }
+ ]
+}
