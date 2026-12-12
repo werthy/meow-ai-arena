@@ -1,7 +1,6 @@
 // Model-town physics. All building pieces are dynamic from frame zero.
 (function() {
   'use strict';
-  const {R}=StreetKit;
   const Hz=90, duration=9, H=2.2, roof=5*H;
   const v=(x,y,z)=>({x,y,z});
   const ease=(t,a,b)=>{const u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u)};
@@ -22,8 +21,11 @@
     part('loft',5,0,roof+.85,0,3,1.7,2.6);
     return pieces;
   }
-  function simulate(mode,variant=0) {
+  async function simulate(mode,variant=0) {
     if(!['pulse','press','claw','still'].includes(mode))throw Error('unknown mode');
+    // A new World alone can leave the first step dependent on previous runs.
+    const R=StreetKit.freshPhysics();
+    await R.init();
     const world=new R.World(v(0,-14,0));
     world.timestep=1/Hz;world.numSolverIterations=8;
     const pieces=layout(), frames=[], tools=[], contacts=[];

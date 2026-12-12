@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拆楼大赛 · 喵喵街试验场</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#183942;background:#f5f3ec;font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif;--teal:#006c65;--stroke:#d3dbd6}
+body{margin:0}main{max-width:1340px;margin:auto;padding:22px 3vw 32px}
+header,nav,.bar,.row,footer,.lane{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row,footer{justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;font-weight:850;font-size:18px;letter-spacing:1px}
+.tag,small{color:#53716f;font-size:13px}
+h1{font-size:clamp(28px,3vw,42px);letter-spacing:1px;line-height:1.2;margin:18px 0 9px}
+p{margin:0 0 16px;color:#446362}
+button,select,.file{border:1px solid var(--stroke);background:#fffefa;color:inherit;border-radius:9px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;padding:8px 13px}
+button:hover,select:hover,.file:hover{border-color:var(--teal);color:var(--teal)}
+button.active,#play{background:var(--teal);color:white;border-color:var(--teal)}
+nav{gap:6px}nav button{font-size:14px}
+input{accent-color:var(--teal)}
+#views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+#views.swap article:first-child{order:2}
+article{position:relative;overflow:hidden;border-radius:16px;border:1px solid #b4cdc9;background:#a9e2ee}
+canvas{width:100%;height:auto;display:block;touch-action:pan-y}
+article b{position:absolute;left:14px;top:13px;padding:5px 11px;background:#fffef5ed;border-radius:7px;font-size:14px}
+article b i{font-style:normal;color:var(--teal);padding-right:6px}
+.panel{margin:14px 0;background:#fffefa;padding:14px 18px;border:1px solid var(--stroke);border-radius:14px}
+.lane{flex-wrap:nowrap;gap:14px}.lane input{flex:1;min-width:60px;width:100%;cursor:pointer}
+#time,#cost{font:700 15px ui-monospace,monospace}
+#play{min-width:92px}#status{font-weight:700}#status.bad{color:#b44025}#status.pass{color:var(--teal)}
+#cost{color:#96591b}
+.bar{gap:7px}#toolbar{margin-top:12px;padding-top:12px;border-top:1px solid #e7ebe6}
+label{cursor:pointer;font-size:14px}footer{font-size:13px;color:#496967}
+footer button,.file{font-size:13px;padding:6px 9px}
+a{color:var(--teal)}
+details{margin-top:16px;font-size:14px}
+summary{cursor:pointer;font-weight:650}
+textarea{display:block;width:100%;margin:10px 0;min-height:70px;font:14px/1.6 monospace;background:white;border:1px solid var(--stroke);border-radius:8px;padding:10px}
+#err{color:#b44025}
+@media(max-width:820px){#views{grid-template-columns:1fr}main{padding-top:12px}.panel{padding:10px}.lane{gap:6px}#time{font-size:12px}.tag{display:none}#play{min-width:65px;padding:8px}article b{font-size:12px;left:8px;top:8px}.bar,.row{gap:7px}button,select{padding:7px 9px}}
+</style>
+<main>
+<header><div class="brand">
+<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#006c65"/><path fill="#ffcc5d" d="M6 9l7 4h10l7-4v14l-5 5H11l-5-5z"/><path stroke="#183942" stroke-width="3" d="M13 17v5m10-5v5"/></svg>
+MEOW ARENA <span class="tag">/　物理试验 01</span></div>
+<div class="bar"><label><input id="ids" type="checkbox"> 显示编号</label><button id="swap">⇄ 交换左右</button></div></header>
+<h1>喵喵街拆楼大赛</h1>
+<p>让所有零件停在绿框内、黄线下，全程别碰两家店。过关后，花得越少越好。</p>
+<div class="row"><nav id="presets" aria-label="选择操作方案"></nav>
+<div class="bar"><span class="tag">搬移费</span><strong id="cost"></strong></div></div>
+<section id="views">
+<article><b><i>A</i> 彩色积木</b><canvas width="1280" height="860" aria-label="积木楼回放"></canvas></article>
+<article><b><i>B</i> 体素风街楼</b><canvas width="1280" height="860" aria-label="体素风街楼回放"></canvas></article>
+</section>
+<div class="panel">
+<div class="lane"><button id="play">▶ 播放</button><input aria-label="回放进度" id="seek" type="range" min="-120" max="720" value="-120"><output id="time"></output>
+<select id="speed" aria-label="速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select></div>
+<div id="toolbar" class="row"><div class="bar"><button id="reset">↺ 开场</button><button id="prev" aria-label="上一帧">❮</button><button id="next" aria-label="下一帧">❯</button><button id="event">关键时刻</button></div><span id="status" role="status"></span></div>
+</div>
+<footer><span>同一条轨迹 · 2D 刚体 · 120 步/秒　 空格播放，方向键逐帧</span>
+<div class="bar"><label class="file">导入回放<input hidden id="import" type="file" accept=".json"></label><button id="export">导出回放 JSON</button></div></footer>
+<details><summary>自己试一份操作表</summary>
+<p>开场用磁力把指定模块平移到 x 坐标，随后一起松开。每块 10 币，最多 16 块。勾选编号，或先填入示例再修改。</p>
+<textarea id="moves" aria-label="操作表 JSON" spellcheck="false"></textarea>
+<div class="bar"><button id="apply">运行操作表</button><button id="fill">填入示例程序的方案</button><span id="err" role="alert"></span></div></details>
+</main>
+<script src="vendor/matter.min.js"></script><script src="engine.js"></script><script src="planner.js"></script>
+<script src="art.js"></script><script src="viewer.js"></script>
+</html>

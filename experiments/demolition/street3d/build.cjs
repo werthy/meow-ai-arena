@@ -4,13 +4,12 @@ const base=path.resolve(__dirname,'../.local/physics/node_modules');
 const esbuild=require(path.join(base,'esbuild'));
 esbuild.buildSync({
   stdin:{contents:`
-    import R from '@dimforge/rapier3d-compat';
     import {Scene, Color, Fog, PerspectiveCamera, WebGLRenderer, PCFSoftShadowMap,
       HemisphereLight, DirectionalLight, MeshStandardMaterial, MeshBasicMaterial,
       BoxGeometry, CylinderGeometry, SphereGeometry, Group, Mesh, Matrix4,
       Vector3, Quaternion, InstancedMesh, CanvasTexture, SRGBColorSpace,
       PlaneGeometry, DoubleSide, Object3D, IcosahedronGeometry} from 'three';
-    globalThis.StreetKit={R,Scene,Color,Fog,PerspectiveCamera,WebGLRenderer,PCFSoftShadowMap,
+    globalThis.StreetKit={Scene,Color,Fog,PerspectiveCamera,WebGLRenderer,PCFSoftShadowMap,
       HemisphereLight,DirectionalLight,MeshStandardMaterial,MeshBasicMaterial,
       BoxGeometry,CylinderGeometry,SphereGeometry,Group,Mesh,Matrix4,
       Vector3,Quaternion,InstancedMesh,CanvasTexture,SRGBColorSpace,
@@ -22,5 +21,11 @@ esbuild.buildSync({
 });
 // Remove trailing spaces from embedded shader lines for the repository checks.
 const out=path.join(__dirname,'kit.min.js');
-fs.writeFileSync(out,fs.readFileSync(out,'utf8').replace(/[ \t]+$/gm,''));
+const physics=esbuild.buildSync({
+  stdin:{contents:"export {default} from '@dimforge/rapier3d-compat'",resolveDir:__dirname},
+  nodePaths:[base],bundle:true,minify:true,format:'iife',platform:'browser',
+  globalName:'physics',legalComments:'none',write:false
+}).outputFiles[0].text;
+const factory='\nStreetKit.freshPhysics=function(){'+physics+'return physics.default};\n';
+fs.writeFileSync(out,(fs.readFileSync(out,'utf8')+factory).replace(/[ \t]+$/gm,''));
 fs.copyFileSync(path.join(base,'three/LICENSE'),path.join(__dirname,'THREE-LICENSE'));
