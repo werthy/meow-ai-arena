@@ -114,3 +114,6 @@ h1{font-size:19px;gap:7px}h1 svg{width:32px;height:32px}h1 span{font-size:12px;p
 @media(prefers-reduced-motion:reduce){button{transition:none}}
 @media(max-width:460px){#camera button{padding:4px 3px}#camera{gap:0}body.large #rewind,body.large #sound{display:none}body.large #big{margin-left:auto}}
 @media(max-width:330px){#time{display:none}.controls{gap:2px}.controls button,.controls select{padding:5px}}
+.actions .duelLink{display:inline-block;color:#ffd77e;font-weight:650;padding:5px}
+@media(max-width:1050px){.actions a:not(.duelLink){display:none}}
+@media(max-width:515px){h1 span{display:none}.actions .duelLink{font-size:12px;padding:3px}}

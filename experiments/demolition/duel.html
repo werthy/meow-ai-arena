@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>双屏对决 · 喵喵港</title>
+<link rel="stylesheet" href="harbor/theme.css">
+<link rel="stylesheet" href="harbor/duel.css">
+</head>
+<body>
+<header>
+<div class="wrap mast">
+<h1><svg viewBox="0 0 44 44" fill="none" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#ffbd41"/><path d="M9 8l8 6h10l8-6v15l-5 6H14l-5-6z" fill="#12374a"/><path d="M16 19v4m12-4v4" stroke="#ffda80" stroke-width="2.7" stroke-linecap="round"/><path d="M6 34q4-3 8 0t8 0 8 0 8 0" stroke="#12374a" stroke-width="3" stroke-linecap="round"/></svg>
+喵喵港 <span>双屏对决</span></h1>
+<div class="row actions"><button id="rules">怎么看</button><a href="harbor.html">单场观赛与改装 ↗</a></div>
+</div>
+</header>
+<main class="wrap">
+<nav id="episodes" aria-label="对决选集"></nav>
+<div class="question">
+<div class="row"><b id="round"></b><h2 id="headline"></h2></div>
+<p id="hint"></p>
+<div id="angles" class="row" aria-label="联动镜头">
+  <button data-view="auto">跟拍</button><button data-view="site">楼址</button><button data-view="ship">船舱</button><button data-view="stern">船尾</button><button data-view="map">俯视</button>
+</div>
+</div>
+<div id="contest"></div>
+<template id="card">
+  <section class="side">
+    <div class="row team"><i></i><strong></strong><span class="who"></span><b class="cost"></b></div>
+    <div class="window">
+      <canvas></canvas>
+      <div class="label"></div><div class="notice" hidden></div>
+      <div class="alarm" hidden></div><div class="pointer" hidden></div>
+    </div>
+    <div class="strip">
+      <div class="row between"><b class="reading"></b><span class="detail"></span></div>
+      <div class="gauge"><i></i></div>
+    </div>
+  </section>
+</template>
+<section class="desk">
+<div class="row" id="progress">
+ <b id="phase"></b>
+ <div class="clock"><input id="tick" type="range" min="0" max="900" step="1" value="0" aria-label="同步时间轴"><span id="castoff">开船</span></div>
+ <output id="timer"></output>
+</div>
+<div class="row controlRow">
+ <button class="mainPlay" id="watch">▶ 一键对决</button>
+ <button id="rehearse">只看空演</button><button id="launch">直接开工</button>
+ <button id="finish">到末尾</button>
+ <select id="speed" aria-label="同步播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+ <label class="pauseOption"><input type="checkbox" id="hold">离港时停一下</label>
+ <div class="row" id="votes"><span id="ask">哪边分高？</span><button>左边</button><button>右边</button><button>难说</button></div>
+ <button id="next">下一场 →</button>
+</div>
+<p id="problem" role="alert"></p>
+</section>
+<section id="recap" hidden>
+  <div><h3 id="winner"></h3><p id="analysis"></p></div>
+  <div id="reviews" class="row"></div>
+</section>
+<div class="row beneath"><span id="target"></span><span>拖动任一画面可联动镜头 · 空格播放或暂停</span></div>
+</main>
+<dialog id="info"><div class="row between"><h2>双屏对决</h2><button id="close">关闭 ×</button></div>
+<p>把旧楼拆上船。10 秒后开船，过线时要运到旧楼质量的 60%，货物中心要连续 0.4 秒留在船舱内。双船各装至少 15%。全程保护邻店，回迁订单还要腾空地基。</p>
+<p>两边使用同一条时间轴。空演只动机械，正式开工才计算碰撞。勾选「离港时停一下」可以先看两船装得怎样，再猜谁赢。每场比较本关得分，按离港载量的两成和过线运量的八成，加上费用与违约折扣计算。猜测只在本页显示，不计分。</p>
+<p>隐藏赛、公开练习中的 A、B 席来自各自交卷程序或标明的试跑。赛后加赛把原程序与新设计的地面组放到新地图上。设计试验是手工编排。这些精选片段都不会改动正式成绩。</p>
+<a href="harbor.html">回到单场，查看三席总分和完整规则 ↗</a></dialog>
+<script src="street3d/kit.min.js"></script><script src="street3d/world.js"></script><script src="street3d/contract.js"></script><script src="tour/engine.js"></script>
+<script src="festival/scenes.js"></script><script src="festival/referee.js"></script><script src="festival/art.js"></script><script src="yard/models.js"></script>
+<script src="harbor/maps.js"></script><script src="harbor/tools.js"></script><script src="harbor/ships.js"></script><script src="harbor/simulate.js"></script>
+<script src="harbor/matches.js"></script><script src="harbor/town.js"></script><script src="harbor/equipment.js"></script>
+<script src="harbor/sea.js"></script><script src="harbor/effects.js"></script><script src="harbor/view.js"></script>
+<script src="harbor/duel.js"></script>
+</body>
+</html>

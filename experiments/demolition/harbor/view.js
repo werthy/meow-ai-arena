@@ -2,20 +2,21 @@
   'use strict';
   const T=StreetKit,{clamp,depart,hz}=Port;
   const ease=x=>{const k=clamp(x);return k*k*(3-2*k)};
-  function create(canvas,pin){
+  function create(canvas,pin,compact=false){
     const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-    renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));
+    renderer.setPixelRatio(Math.min(devicePixelRatio,compact?1.25:1.65));
     renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
     let current;
-    return site=>{current?.dispose();current=build(canvas,pin,site,renderer);return current};
+    return site=>{current?.dispose();current=build(canvas,pin,site,renderer,compact);return current};
   }
-  function build(canvas,pin,site,renderer){
+  function build(canvas,pin,site,renderer,compact){
     const scene=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.16,195);
     scene.background=new T.Color(0xbee4f0);scene.fog=new T.Fog(0xc4e4ef,50,103);
     scene.add(new T.HemisphereLight(0xfffbf0,0xe2d6d1,1.76));
     const sun=new T.DirectionalLight(0xffeac8,2.33);
     sun.position.set(-15,36,19);sun.castShadow=true;
-    sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.018;sun.shadow.bias=-.0002;
+    const res=compact?1024:2048;
+    sun.shadow.mapSize.set(res,res);sun.shadow.normalBias=.018;sun.shadow.bias=-.0002;
     Object.assign(sun.shadow.camera,{left:-28,right:28,top:33,bottom:-30,near:1,far:99});
     scene.add(sun);
     const cube=new T.BoxGeometry(),tube=new T.CylinderGeometry(.5,.5,1,16),
@@ -45,7 +46,7 @@
       const p=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}));
       p.position.set(x,y,z);parent.add(p);
     }
-    const a={T,scene,node,cube,tube,sphere,leaf,sign,box};
+    const a={T,scene,node,cube,tube,sphere,leaf,sign,box,compact};
     const {s,count}=site;
     const district=Port.neighborhood(a,site),sea=Port.ocean(a,site);
     const blocks=site.parts.map((part,i)=>{
@@ -98,7 +99,7 @@
       const boatTarget=[mid,-1.42,zShip-.32];
       let target=base.map((n,i)=>n+(boatTarget[i]-n)*follow);
       const lift=site.tools.some(d=>d.kind==='grab');
-      let radius=(38.7+Math.max(0,-s.z-3)*.94+(lift?2:0))*(1-follow)+(s.boats.length>1?34:28)*follow;
+      let radius=(38.7+Math.max(0,-s.z-3)*.94+(compact||lift?2:0))*(1-follow)+(s.boats.length>1?34:28)*follow;
       let v=yaw,e=pitch;
       const loss=highlight?.loss;
       const sunk=loss?.wet&&t>=loss.wet/hz;
@@ -106,6 +107,8 @@
         v+=follow*(mid<0?.23:-.23);e+=follow*.218;
       }else if(mode==='site'){
         target=[0,isLive&&t>8?1.8:4.32,s.z];radius=27.5;
+      }else if(mode==='shop'){
+        target=[-7.5,2.4,Math.min(-5,s.z)+.65];radius=22.5;v=-.31;e=.49;
       }else if(mode==='ship'){
         target=boatTarget;radius=s.boats.length>1?33.5:26;
       }else if(mode==='stern'){

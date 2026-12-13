@@ -7,7 +7,7 @@
   const surface=(s,t,x,z)=>sea+swell(s,t,x,z)+ripple(t,x,z);
   function ocean(a,site){
     const {T,scene,node,box,tube,sign}=a,{s}=site;
-    const geom=new T.PlaneGeometry(120,78,192,120);
+    const geom=new T.PlaneGeometry(120,78,a.compact?142:192,a.compact?96:120);
     geom.rotateX(-Math.PI/2);geom.translate(0,0,39);
     const xyz=geom.attributes.position,color=xyz.clone();
     geom.setAttribute('color',color);
