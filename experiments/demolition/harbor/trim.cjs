@@ -5,14 +5,9 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const {layouts,arrange}=require('./rematch.cjs'),{batch}=require('./bench.cjs');
 const snapshot=require('./rematch.json');
-const P=require('./node.cjs');
+const P=require('./node.cjs');require('./offset.js');
+const {shift}=P;
 const steps=Array.from({length:17},(_,k)=>(k-8)/4);
-function shift(plan,delta){
-  const copy=structuredClone(plan);
-  const grab=copy.find(t=>t.kind==='grab');
-  for(const point of grab.path)if(point[3]>0)point[3]=P.round(point[3]+delta);
-  return copy;
-}
 function cases(){
   const jobs=[];
   for(const s of layouts().filter(q=>q.id.startsWith('r4-'))){

@@ -58,6 +58,18 @@
     const ships=s.boats.map((boat,i)=>{
       const p=node();Port.barge(a,p,boat,i,s.boats.length>1);return p;
     });
+    // Show the scheduled handoff, not a predicted landing of any cargo.
+    const cross=site.delivery?node(ships[0]):null;
+    if(cross){
+      cross.position.set(0,Port.hull.deck+.045,site.delivery-Port.berth);
+      for(let i=0;i<20;i++){
+        const theta=2*Math.PI*i/20,r=node(cross);
+        r.rotation.y=theta;
+        box(r,0,0,1.34,.32,.06,.19,0xde3a18);
+      }
+      box(cross,0,0,0,1.44,.05,.18,0xb92d13);
+      box(cross,0,0,0,.18,.05,1.44,0xb92d13);
+    }
     const all=blocks.concat(equipment,ships);
     const effect=Port.effects(a,site);
     const highlighter=new T.InstancedMesh(cube,new T.MeshBasicMaterial({
@@ -80,6 +92,7 @@
     const location=new T.Vector3();
     function render(poses,t,phase,highlight=null,losses=[]){
       const dry=phase==='dry',isLive=phase==='run';
+      if(cross)cross.scale.setScalar(isLive?0:1);
       all.forEach((p,i)=>{
         p.position.fromArray(poses[i]);p.quaternion.fromArray(poses[i],3);
         if(i<count)for(const child of p.children)child.visible=!dry;

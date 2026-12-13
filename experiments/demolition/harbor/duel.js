@@ -6,6 +6,21 @@
   const history=new Map(),views=[];
   let story,index,phase,auto=false,clock=0,playing=false,last,handle,busy=false,revision=0;
   let dryClock,poll,angle='auto',inspect=false,controlsKey='';
+  let adjusting=false,delta=0;
+  const attempts=new Map(),mirror=episodes.findIndex(q=>q.id==='mirror');
+  const offsetLabel=n=>n===0?'原落点':(n>0?'向船头 ':'向船尾 ')+Math.abs(n)+' 格';
+  function tuningInfo(){
+    $('offsetText').textContent=offsetLabel(delta);
+    $('offset').value=delta;
+    $('forward').disabled=delta>=2;$('backward').disabled=delta<=-2;
+    const best=[...attempts].sort((a,b)=>b[1]-a[1])[0];
+    $('trialInfo').textContent=best?
+      '已试 '+attempts.size+' 个落点。两路中较低的过线运量，个人最好为 '+best[1]+'%（'+offsetLabel(best[0])+'）。':
+      '甲板上的红圈代表抓斗计划松开的位置。调完点「直接开工」，看看两边能否都带走 60%。';
+  }
+  function tune(n){
+    delta=P.clamp(n,-2,2);load(mirror);
+  }
   const max=()=>hz*(phase==='run'?end:depart);
   const atEnd=()=>clock>=max();
   const tick=()=>Math.min(max(),Math.round(clock));
@@ -111,6 +126,14 @@
     };
     $('analysis').textContent=reason[story.id].replace('左边',labels[0]).replace('右边',labels[1]);
     $('reviews').replaceChildren();
+    if(adjusting){
+      const floor=Math.min(l.after,r.after);
+      attempts.set(delta,floor);tuningInfo();
+      $('winner').textContent=(l.pass&&r.pass?'两种浪向都交付了':'还没同时过关')+' · 较低运量 '+floor+'%';
+      $('analysis').textContent=offsetLabel(delta)+'，两艘船都从 '+l.before+'% 出发，过线时分别剩 '+l.after+'% 和 '+r.after+'%。';
+    }else if(['swell','mirror'].includes(story.id)){
+      reviewButton('试调卸货点',()=>{delta=0;location.hash='trim'});
+    }
     reviewButton('定格离港',()=>review(depart,'ship',false));
     if(story.id==='shop')reviewButton('看便利店',()=>review(4.08,'shop',true));
     else if(story.id==='lot'){
@@ -122,7 +145,7 @@
   function controls(){
     const pre=phase==='static',dry=phase==='dry',over=atEnd();
     const k=prediction(),columns=sides();
-    const key=[index,k,phase,busy,playing,over,poll.seen,poll.sailed,poll.preview,poll[k],columns[0]].join('|');
+    const key=[index,adjusting,k,phase,busy,playing,over,poll.seen,poll.sailed,poll.preview,poll[k],columns[0]].join('|');
     if(controlsKey===key)return;
     controlsKey=key;
     $('watch').textContent=busy?'计算碰撞…':playing?'Ⅱ 暂停':atPier()?'▶ 出航':pre?'▶ 一键对决':over?dry?'▶ 正式开工':'↻ 重看全程':'▶ 继续观看';
@@ -130,7 +153,7 @@
     $('launch').textContent=phase==='run'?'重看施工':'直接开工';
     $('finish').textContent=pre?'跳到空演末尾':'到末尾';
     for(const id of ['tick','watch','rehearse','launch','finish'])$(id).disabled=busy;
-    const allow=!busy&&(!poll.seen&&(pre&&!poll.preview||dry&&paused()&&over)||atPier()&&!poll.sailed);
+    const allow=!adjusting&&!busy&&(!poll.seen&&(pre&&!poll.preview||dry&&paused()&&over)||atPier()&&!poll.sailed);
     $('votes').hidden=!allow;
     if(allow){
       $('ask').textContent=atPier()?'看完装船呢？':dry?'看完空演呢？':'哪边分高？';
@@ -195,7 +218,8 @@
         const run=await P.play(a.site.s,a.site.plan,true);
         if(revision!==token)return;
         const j=run.result,record=[j.score,j.pass,j.before,j.after];
-        if(JSON.stringify(record)!==JSON.stringify(a.spec.check))throw Error('本地重算与归档不符。请用单场观赛页复核。');
+        if((!adjusting||!delta)&&JSON.stringify(record)!==JSON.stringify(a.spec.check))
+          throw Error('本地重算与归档不符。请用单场观赛页复核。');
         run.losses=P.freightEvents(a.site,run);a.run=run;
       }
     }catch(e){
@@ -220,19 +244,27 @@
   function load(i){
     revision++;busy=false;cancelAnimationFrame(handle);playing=false;
     index=i;story=episodes[i];
+    adjusting=location.hash==='#trim';
+    $('tuning').hidden=!adjusting;
+    document.body.classList.toggle('adjusting',adjusting);
+    if(adjusting)tuningInfo();
     if(!history.has(i))history.set(i,{});
-    poll=history.get(i);
+    poll=adjusting?{}:history.get(i);
     phase='static';auto=false;clock=0;inspect=false;
     $('problem').textContent='';$('speed').value='1';
     choose('episodes',i);
-    $('round').textContent=story.tag;$('headline').textContent=story.title;$('hint').textContent=story.copy;
+    $('round').textContent=adjusting?'赛后改装':story.tag;
+    $('headline').textContent=adjusting?'你会把小屋放在哪儿？':story.title;
+    $('hint').textContent=adjusting?'借用 B 席的抓斗。只挪卸货点，时刻不变。两种浪各跑一遍，取较低的过线运量。':story.copy;
     const s=story.scenes[0].s;
     $('target').textContent='10 秒开船 · 过线至少 60%'+(s.lot?' · 腾空地基':'')+
       (s.boats.length===2?' · 每船至少 15%':'')+' · 保护两店';
     story.scenes.forEach((q,j)=>{
       const a=views[j];
-      a.run=null;a.spec=q;a.site=P.preview(q.s,q.plan);a.view=a.build(a.site);
-      a.title.textContent=q.title;a.by.textContent=q.by;a.fee.textContent=a.site.cost+' 币';
+      a.run=null;a.spec=q;a.site=P.preview(q.s,adjusting?P.shift(q.plan,delta):q.plan);
+      if(adjusting)a.site.delivery=a.site.plan.find(t=>t.kind==='grab').path.at(-1)[3];
+      a.view=a.build(a.site);
+      a.title.textContent=q.title;a.by.textContent=adjusting?'B 席改装':q.by;a.fee.textContent=a.site.cost+' 币';
       const kinds=q.plan.map(t=>t.kind);
       a.gear=[...new Set(kinds)].map(k=>{
         const n=kinds.filter(v=>v===k).length;
@@ -240,11 +272,11 @@
       }).join(' + ');
     });
     dryClock=P.rehearsalClock(views.map(a=>a.site));
-    camera('auto');
+    camera(adjusting?'ship':'auto');
   }
   try{for(let i=0;i<2;i++)views.push(panel(i))}
   catch(e){$('problem').textContent='请使用支持 WebGL 2 的浏览器。'+e.message;return}
-  const atHash=()=>Math.max(0,episodes.findIndex(q=>location.hash==='#'+q.id));
+  const atHash=()=>location.hash==='#trim'?mirror:Math.max(0,episodes.findIndex(q=>location.hash==='#'+q.id));
   function navigate(i){
     if(location.hash==='#'+episodes[i].id)load(i);
     else location.hash=episodes[i].id;
@@ -259,6 +291,10 @@
     if(!$('votes').hidden){poll[prediction()]=i;controls()}
   });
   $('rules').onclick=()=>{stop();$('info').showModal()};
+  $('forward').onclick=()=>tune(delta+.25);$('backward').onclick=()=>tune(delta-.25);
+  $('original').onclick=()=>tune(0);$('leave').onclick=()=>navigate(mirror);
+  $('offset').oninput=e=>$('offsetText').textContent=offsetLabel(+e.target.value);
+  $('offset').onchange=e=>tune(+e.target.value);
   $('close').onclick=()=>$('info').close();
   $('next').onclick=()=>navigate((index+1)%episodes.length);
   $('watch').onclick=toggle;$('rehearse').onclick=()=>rehearse(false);

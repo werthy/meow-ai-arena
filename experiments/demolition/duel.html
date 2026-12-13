@@ -39,6 +39,17 @@
     </div>
   </section>
 </template>
+<section id="tuning" hidden>
+  <div class="row dialer">
+    <button id="backward">− 0.25</button>
+    <label class="trimScale">船尾<input type="range" id="offset" min="-2" max="2" value="0" step=".25" aria-label="抓斗卸货点偏移">船头</label>
+    <button id="forward">＋ 0.25</button>
+    <strong id="offsetText"></strong>
+    <button id="original">用原落点</button>
+    <button id="leave">退出改装</button>
+  </div>
+  <p id="trialInfo"></p>
+</section>
 <section class="desk">
 <div class="row" id="progress">
  <b id="phase"></b>
@@ -72,6 +83,6 @@
 <script src="harbor/maps.js"></script><script src="harbor/tools.js"></script><script src="harbor/ships.js"></script><script src="harbor/simulate.js"></script>
 <script src="harbor/matches.js"></script><script src="harbor/town.js"></script><script src="harbor/equipment.js"></script>
 <script src="harbor/sea.js"></script><script src="harbor/effects.js"></script><script src="harbor/view.js"></script>
-<script src="harbor/duel.js"></script>
+<script src="harbor/offset.js"></script><script src="harbor/duel.js"></script>
 </body>
 </html>

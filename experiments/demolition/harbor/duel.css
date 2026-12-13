@@ -33,6 +33,17 @@ main.wrap{max-width:1760px}
 .gauge:after{position:absolute;left:60%;top:-4px;bottom:-4px;content:"";border-left:2px solid var(--navy);box-shadow:1px 0 white}
 .side.ready .gauge{display:none}
 .desk{padding:9px 17px 14px;margin-top:12px}
+#tuning{margin-top:10px;padding:9px 16px;background:#fff9e7;border:1px solid #e9cd8c;border-radius:13px}
+.dialer{flex-wrap:wrap;gap:7px;font-size:14px}
+.dialer button{font-size:13px;padding:6px 10px}
+.dialer button:disabled{cursor:default}
+.trimScale{display:flex;align-items:center;gap:9px;flex:1;white-space:nowrap;min-width:160px}
+#offset{width:100%;margin:0;accent-color:#bd5617}
+#offsetText{color:#a34112;text-align:center;min-width:140px}
+#trialInfo{margin-top:6px;color:#74502e}
+body.adjusting .window{height:clamp(278px,min(40vh,26vw),560px)}
+@media(max-width:940px){.dialer{gap:5px}#tuning{padding:8px}#offsetText{min-width:auto;font-size:13px}.dialer button{padding:5px;font-size:12px}#trialInfo{font-size:12px}}
+@media(max-width:700px){body.adjusting .window{height:clamp(146px,20vh,59vw)}.trimScale{min-width:calc(100% - 150px)}#offsetText{margin-right:auto}}
 #progress{font-size:13px;color:#405f6c;gap:12px;margin-bottom:10px}
 #progress b{min-width:74px}
 #timer{font:600 13px ui-monospace,monospace;min-width:106px;text-align:right}
