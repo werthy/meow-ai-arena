@@ -121,6 +121,7 @@
 
       const steps = 10*hz, stride = bodies.length*7;
       const frames = record ? new Float32Array((steps+1)*stride) : null;
+      const holding = record ? new Uint16Array(steps+1) : null;
       const result = {
         hit: null, first: null, layers: [], contacts: [], minY: Infinity,
         drift: 0, extra, carX: 0, held: 0, longest: 0
@@ -182,8 +183,9 @@
         });
         result.held = onCar && !onTower && g.y >= 3 ? result.held + 1 : 0;
         result.longest = Math.max(result.held,result.longest);
+        if (holding) holding[tick] = result.held;
       }
-      return { course, design, speed, hz, steps, shapes, stride, frames,
+      return { course, design, speed, hz, steps, shapes, stride, frames, holding,
         ball: id(ball), base: id(base), result };
     } finally {
       world.free();

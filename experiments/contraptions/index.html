@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI 奇械大赛 · 金球试车场</title>
+  <link rel="stylesheet" href="stage.css">
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap mastrow">
+      <div class="brand">
+        <svg viewBox="0 0 64 56" width="58" height="51" aria-hidden="true">
+          <path d="M10 37V6l13 8q9-3 18 0L54 6v31q0 10-22 10T10 37" fill="#ffc649" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+          <rect x="16" y="21" width="32" height="15" fill="currentColor" rx="7"/>
+          <path d="M25 26v5m14-5v5" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="17" cy="45" r="8" fill="currentColor"/><circle cx="47" cy="45" r="8" fill="currentColor"/>
+          <path d="M14 45h6m24 0h6" stroke="white" stroke-width="3"/>
+        </svg>
+        <div><h1>AI 奇械大赛</h1><div class="kicker">MEOW &nbsp; / &nbsp; MACHINE CLUB</div></div>
+      </div>
+      <div class="mastnote"><span class="flag"></span> 金球试车场 <span class="tag">手工样机</span></div>
+      <button id="help" class="quiet">玩法说明</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav id="episodes" aria-label="试验场次"></nav>
+    <section class="stage">
+      <div class="mission">
+        <div>
+          <h2 id="question"></h2>
+          <p id="rule"></p>
+        </div>
+        <div class="choices">
+          <label>场地<select id="course"></select></label>
+          <label>轮轴<select id="motor"><option value="14">标准档</option><option value="28">加倍档</option></select></label>
+        </div>
+      </div>
+      <div class="tracks">
+        <article class="lane left">
+          <div class="identity">
+            <span class="badge">A</span><select class="car" aria-label="甲车"></select>
+            <span class="status"></span>
+          </div>
+          <canvas aria-label="甲车三维回放"></canvas>
+          <div class="readout"><span class="event"></span><button class="watch" hidden>回看接球</button></div>
+        </article>
+        <article class="lane right">
+          <div class="identity">
+            <span class="badge">B</span><select class="car" aria-label="乙车"></select>
+            <span class="status"></span>
+          </div>
+          <canvas aria-label="乙车三维回放"></canvas>
+          <div class="readout"><span class="event"></span><button class="watch" hidden>回看接球</button></div>
+        </article>
+        <span class="vs" aria-hidden="true">VS</span>
+      </div>
+      <div class="deck">
+        <div class="transport">
+          <button class="primary" id="play" disabled>组装中</button>
+          <button id="reset" title="回到发车前（Home）">回起点</button>
+          <select id="rate" aria-label="回放速度">
+            <option value="0.125">⅛ 慢放</option>
+            <option value="0.25">¼ 慢放</option>
+            <option value="0.5">½ 慢放</option>
+            <option value="1" selected>原速</option>
+            <option value="2">2 倍速</option>
+          </select>
+          <div class="scrub">
+            <input type="range" id="time" min="0" max="900" step="1" value="0" aria-label="回放进度">
+            <span id="clock">0.00 <em>/ 10 s</em></span>
+          </div>
+          <button id="follow" aria-pressed="false">跟球</button>
+          <button id="camera">正视</button>
+        </div>
+        <div id="notice" role="status">正在组装两台样机…</div>
+        <div id="guess" hidden>
+          <span>开赛前押一票</span>
+          <button data-vote="A">仅 A</button>
+          <button data-vote="B">仅 B</button>
+          <button data-vote="both">都能成</button>
+          <button data-vote="none">都不行</button>
+        </div>
+      </div>
+    </section>
+    <section class="bench">
+      <div class="benchhead">
+        <h3>改一块，再试一次</h3>
+        <span>只移动 B 车横块，A 车保留原样</span>
+      </div>
+      <label class="adjust">下移 <output id="distance">0.0 格</output>
+        <input type="range" min="0" max="37" step="1" value="0" id="drop">
+      </label>
+      <button id="compare">与原版对照</button>
+    </section>
+    <footer>拖动画面同步转动视角 · 滚轮缩放 · 空格播放 / 暂停 · 方向键逐帧 &nbsp; <span>离线物理模拟 / 90 Hz</span></footer>
+  </main>
+  <dialog id="info">
+    <form method="dialog"><button aria-label="关闭">关闭</button></form>
+    <h2>同一箱零件，一次通电</h2>
+    <p>先看机器，再猜结果。两辆车分别在同一关的独立副本里跑 10 秒，启动后没有控制脚本。可以选两辆相同的车复核。猜测只留在本页。</p>
+    <h3>落地与接球</h3>
+    <p>金球第一次碰地就算落地，画面在该车触地时定格。接球场看最后一秒，球心至少 3 格高，始终直接接触车、不碰塔块，之前也没落地。中途接住后又掉了不算。</p>
+    <h3>试一处改装</h3>
+    <p>下移横块会把 B 换成长颈鹿的改装版。用「与原版对照」让 A 换成未改装的长颈鹿。轮轴两档只改目标转速，14 或 28 弧度每秒。</p>
+    <p>小方块只带底盘和四轮。矮脚凳、长颈鹿和回头鹅各加了同样多的材料。木箱、金球、车体和轮子参与碰撞，远景、装饰和道路标识不计入。需要启用 WebGL 2 和 WebAssembly。</p>
+  </dialog>
+  <script src="../demolition/street3d/kit.min.js"></script>
+  <script src="lab.js"></script>
+  <script src="view.js"></script>
+  <script src="stage.js"></script>
+</body>
+</html>
