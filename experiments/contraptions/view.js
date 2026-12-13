@@ -224,7 +224,7 @@
         scene.add(mesh);
       }
     }
-    function draw(tick,orbit) {
+    function draw(tick,orbit,tailSpace) {
       if (!run) return;
       if (width!==canvas.clientWidth || height!==canvas.clientHeight) {
         width=canvas.clientWidth; height=canvas.clientHeight;
@@ -249,8 +249,7 @@
       const gate=site.gate && !orbit.follow;
       const car=poses[run.base].position;
       const travel=gate ? clamp(car.x/7.8,0,1) : 0;
-      const tail = !orbit.follow && !gate && run.design.arm ?
-        Math.max(0,run.design.arm.length-run.design.arm.pivot-car.x-1.4) : 0;
+      const tail = !orbit.follow && !gate ? tailSpace : 0;
       const mid=gate ? 3.32+travel*3.25 : site.x/2-tail/2;
       const span=gate ? 15.7-5*travel : 10.7+tail;
       const cx = orbit.follow ? g.x : clamp(mid,g.x-span*0.4,g.x+span*0.4);

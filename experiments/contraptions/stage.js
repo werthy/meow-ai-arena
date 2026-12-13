@@ -11,7 +11,8 @@
     spoon: { label:'饭勺对决', course:'thin', cars:['noRim','cup'], drop:0, catch:true },
     flip: { label:'挡边翻面', course:'thin', cars:['down','cup'], drop:0, catch:true, speed:28 },
     gate: { label:'折尺过门', course:'gate', cars:['short','long'], drop:0 },
-    quick: { label:'抬臂加速', course:'gate', cars:['short','long'], drop:0, arm:3.5 }
+    quick: { label:'抬臂加速', course:'gate', cars:['short','long'], drop:0, arm:3.5 },
+    tour: { label:'三场联试', course:'thin', cars:['cup','long'], drop:0, arm:3.5, speed:28 }
   };
   const inputs=all('.car'), lanes=all('.lane'), play=$('#play'), slider=$('#time');
   const course=$('#course'), motor=$('#motor'), drop=$('#drop'), rate=$('#rate');
@@ -22,6 +23,7 @@
   let playing=false, start=0, startFrame=0, anim, serial=0, timer;
   const cache = new Map();
   let opened = false, removeGate=false;
+  let catchMode=false;
   const armRate=$('#armRate');
 
   function fail(err) {
@@ -31,18 +33,23 @@
     play.disabled=true;
   }
   function trackEnd(run) {
-    return current.catch ? run.steps : run.result.hit ?? run.steps;
+    return catchMode ? run.steps : run.result.hit ?? run.steps;
   }
   function draw() {
     if (!runs) return;
-    runs.forEach((run,i)=>views[i].draw(Math.min(frame,trackEnd(run)),orbit));
+    const tail=Math.max(0,...runs.map(r=>{
+      if (!r.design.arm) return 0;
+      const k=Math.min(frame,trackEnd(r))*r.stride+r.base*7;
+      return r.design.arm.length-r.design.arm.pivot-r.frames[k]-1.4;
+    }));
+    runs.forEach((run,i)=>views[i].draw(Math.min(frame,trackEnd(run)),orbit,tail));
     $('#follow').setAttribute('aria-pressed',orbit.follow);
   }
   function outcome() {
-    const passed=runs.map(r=>current.catch ? r.result.held>=hz : r.result.hit!==null);
+    const passed=runs.map(r=>catchMode ? r.result.held>=hz : r.result.hit!==null);
     const actual=passed[0] ? (passed[1]?'both':'A') : (passed[1]?'B':'none');
     let text={none:'都没完成',both:'两车都完成了',A:'只有 A 车完成',B:'只有 B 车完成'}[actual];
-    if (actual==='both' && !current.catch) {
+    if (actual==='both' && !catchMode) {
       const diff=runs[0].result.hit-runs[1].result.hit;
       text+=diff===0?'，同时落地':'，'+(diff<0?'A':'B')+' 车快 '+seconds(Math.abs(diff))+' 秒';
     }
@@ -62,7 +69,7 @@
       const label=lane.querySelector('.status'), event=lane.querySelector('.event');
       const first=r.first!==null && r.first<=t;
       label.textContent=frame===0?'待发':landed ? seconds(r.hit)+' s 落地':
-        frame===ceiling ? (current.catch && held>=hz?'接住了':'未完成'):held ? '接球中':first?'已碰塔':'行驶中';
+        frame===ceiling ? (catchMode && held>=hz?'接住了':'未完成'):held ? '接球中':first?'已碰塔':'行驶中';
       if (!frame) {
         const key=inputs[i].value;
         const source=['flat','cup'].includes(key)?'程序选型':['down','noRim','custom'].includes(key)?'改装对照':'手工样机';
@@ -84,7 +91,7 @@
     });
     vote.hidden=opened;
     notice.hidden=!opened;
-    if (opened) notice.textContent=frame===ceiling?outcome():current.catch?'最后 1 秒必须一直接着球':'触地的车会先定格，另一边继续跑';
+    if (opened) notice.textContent=frame===ceiling?outcome():catchMode?'最后 1 秒必须一直接着球':'触地的车会先定格，另一边继续跑';
   }
   function pause() {
     playing=false;
@@ -135,8 +142,15 @@
   function load(delay=0) {
     const request=++serial;
     const gate=course.value==='gate';
-    $('#folding').hidden=!gate;
-    $('#blocks').hidden=gate || current===races.spoon || current===races.flip;
+    const tour=current===races.tour;
+    $('#series').hidden=!tour;
+    $('#folding').hidden=!gate || tour;
+    $('#blocks').hidden=gate || tour || current===races.spoon || current===races.flip;
+    $('#question').textContent=catchMode?'谁能把金球接到最后？':'谁能让金球落地？';
+    $('#rule').textContent=catchMode?'球心至少 3 格高，全程不落地。最后 1 秒只碰车、不碰塔。':'10 秒内让金球碰到地面。一次通电，途中不能操控。';
+    for (const b of all('[data-stop]')) {
+      b.setAttribute('aria-pressed',b.dataset.stop===(catchMode?'catch':course.value));
+    }
     $('#armSetting').hidden=!inputs.some(s=>designs[s.value]?.arm);
     if (!gate) removeGate=false;
     $('#remove').setAttribute('aria-pressed',removeGate);
@@ -170,6 +184,7 @@
   function race(id) {
     if (!Object.hasOwn(races,id)) id='first';
     current=races[id];
+    catchMode=Boolean(current.catch);
     orbit=defaults();
     course.value=current.course;
     motor.value=current.speed||14;
@@ -179,8 +194,7 @@
     inputs.forEach((s,i)=>s.value=current.cars[i]);
     rate.value=1;
     for (const b of all('[data-race]')) b.setAttribute('aria-pressed',b.dataset.race===id);
-    $('#question').textContent=current.catch?'谁能把金球接到最后？':'谁能让金球落地？';
-    $('#rule').textContent=current.catch?'球心至少 3 格高，全程不落地。最后 1 秒只碰车、不碰塔。':'10 秒内让金球碰到地面。一次通电，途中不能操控。';
+    $('#smallnav').value=id;
     load();
   }
 
@@ -191,13 +205,22 @@
       b.dataset.race=id;
       b.onclick=()=>{if (location.hash.slice(1)===id) race(id);else location.hash=id;};
       $('#episodes').appendChild(b);
+      $('#smallnav').add(new Option('0'+(i+1)+'  '+r.label,id));
     }
+    $('#smallnav').onchange=()=>{location.hash=$('#smallnav').value;};
     for (const [id,c] of Object.entries(courses)) course.add(new Option(c.name,id));
     for (const [i,s] of inputs.entries()) {
       for (const [id,d] of Object.entries(designs)) s.add(new Option(d.name,id));
       if (i===1) s.add(new Option('长颈鹿 · 改','custom'));
     }
     for (const input of [course,motor,armRate,...inputs]) input.onchange=()=>load();
+    course.onchange=()=>{if (current===races.tour) catchMode=false;load();};
+    for (const b of all('[data-stop]')) b.onclick=()=>{
+      catchMode=b.dataset.stop==='catch';
+      course.value=catchMode?'thin':b.dataset.stop;
+      orbit=defaults();
+      load();
+    };
     $('#remove').onclick=()=>{removeGate=!removeGate;load();};
     for (const b of all('[data-vote]')) b.onclick=()=>{
       predicted=predicted===b.dataset.vote?null:b.dataset.vote;

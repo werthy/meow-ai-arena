@@ -25,6 +25,7 @@
   </header>
   <main class="wrap">
     <nav id="episodes" aria-label="试验场次"></nav>
+    <label class="smallnav">试验场次 <select id="smallnav"></select></label>
     <section class="stage">
       <div class="mission">
         <div>
@@ -102,6 +103,18 @@
         <span>折臂和车轮同时通电。黑黄门梁会挡住伸开的折臂，石台固定，顶层木箱可以移动。</span>
       </div>
       <button id="remove" aria-pressed="false">拿掉门梁</button>
+    </section>
+    <section id="series" class="bench" hidden>
+      <div class="benchhead">
+        <h3>不换车，连过三关</h3>
+        <span>保持同一套图纸和动力，逐场看两车能不能都完成任务。最后把薄塔改判接球。</span>
+      </div>
+      <div class="stops">
+        <button data-stop="thin">薄塔</button>
+        <button data-stop="thick">厚塔</button>
+        <button data-stop="gate">低门</button>
+        <button data-stop="catch">薄塔接球</button>
+      </div>
     </section>
     <footer>拖动画面同步转动视角 · 滚轮缩放 · 空格播放 / 暂停 · 方向键逐帧 &nbsp; <span>离线物理模拟 / 90 Hz</span></footer>
   </main>

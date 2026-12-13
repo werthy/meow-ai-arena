@@ -25,11 +25,21 @@ nav{display:flex;gap:9px;margin:21px 0 14px;flex-wrap:wrap}
 nav button{font-size:15px;padding:10px 19px;border-radius:30px;border:1.5px solid var(--ink)}
 nav b{font:800 13px Arial;margin-right:9px;opacity:.68}
 nav [aria-pressed=true] b{color:var(--gold);opacity:1}
+.smallnav{display:none}
+@media(min-width:1101px) and (max-width:1350px){
+ nav button{padding-inline:12px;font-size:14px}
+}
+@media(max-width:1100px){
+ #episodes{display:none}
+ .smallnav{display:flex;align-items:center;gap:12px;margin:10px 0;font-weight:800}
+ .smallnav select{flex:1}
+}
 .stage,.bench,dialog{background:var(--paper);border-radius:var(--radius);border:2px solid var(--ink);box-shadow:0 4px var(--ink)}
 .mission,.bench{justify-content:space-between;padding:18px 24px}
 h2{font-size:clamp(20px,1.75vw,28px);line-height:1.35;letter-spacing:-.5px}
 .mission p,.benchhead span,footer{font-size:14px;margin-top:4px;color:var(--muted)}
 .choices{gap:14px;flex-wrap:wrap}
+.stops{display:flex;flex-wrap:wrap;gap:6px;flex-shrink:0;max-width:100%}
 .choices label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
 .tracks{display:grid;position:relative;grid-template-columns:1fr 1fr;gap:2px;background:var(--ink);border-block:2px solid var(--ink)}
 .lane{--team:#036986;--tint:#e1f5f8;min-width:0;background:var(--tint)}
