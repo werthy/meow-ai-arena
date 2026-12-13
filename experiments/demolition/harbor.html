@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>喵喵港 · AI 拆楼运货赛</title>
+<link rel="stylesheet" href="harbor/theme.css">
+</head>
+<body>
+<header>
+<div class="wrap mast">
+<h1><svg viewBox="0 0 44 44" fill="none" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#ffbd41"/><path d="M9 8l8 6h10l8-6v15l-5 6H14l-5-6z" fill="#12374a"/><path d="M16 19v4m12-4v4" stroke="#ffda80" stroke-width="2.7" stroke-linecap="round"/><path d="M6 34q4-3 8 0t8 0 8 0 8 0" stroke="#12374a" stroke-width="3" stroke-linecap="round"/></svg>
+喵喵港 <span>AI 拆楼运货赛</span></h1>
+<nav id="pool" aria-label="比赛场次"><button>隐藏赛</button><button>练习赛</button><button>设计试验</button></nav>
+<div class="actions row">
+<button id="tableButton"><svg viewBox="0 0 24 24"><path d="M4 20V9h5v11M9 20V4h6v16m0-8h5v8H3"/></svg>成绩表</button>
+<button id="infoButton">玩法</button><a href="yard.html">上轮 ↗</a>
+</div>
+</div>
+</header>
+<main class="wrap">
+<nav id="stops" aria-label="选择码头"></nav>
+<div class="task"><div class="row"><b id="round"></b><h2 id="title"></h2></div><span id="goal"></span><span id="weather"></span></div>
+<article>
+<section class="screen">
+<div id="stage">
+<canvas aria-label="立体码头，可拖动旋转，滚轮缩放"></canvas>
+<div class="status row"><i id="lamp"></i><b id="phase"></b><span id="time"></span></div>
+<div class="row" id="camera"><button data-view="auto">跟拍</button><button data-view="site">楼址</button><button data-view="ship">船舱</button><button data-view="stern">船尾</button><button data-view="map">俯视</button></div>
+<div id="surge" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M19 1L4 18h10l-2 13 16-19H17Z" fill="currentColor"/></svg><span>翻转爆破</span><div id="cells"></div><b id="countdown"></b></div>
+<div id="stamp" hidden></div><div id="pin" hidden></div>
+<div id="freight" hidden>
+<div class="row between"><span id="massLabel">已装船</span><b id="totalMass"></b></div>
+<div id="meter"><i></i></div><div id="shipDetail"></div>
+</div>
+<div id="event" hidden></div><div id="wait" hidden>正在计算碰撞与航行…</div>
+</div>
+<div class="transport">
+<div class="timeline"><div class="row between"><span id="lead">机械空演</span><span id="trail"></span></div>
+<input type="range" id="seek" aria-label="时间轴" min="0" value="0" max="900" step="1"></div>
+<div class="row controls">
+<button id="play" class="seaButton">▶ 播放</button>
+<button id="wideGo">一键观赛</button>
+<button id="rewind" aria-label="回到开头" title="回到开头">↶</button>
+<button id="lastFrame">到末尾</button>
+<select id="speed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+<button id="sound" aria-pressed="false" title="打开合成音效">音效 关</button>
+<button id="big" title="切换大画面">放大 ⛶</button>
+</div>
+</div>
+</section>
+<aside id="sidebar">
+<div class="row between"><h3 id="author">参赛作品</h3><span class="cost" id="cost"></span></div>
+<div class="row" id="seats" aria-label="选择方案"></div>
+<div class="row between byline"><strong id="model"></strong><span id="tag"></span></div>
+<div class="row between dial"><h4 id="sequence">动作编排</h4><small>0 — 10 秒</small></div>
+<div id="tracks"></div>
+<div id="narration"></div>
+<div id="prompt">
+  <strong id="question">你觉得能交付吗？</strong>
+  <div class="row" id="guesses"><button>能交付</button><button>过不了</button><button>看不出</button></div>
+  <small id="guessHelp">判断可选。空演只展示机器，不会提前演出倒塌。</small>
+</div>
+<div id="now" hidden><h3 id="verdict"></h3><div id="liveDetail"></div><div id="jumps" class="row"></div></div>
+<div class="start">
+<button id="go">▶ 一键观赛</button>
+<div class="row"><button id="dry">只看空演</button><button id="run">直接开工</button><button id="next">下一席 →</button></div>
+</div>
+<div id="error" role="alert"></div>
+</aside>
+</article>
+<div class="row beneath"><span>拖动画面旋转 · 滚轮缩放 · 空格暂停 · 方向键逐帧</span><span id="caption">一键观赛会用约 3 秒空演，再自动开工。</span></div>
+<section id="compare" hidden>
+<div class="row between"><h3>复盘这次交付</h3><small id="badge"></small></div>
+<div class="row" id="options"></div>
+<p id="compared"></p>
+</section>
+<details id="lab"><summary>改装工坊 <small>换设备、调节奏，或导入自己的方案</small></summary>
+<p>可在当前编排上改动。工具只按设定的时间和轨迹运动。展开 JSON 可以增加或组合设备。改装不计入比赛。</p>
+<div id="adjust"></div>
+<div class="row labButtons"><button id="apply" class="seaButton">预览改装</button><button id="restore">恢复原版</button><button id="empty">空场试验</button><a href="harbor/RULES.md" target="_blank" rel="noopener">选手手册 ↗</a></div>
+<details><summary>自由编排 · JSON</summary>
+<textarea id="json" rows="9" aria-label="编排 JSON" spellcheck="false"></textarea>
+<button id="loadPlan">加载编排</button></details>
+<div id="problem" role="alert"></div>
+</details>
+<details id="record"><summary>我的判断 <small id="summary"></small></summary><div id="predictions"></div>
+<p>只收录本页首次开工前、静态和空演后都作答的原版作品。改装与复盘不计，刷新后清空。选「只看空演」会在开工前等你作答。</p></details>
+</main>
+<dialog id="board"><div class="row between"><h2>第五轮 · 成绩表</h2><button data-close>关闭 ×</button></div>
+<p>五道隐藏题逐关加分。点分数可跳转到对应作品，选择后仍从静态开始。</p><div id="ranking"></div>
+<p id="footnote"></p></dialog>
+<dialog id="info"><div class="row between"><h2>怎样把一栋楼运走</h2><button data-close>关闭 ×</button></div>
+<p>开工后有 10 秒装货。船会自己出海，船身中线过旗时至少带走旧楼质量的 60%。每件货物的中心要在过线前连续 0.4 秒留在舱内。便利店和蛋糕店也会倒，全程都要保护。</p>
+<p>双船关还要求每船装走原楼的 15%。回迁关要为新馆腾空地面黄框。翻转爆破是玩具技能，红灯和光圈提前预告，亮起几格就有几档。</p>
+<h3>怎么看比赛</h3><p>「隐藏赛」是三席从未试跑过的订单，「练习赛」是他们做过的五道公开题。「设计试验」收录手工对照。「一键观赛」先演示工具如何配合，再自动开工。「只看空演」会停下供你判断。结算后可查看同一方案遇到平水的结果，或试着拆掉一件设备。</p>
+<h3>怎样计分</h3><p>装船比例占两成，过线比例占八成。再根据费用、邻店损失、倾覆或超时、双船分配及地基占用折算。未达标也有部分分数。只加总五道隐藏题。</p>
+<a href="harbor/RULES.md" target="_blank" rel="noopener">查看完整规则与交卷格式 ↗</a></dialog>
+<script src="street3d/kit.min.js"></script><script src="street3d/world.js"></script><script src="street3d/contract.js"></script><script src="tour/engine.js"></script>
+<script src="festival/scenes.js"></script><script src="festival/referee.js"></script><script src="festival/art.js"></script><script src="yard/models.js"></script>
+<script src="harbor/maps.js"></script><script src="harbor/tools.js"></script><script src="harbor/ships.js"></script><script src="harbor/simulate.js"></script>
+<script src="harbor/gallery.js"></script><script src="harbor/cup.js"></script><script src="harbor/town.js"></script><script src="harbor/equipment.js"></script>
+<script src="harbor/sea.js"></script><script src="harbor/effects.js"></script><script src="harbor/view.js"></script>
+<script src="harbor/audio.js"></script><script src="harbor/panels.js"></script><script src="harbor/app.js"></script>
+</body>
+</html>
