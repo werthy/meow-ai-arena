@@ -25,5 +25,20 @@
       ['偏心快推',design([wall(3,-7,1,2.3,1.6,8,2.4)])]
     ]
   ];
-  Object.assign(Yard,{plate,rail,wall,spin,design,examples});
+  // A curated timing change for each design. Keep the geometry, path and price.
+  const timings=[
+    [{scale:.5},{scale:.8},{scale:.7}],
+    [{scale:.5},{scale:.6},{scale:.5}],
+    [{at:5},{scale:.6},{scale:.9}]
+  ];
+  function retime(level,index,change=timings[level][index]){
+    const original=examples[level][index][1],plan=structuredClone(original);
+    if(change.at!=null){
+      plan.pulse.at=change.at;
+      return {plan,note:'只把翻转从第 '+original.pulse.at+' 秒移到第 '+change.at+' 秒。'};
+    }
+    for(const point of plan.devices[0].path)point[0]=Yard.round(point[0]*change.scale);
+    return {plan,note:'只改 01 推板。每个动作的时刻都乘以 '+change.scale+'。'};
+  }
+  Object.assign(Yard,{plate,rail,wall,spin,design,examples,retime,timings});
 })();

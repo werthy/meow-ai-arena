@@ -3,9 +3,9 @@
   'use strict';
   const hz=90,end=15,handoff=8;
   const lots=[
-    {id:14,title:'最后的空地',goal:'把七成楼料送进绿色折角，堆高不超过黄线。',z:-3.5,floors:4,shopZ:-3.6},
-    {id:15,title:'新楼来了',goal:'8 秒后新楼下放，底座要贴合四角。',z:0,floors:4,shopZ:0},
-    {id:16,title:'河岸百货',goal:'8 秒后开船，过线时船上要有六成楼料。',z:-3,floors:4,shopZ:-5}
+    {id:14,title:'最后的空地',target:70,goal:'把七成楼料送进绿色折角，堆高不超过黄线。',z:-3.5,floors:4,shopZ:-3.6},
+    {id:15,title:'新楼来了',target:100,goal:'8 秒后新楼下放，底座要贴合四角。',z:0,floors:4,shopZ:0},
+    {id:16,title:'河岸百货',target:60,goal:'8 秒后开船，过线时船上要有六成楼料。',z:-3,floors:4,shopZ:-5}
   ];
   const zones=[[-6,6,0,10],[6,11,5,10]];
   const yellow=3.5,building=[6.6,5.6,5.1],lift=15;
@@ -67,7 +67,8 @@
     }
     return cost;
   }
-  // Quay-local coordinates by inverse rigid transform, including heel and trim.
+  const tilt=([,,,x,,z])=>Math.acos(Math.max(-1,1-2*(x*x+z*z)))*180/Math.PI;
+  // Hull-local coordinates by inverse rigid transform, including heel and trim.
   function local(p,boat){
     const [x,y,z,a,b,c,w]=boat;
     const r=axes({x:a,y:b,z:c,w});
@@ -83,5 +84,5 @@
       &&FairJudge.bounds(p,pose).top<=yellow;
   }
   globalThis.Yard={hz,end,handoff,lots,zones,yellow,hull,building,lift,clamp,round,axes,
-    rotation,rigPose,describe,validate,inZone,onboard};
+    rotation,rigPose,describe,validate,inZone,onboard,tilt};
 })();

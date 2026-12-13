@@ -16,6 +16,28 @@ test('invalid paths cannot start inside a building or pass through the floor',as
   assert.throws(()=>Y.validate(Y.design([Y.wall(4,-8,5,1.1)])),/限速/);
   assert.throws(()=>Y.validate(Y.design([],Y.spin(.4,1))),/档位/);
 });
+test('timing variants keep price, geometry, key positions and initial layout unchanged',()=>{
+  for(const [level,items] of Y.examples.entries())for(const [i,[,base]] of items.entries()){
+    const original=structuredClone(base),{plan}=Y.retime(level,i);
+    assert.deepEqual(base,original);
+    assert.equal(Y.validate(base),Y.validate(plan));
+    assert.deepEqual(Y.trial(level,plan).preview(0),Y.trial(level,base).preview(0));
+    assert.notDeepEqual(plan,base);
+    if(Y.timings[level][i].scale){
+      plan.devices[0].path.forEach((point,j)=>{point[0]=base.devices[0].path[j][0]});
+    }else plan.pulse.at=base.pulse.at;
+    assert.deepEqual(plan,base);
+  }
+});
+test('low pieces in the missing corner do not count, and cargo follows ship coordinates',()=>{
+  const p={w:2,h:.2,d:2};
+  assert.equal(Y.inZone(p,[8,1,3,0,0,0,1]),false);
+  assert.equal(Y.inZone(p,[8,1,6,0,0,0,1]),true);
+  assert.equal(Y.inZone(p,[8,3,6,.70710678,0,0,.70710678]),false);
+  const hull=[5,1,8,0,0,Math.SQRT1_2,Math.SQRT1_2];
+  assert(Y.onboard([4,1,8],hull));
+  assert(!Y.onboard([6,1,8],hull));
+});
 for(const [index,examples] of Y.examples.entries())test(Y.lots[index].title+' / blind rehearsal and replay',async()=>{
   const outcomes=[];
   for(const [name,plan] of examples){
@@ -39,6 +61,9 @@ for(const [index,examples] of Y.examples.entries())test(Y.lots[index].title+' / 
     }
     if(index===2){
       assert(j.crossed&&j.event>Y.handoff*Y.hz);
+      assert(j.tiltTick>0&&j.tiltTick<=j.event);
+      const [,,,x,,z]=r.frames[j.tiltTick].at(-1);
+      assert.equal(Y.round(Math.acos(1-2*(x*x+z*z))*180/Math.PI),j.maxTilt);
       assert(r.frames[j.event-1].at(-1)[0]<Y.hull.finish&&r.frames[j.event].at(-1)[0]>=Y.hull.finish);
       for(const id of j.accepted)
         for(let k=j.event-44;k<=j.event;k++)assert(Y.onboard(r.frames[k][id],r.frames[k].at(-1)));

@@ -46,7 +46,7 @@
     }
     const fraction=level===1?clamp(1-delivery.gap/lift):good/total;
     const safe=damage.length===0,arrived=level!==2||delivery.crossed;
-    const pass=safe&&arrived&&(level===1?delivery.landed:fraction>=(level===0?.7:.6));
+    const pass=safe&&arrived&&(level===1?delivery.landed:fraction>=run.lot.target/100);
     return {pass,percent:round(100*fraction),cost,damage,accepted,...delivery};
   }
   async function simulate(level,plan,record=false){
@@ -94,7 +94,7 @@
       }
       if(level===2){
         ferry=barge(R,world,box);actors.push(ferry);
-        Object.assign(delivery,{crossed:false,maxTilt:0});
+        Object.assign(delivery,{crossed:false,maxTilt:0,tiltTick:0});
       }
       const snapshot=()=>actors.map(pose);
       const stable=Array(count).fill(false),retained=Array(count).fill(0);
@@ -147,7 +147,8 @@
         }
         if(ferry&&!delivery.crossed){
           const bp=pose(ferry);
-          delivery.maxTilt=Math.max(delivery.maxTilt,Math.acos(Math.max(-1,Math.min(1,axes(ferry.rotation())[1][1])))*180/Math.PI);
+          const tilt=Yard.tilt(bp);
+          if(tilt>delivery.maxTilt){delivery.maxTilt=tilt;delivery.tiltTick=tick}
           for(let i=0;i<count;i++){
             retained[i]=Yard.onboard(pose(bodies[i]),bp)?retained[i]+1:0;
             stable[i]=retained[i]>=45;
