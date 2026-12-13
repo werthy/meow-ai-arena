@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>喵喵街拆楼大赛 · 原地收楼</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#173945;background:#f4f1e8;font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1590px;margin:auto;padding:17px 2.6% 32px}
+h1,h2,p{margin:0}header,.row,nav,.score,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:23px;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+#badge{font:bold 13px monospace;padding:8px 10px;background:#173945;color:#ffce58;border-radius:8px}
+header p{margin-right:auto;font-weight:600;color:#547076}a{color:#087470}
+button,select,textarea{color:inherit;font:inherit;padding:7px 11px;border:1px solid #d5ddd8;background:#fffefa;cursor:pointer;border-radius:8px}
+button:hover,select:hover{border-color:#007b72;color:#00746a}button[aria-pressed=true],#play,#try{background:#096f69;color:white;border-color:#096f69}
+nav{margin:15px 0 12px}nav button{flex:1;font-size:14px;white-space:nowrap}
+nav button:nth-child(5){margin-left:12px}
+article{display:grid;grid-template-columns:minmax(0,1fr) 326px;gap:14px}
+section,aside,details{background:#fffefa;border:1px solid #dfded4;border-radius:16px;overflow:hidden}
+#stage{height:clamp(400px,60vh,810px);background:#b4def0;position:relative}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#status,#views{position:absolute;top:13px;left:14px;color:#fff;background:#173945ed;padding:6px 11px;border-radius:9px;font-size:14px;pointer-events:none}
+#views{top:auto;bottom:12px;pointer-events:auto;background:transparent;padding:0;display:flex;flex-wrap:wrap;gap:4px}
+#views button{font-size:13px;color:#173945;padding:6px 10px}#views button[aria-pressed=true]{color:white}
+#wait{display:grid;place-content:center;position:absolute;inset:0;background:#173945b3;color:#fff}#wait[hidden]{display:none}
+.track{padding:12px 14px}#time{flex:1;min-width:85px;accent-color:#097773}
+output,small,footer{font-size:13px;font-variant-numeric:tabular-nums}small,footer{color:#5e7074}
+#brief{padding:10px 15px;background:#fff5d6;font-size:14px}
+aside{padding:15px}h2{font-size:14px;font-weight:650;color:#517076}
+#players{display:grid;gap:5px;margin:9px 0 6px}#players button{display:flex;justify-content:space-between;align-items:center;padding:7px 9px;font-size:14px;font-variant-numeric:tabular-nums}
+#base{width:100%;font-size:14px}hr{border:none;border-top:1px solid #dfded4;margin:13px 0 9px}
+.score{justify-content:space-between}.score strong{font-size:26px;letter-spacing:-1px;color:#096f69}.score h2{font-size:15px;color:#173945}
+#ledger{display:grid;grid-template-columns:4em 1fr 5em;align-items:center;gap:5px;font-size:13px;padding:6px 0}
+#ledger b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#ledger{grid-template-columns:3em 1fr 6em}
+meter{width:100%;height:16px}meter::-webkit-meter-bar{background:#e9ece5;border:none}meter::-webkit-meter-optimum-value{background:#12948b}
+#events{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}#events button{background:#ffeadd;color:#9d361d;font-size:13px;padding:5px 7px;border:none}
+#events button:hover{background:#ffc69e}#incident{background:#ffd067;border-color:#e3b443;font-weight:bold;color:#533916}
+footer{justify-content:space-between;margin-top:9px}details{margin-top:12px;padding:12px 15px}
+details p{margin-top:9px;font-size:14px}summary{cursor:pointer;font-weight:600}
+textarea{width:100%;font:14px/1.5 monospace;cursor:text;resize:vertical;margin:7px 0}#error{color:#ae3924}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:center}td,th{padding:7px;border-bottom:1px solid #dfded4}
+td button{padding:3px 7px;font-size:14px}
+@media(max-width:1100px){article{grid-template-columns:1fr}#stage{height:54vh}nav button{flex:auto}nav button:nth-child(5){margin:0}
+nav{display:grid;grid-template-columns:repeat(4,1fr)}.track{padding:9px;gap:6px}button,select{padding:6px}
+#time{flex-basis:100%;order:-1}h1{font-size:18px}nav button{font-size:12px;padding:6px 1px}#views button{padding:5px}
+details{overflow-x:auto}table{min-width:550px}}
+@media(max-width:480px){nav{grid-template-columns:repeat(2,1fr)}#stage{height:42vh;min-height:290px}main{padding:10px}header p{font-size:13px}}
+</style>
+<main>
+<header><h1><span id="badge">MEOW / 03</span>喵喵街拆楼大赛</h1><p>原地收楼 · 保护邻里</p>
+<a href="tour.html">上轮回放</a><button id="both">B 席 · 两店遭殃</button><button id="milk">B 席 · 牛奶盒翻车</button><button id="incident">★ 草莓大逃亡</button></header>
+<nav id="levels" aria-label="选择关卡"></nav>
+<article>
+<section>
+<div id="stage">
+<canvas aria-label="喵喵街三维回放"></canvas><div id="status"></div>
+<div id="views"><button data-angle="orbit" aria-pressed="true">全景</button><button data-angle="front">正面</button><button data-angle="top">俯视</button><button data-angle="cake">蛋糕店</button><button data-angle="mart">便利店</button><button id="xray" hidden>透视金猫</button></div>
+<div id="wait">正在计算回放…</div>
+</div>
+<div class="row track"><button id="play">播放</button><button id="reset">归零</button>
+<input id="time" type="range" min="0" value="0" max="1350" aria-label="回放位置"><output id="clock">0.00 / 15 s</output>
+<select id="speed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<button id="end">验收</button></div>
+<div id="brief"></div>
+</section>
+<aside>
+<h2>隐藏关总分 · 满分 400</h2><div id="players"></div><select id="base" aria-label="固定方案对照"></select>
+<button id="remove" hidden style="margin-top:6px;width:100%;font-size:14px">对照 · 仅去掉扫板</button>
+<hr><div class="score"><h2 id="who"></h2><strong id="verdict"></strong></div>
+<div id="ledger"></div><small id="summary"></small>
+<hr><h2 id="damage"></h2><div id="events"></div><small id="explain"></small>
+</aside></article>
+<footer><span>拖动旋转 · 滚轮缩放 · 空格播放 · ← → 逐帧</span><span>验收时红色为越界件，黄色为超高或仍在移动的零件。</span></footer>
+<div id="error" role="alert"></div>
+<details><summary>逐关成绩与评分规则</summary>
+<table><thead><tr><th>选手</th><th>弹珠公寓</th><th>连廊钟楼</th><th>金猫展馆</th><th>双拼楼</th><th>总分</th></tr></thead><tbody id="scores"></tbody></table>
+<p>点击分数查看该场。四道隐藏关等权相加，练习关和主办方对照不计入排名。拆除率按质量计算，黄线以下算拆完，3 到 4 格逐渐扣分，仍高速运动的零件不算完成。出绿框一格以上计全额损失，未满一格按距离折算。</p>
+<p>拆除率决定四项能拿到的分数上限。收拢看框内质量，保护看邻店与指定物件是否移位或翻倒，经济看设备和清场费。没拆楼就没有保底分。<a href="festival/RULES.md">裁判细则</a></p></details>
+<details><summary>编辑轨迹 · 试跑自己的方案</summary>
+<p>路径点依次为十分之一秒、x、高度、z，双爪另加半开距。试跑不会更改榜单。</p>
+<textarea id="plan" rows="6" aria-label="方案 JSON" spellcheck="false"></textarea>
+<div class="row"><button id="try">试跑修改</button></div></details>
+</main>
+<script src="street3d/kit.min.js"></script><script src="street3d/world.js"></script><script src="street3d/contract.js"></script>
+<script src="tour/engine.js"></script><script src="festival/scenes.js"></script><script src="festival/referee.js"></script><script src="festival/simulate.js"></script>
+<script src="festival/art.js"></script><script src="street3d/render.js"></script><script src="festival/bench.js"></script><script src="festival/players.js"></script><script src="festival/outtakes.js"></script><script src="festival/player.js"></script>
+</html>

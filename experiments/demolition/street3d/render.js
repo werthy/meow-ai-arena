@@ -1,6 +1,7 @@
 // A small city block, viewed through a perspective camera. All moving mesh
 // transforms come from the rigid-body trace (apart from ropes, dust and light).
 function createView(canvas,layout=Town.layout()) {
+  const festival=layout.some(p=>p.group);
   const T=StreetKit, pi=Math.PI;
   const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
@@ -23,11 +24,14 @@ function createView(canvas,layout=Town.layout()) {
   const charcoal=0x23394a,cream=0xffefcd,teal=0x007e83,orange=0xee673d,
     blue=0x2f607c, gold=0xffb023,stone=0xbcb7a9,white=0xfffbeb;
   const batches=new Map(), anchor=new T.Object3D();
+  const exhibit=new T.Scene();
+  exhibit.add(new T.HemisphereLight(0xfff8ec,0xadc5dd,2.9));
+  let xray=false;
   let parent=null, backdrop=null;
   function part(x,y,z,w,h,d,color,geo=cube,rz=0) {
     anchor.position.set(x,y,z);anchor.scale.set(w,h,d);anchor.rotation.set(0,0,rz);
     anchor.updateMatrix();
-    const key=(backdrop?'backdrop':parent?'moving':'city')+geo.id;
+    const key=(backdrop?'backdrop':parent?.exhibit?'exhibit':parent?'moving':'city')+geo.id;
     if(!batches.has(key))batches.set(key,{geo,items:[]});
     batches.get(key).items.push({parent,backdrop,matrix:anchor.matrix.clone(),color});
   }
@@ -96,6 +100,10 @@ function createView(canvas,layout=Town.layout()) {
   backdrop=null;
   const signals=[], extras=[], boxes=[];
   for(const [i,[x]] of Town.shops.entries()){
+    if(festival){
+      tree(x+Math.sign(x)*4,1,4.6);tree(x,-5,4.1);
+      continue;
+    }
     const trim=i?0xeb6862:teal;
     part(x,1.78,0,5.6,3.56,5.2,cream);
     part(x,3.53,0,5.75,.25,5.4,trim);
@@ -150,10 +158,24 @@ function createView(canvas,layout=Town.layout()) {
     for(const d of [-1,1])for(const side of [-1,1])part(x+d,.33,z+.66*side,.59,.59,.25,charcoal);
   }
 
+  const sphere=festival?new T.SphereGeometry(.5,16,12):null;
+  if(festival){
+    for(const x of [-8,8])for(const z of [-8,8]){
+      part(x,1.5,z,.055,3,.055,charcoal);
+      part(x,3,z,.21,.21,.21,gold);
+      for(let j=0;j<3;j++)part(x,.5+j,z,.08,.3,.08,gold);
+    }
+    for(let j=0;j<20;j++)for(const d of [-1,1]){
+      part(j*.8-7.6,3,d*8,.47,.046,.046,gold);
+      part(d*8,3,j*.8-7.6,.046,.046,.47,gold);
+    }
+  }
   const groups=layout.map(p=>{
     parent=new T.Group();scene.add(parent);
+    parent.exhibit=p.kind==='cat';
+    if(festival&&globalThis.FairArt.draw({p,part,plaque,parent,cube,tube,sphere,leaf}))return parent;
     if(p.kind==='deck'){
-      part(0,0,0,p.w,p.h,p.d,p.w>6?teal:0xe7d9b9);
+      part(0,0,0,p.w,p.h,p.d,p.keep?0x3b918e:p.w>6?teal:0xe7d9b9);
       if(p.w>6)for(const side of [-1,1])part(0,0,side*p.d/2,p.w,.14,.04,gold);
       part(0,-.05,0,p.w+.04,.07,p.d+.03,0x9b8671);
     } else if(p.kind==='loft'){
@@ -168,9 +190,9 @@ function createView(canvas,layout=Town.layout()) {
       const band=(p.f===1||p.f===4);
       const face=(x,y,z,a,b,d,c)=>wide?
         part(x,y,z*p.face,a,b,d,c):part(z*p.face,y,x,d,b,a,c);
-      face(0,0,0,w,2,.19,band?0xe87343:cream);
+      face(0,0,0,w,2,.19,p.keep?0x5fc5ba:band?0xe87343:cream);
       face(0,.07,.099,w-.36,1.48,.03,charcoal);
-      face(0,.09,.124,w-.49,1.32,.025,p.f%2?0x376b88:0x447c98);
+      face(0,.09,.124,w-.49,1.32,.025,p.keep?0x195d60:p.f%2?0x376b88:0x447c98);
       face(-.21,.27,.151,.32,.86,.017,0x7cadbc);
       face(.15,.1,.16,.052,1.36,.053,cream);
       face(0,-.68,.15,w-.24,.14,.26,white);
@@ -223,6 +245,11 @@ function createView(canvas,layout=Town.layout()) {
       mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,new T.Color(color));
     });
     scene.add(mesh);batch.mesh=mesh;
+    if(items[0].parent?.exhibit){
+      const copy=new T.InstancedMesh(geo,matte,items.length);
+      copy.instanceColor=mesh.instanceColor;copy.instanceMatrix=mesh.instanceMatrix;
+      copy.frustumCulled=false;exhibit.add(copy);
+    }
   }
   const tmp=new T.Matrix4();
   const flags=layout.map(({w,h,d})=>{
@@ -237,12 +264,15 @@ function createView(canvas,layout=Town.layout()) {
   });
   const flash=new T.Mesh(tube,new T.MeshBasicMaterial({color:0xffe095,transparent:true,depthWrite:false}));
   scene.add(flash);
-  let yaw=.53, elevation=.34, dist=32, focus=5.25, previousYaw;
+  let yaw=.53, elevation=.34, dist=32, focus=5.25, focusX=0, previousYaw;
   function camera(view,mode) {
+    focusX=view==='cake'?9:view==='mart'?-9:0;
+    if(focusX){yaw=focusX>0?-.46:.46;elevation=.27;dist=20;focus=3;return}
     yaw=view==='front'?0:view==='top'?.01:mode==='press'?1.04:.53;
     elevation=view==='top'?1.43:view==='front'?.13:.34;
     dist=view==='top'?(mode==='press'?52:39):mode==='claw'?37:32;
     focus=view==='top'?1:mode==='claw'?7.2:5.25;
+    if(festival&&view!=='top'){dist=35;focus=4.65}
   }
   function render(r,k,fx=true) {
     const poses=r.frames[k],time=k/Town.Hz,contract=r.mode==='contract';
@@ -270,7 +300,7 @@ function createView(canvas,layout=Town.layout()) {
       if(p){g.position.fromArray(p);g.quaternion.fromArray(p,3);g.updateMatrix()}
     }
     groups.forEach((g,i)=>place(g,poses[i]));
-    const end=contract&&k===r.frames.length-1?Contract.measure(r.pieces,poses):null;
+    const end=contract&&k===r.frames.length-1?(festival?r.result:Contract.measure(r.pieces,poses)):null;
     flags.forEach((g,i)=>{
       const outside=end?.outside.includes(i);
       place(g,outside||end?.above.includes(i)?poses[i]:null);
@@ -323,9 +353,12 @@ function createView(canvas,layout=Town.layout()) {
       renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
     }
     const radius=dist*Math.max(1,1.36/cam.aspect);
-    cam.position.set(Math.sin(yaw)*Math.cos(elevation)*radius,focus+Math.sin(elevation)*radius,
+    cam.position.set(focusX+Math.sin(yaw)*Math.cos(elevation)*radius,focus+Math.sin(elevation)*radius,
       Math.cos(yaw)*Math.cos(elevation)*radius);
-    cam.lookAt(0,focus,0);renderer.render(scene,cam);
+    cam.lookAt(focusX,focus,0);renderer.render(scene,cam);
+    if(xray){
+      renderer.autoClear=false;renderer.clearDepth();renderer.render(exhibit,cam);renderer.autoClear=true;
+    }
   }
   function dispose(){
     const resources=new Set();
@@ -335,10 +368,11 @@ function createView(canvas,layout=Town.layout()) {
       if(obj.material)resources.add(obj.material);
       if(obj.material?.map)resources.add(obj.material.map);
     });
+    exhibit.traverse(obj=>{if(obj.isInstancedMesh)resources.add(obj)});
     for(const resource of resources)resource.dispose();
     sun.shadow.dispose();renderer.dispose();
   }
-  return {camera,render,dispose,rotate:(x,y)=>{
+  return {camera,render,dispose,showExhibit:on=>{xray=on},rotate:(x,y)=>{
     yaw-=x*.007;elevation=Math.min(1.51,Math.max(.04,elevation+y*.006));
   },zoom:n=>{dist=Math.max(17,Math.min(55,dist*Math.exp(n*.001)))}};
 }

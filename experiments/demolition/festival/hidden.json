@@ -1,0 +1,28 @@
+[
+  {
+    "mode": "marbles",
+    "x": -2.25,
+    "z": 1,
+    "floors": 5
+  },
+  {
+    "mode": "bell",
+    "z": -1,
+    "floors": 4
+  },
+  {
+    "mode": "gallery",
+    "x": 1.25,
+    "z": -0.8,
+    "floors": 5,
+    "cap": -1
+  },
+  {
+    "mode": "duplex",
+    "x": 3.3,
+    "z": 1,
+    "floors": 3,
+    "cap": 1,
+    "keep": 4
+  }
+]
