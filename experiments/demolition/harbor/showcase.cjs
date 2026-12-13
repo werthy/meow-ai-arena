@@ -19,6 +19,33 @@ function race(i,team,title){
   const p=players.find(p=>p.id===team),q=p.rounds[i];
   return {s:P.maps.concat(hidden)[i],plan:q.plan,title,by:p.model,expected:q.result};
 }
+// A post-hoc three-part comparison at one quay. Each side has its own
+// archived result. The last run changes only the loaded arm of the crane.
+function storeys(){
+  const {samples}=require('./validation.cjs'),{plans}=require('./height.cjs');
+  const {raise}=require('./lift.cjs'),site=samples().find(s=>s.id==='u5p');
+  const rounds=require('./series.cjs').rounds(site.id);
+  function pair(i){
+    const [grab,arm]=rounds[i],floors=grab.key[1],high=i===2;
+    const s={...site,floors},[,b,g]=plans(s);
+    return [
+      {s,plan:high?raise(b):b,title:high?'抓斗 · 高一层抓':'抓斗 · 分层转运',by:'B 席赛后改装',expected:grab},
+      {s,plan:g,title:'短臂 · 直送',by:'地面组手工策略',expected:arm}
+    ];
+  }
+  const [a,b,c]=[0,1,2].map(pair);
+  assert.deepEqual(a[0].plan,b[0].plan);
+  assert.deepEqual(b[1],c[1]);
+  const common={tag:'赛后对照',series:'height'};
+  return [
+    {...common,id:'height',tab:'加盖一层',step:'四层楼',title:'四层楼，选哪种装法？',
+      copy:'同一座码头，连看三局。抓斗把货放在偏船头的位置，短臂从高处把楼推向船。',scenes:a},
+    {...common,id:'height5',step:'五层楼',title:'给楼再加一层呢？',
+      copy:'泊位和浪都没变。抓斗沿用四层楼的全部动作，短臂跟着楼顶升高一层。',scenes:b},
+    {...common,id:'higher',step:'五层 · 抬高抓斗',title:'少抓一层，划算吗？',
+      copy:'还是五层楼。只把抓斗合拢和横移的高度抬高一层。落点、时刻、传送带和两边的推臂都不动。',scenes:c}
+  ];
+}
 function stories(){
   const {i,plan}=practice.A[0];
   const yard=k=>({s:P.maps[1],plan:P.gallery[1][k][1],title:P.gallery[1][k][0],by:'手工对照'});
@@ -40,7 +67,8 @@ function stories(){
       scenes:[yard(1),yard(2)]},
     {id:'fare',tab:'省下吊车费',tag:'赛后加赛',title:'多带一点，值不值得多花钱？',
       copy:'临水码头距离短。左边请了吊车，右边只花一支推臂的钱。交付达标后，费用仍然影响得分。',
-      scenes:[rematch('r1-3n','B','B 席 · 吊车帮忙'),rematch('r1-3n','G','地面组 · 短臂直送')]}
+      scenes:[rematch('r1-3n','B','B 席 · 吊车帮忙'),rematch('r1-3n','G','地面组 · 短臂直送')]},
+    ...storeys()
   ];
 }
 async function compile(){

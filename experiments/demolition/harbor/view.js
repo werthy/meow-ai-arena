@@ -107,7 +107,8 @@
         renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
       }
       const follow=isLive?ease((t-9.75)/3.86):0;
-      const base=[mid*.44,1.94,(s.z+5)*.5];
+      const rise=Math.max(0,s.floors-4)*2.2;
+      const base=[mid*.44,1.94+rise*.45,(s.z+5)*.5];
       const zShip=ships.reduce((n,b)=>n+b.position.z,0)/ships.length;
       const boatTarget=[mid,-1.42,zShip-.32];
       let target=base.map((n,i)=>n+(boatTarget[i]-n)*follow);
@@ -119,7 +120,8 @@
       if(mode==='auto'){
         v+=follow*(mid<0?.23:-.23);e+=follow*.218;
       }else if(mode==='site'){
-        target=[0,isLive&&t>8?1.8:4.32,s.z];radius=27.5;
+        const high=isLive?1-ease((t-7.5)/1.5):1;
+        target=[0,1.8+(2.52+rise*.68)*high,s.z];radius=27.5+rise*1.25*high;
       }else if(mode==='shop'){
         target=[-7.5,2.4,Math.min(-5,s.z)+.65];radius=22.5;v=-.31;e=.49;
       }else if(mode==='ship'){

@@ -6,6 +6,11 @@ main.wrap{max-width:1760px}
 #episodes b{font:700 12px ui-monospace,monospace;margin-right:8px;opacity:.76}
 .question{display:grid;grid-template-columns:1fr auto;align-items:center;margin:0 1px 12px;gap:4px}
 .question .row{gap:8px}
+.question>.row:first-child{flex-wrap:wrap}
+#chapters{gap:3px;border:1px solid #cdded9;padding:3px;border-radius:10px;background:#e7efeb}
+#chapters button{font-size:13px;padding:4px 9px;border:none;border-radius:7px}
+#chapters button:not([aria-pressed=true]){background:transparent;color:var(--deep)}
+#chapters button:not([aria-pressed=true]):hover{background:#fff}
 #hint{font-size:14px;line-height:1.5}
 #angles{grid-column:2;grid-row:1/3;gap:3px;padding:4px;border:1px solid var(--line);border-radius:11px;background:var(--card)}
 #angles button{font-size:13px;padding:5px 10px;border:none}
@@ -72,3 +77,8 @@ body.adjusting .window{height:clamp(278px,min(40vh,26vw),560px)}
 @media(max-width:380px){.team span{display:none}.controlRow button,.controlRow select{padding:6px 4px}.question .row{gap:4px}#headline{font-size:15px}#votes{flex-wrap:wrap}.strip span{font-size:11px}}
 @media(max-width:1060px){.pauseOption{order:4;font-size:12px}.pauseOption input{width:14px;height:14px}}
 @media(max-width:700px){#votes{flex:1;justify-content:flex-end}#next{margin-left:0}.pauseOption{gap:1px}#votes span{font-size:11px}.controlRow{row-gap:7px}}
+@media(max-width:700px){#episodes{grid-template-columns:repeat(4,minmax(0,1fr))}#episodes button:last-child{grid-column:span 2}#episodes b{display:none}#chapters button{font-size:12px;padding:4px 7px}}
+@media(max-width:405px){#episodes button{font-size:11px}.team span{display:none}}
+#recap{scroll-margin-bottom:12px}
+#reviews{flex-wrap:wrap;max-width:100%}
+#reviews button.nextPart{background:var(--gold);color:#352704;border-color:#ecaf27}

@@ -55,7 +55,7 @@ test('matched controls keep the slant-sensitive program static during all 12 rev
   }
   assert.equal(toggled,5);
 });
-test('the broadcast uses local resources and six independently checkable pairs',()=>{
+test('the broadcast uses local resources and nine checkable pairs in seven programs',()=>{
   const read=f=>fs.readFileSync(__dirname+'/'+f,'utf8');
   const html=read('../duel.html'),ids=Array.from(html.matchAll(/ id="([^"]+)"/g),m=>m[1]);
   assert.equal(ids.length,new Set(ids).size);
@@ -63,7 +63,9 @@ test('the broadcast uses local resources and six independently checkable pairs',
     assert(!f.includes('://'));assert(fs.existsSync(__dirname+'/../'+f),f);
   }
   for(const [,id] of read('duel.js').matchAll(/\$\('([^']+)'\)/g))assert(ids.includes(id),id);
-  assert.equal(PortBroadcast.length,6);
+  assert.equal(PortBroadcast.length,9);
+  assert.equal(PortBroadcast.filter(q=>q.tab).length,7);
+  assert.equal(new Set(PortBroadcast.map(q=>q.id)).size,9);
   for(const q of PortBroadcast){
     const [a,b]=q.scenes;
     if(q.id!=='mirror')assert.deepEqual(a.s,b.s);
@@ -73,6 +75,38 @@ test('the broadcast uses local resources and six independently checkable pairs',
     }
     if(q.id==='lot')assert.deepEqual(a.plan.slice(1),b.plan.slice(1));
     for(const o of q.scenes)P.compile(o.s,o.plan);
+  }
+});
+test('the selected comparison uses the same fixture as all 96 changes-of-winner checks',()=>{
+  const {rounds,report}=require('./series.cjs');
+  for(const [i,scene] of PortBroadcast.filter(q=>q.series==='height').entries()){
+    const pair=rounds(scene.scenes[0].s.id)[i];
+    assert.deepEqual(scene.scenes.map(s=>s.check),pair.map(q=>[q.score,q.pass,q.before,q.after]));
+  }
+  const {changes,delivered,quays,stages}=report();
+  assert.deepEqual(changes,[61,17,18]);assert.deepEqual(delivered,[26,10,14]);
+  assert.equal(quays,10);
+  assert.deepEqual(stages.map(s=>[s.armWins,s.lighterWon,s.neitherDelivered]),[[9,3,0],[25,23,32],[14,8,24]]);
+});
+test('the extension keeps the same quay, changes one storey and then one pickup',async()=>{
+  const {raise}=require('./lift.cjs');
+  require('./sea.js');require('./effects.js');
+  const series=PortBroadcast.filter(q=>q.series==='height');
+  assert.deepEqual(series.map(q=>q.id),['height','height5','higher']);
+  const [a,b,c]=series.map(q=>q.scenes);
+  assert.deepEqual({...a[0].s,floors:5},b[0].s);
+  assert.deepEqual(a[0].plan,b[0].plan);
+  assert.deepEqual([{...a[1].plan[0],y:10}],b[1].plan);
+  assert.deepEqual(b[1],c[1]);
+  assert.deepEqual(raise(b[0].plan),c[0].plan);
+  assert.deepEqual([a,b,c].map(([l,r])=>Math.sign(l.check[0]-r.check[0])),[1,-1,1]);
+  for(const [scene,kind] of [[a[0],null],[a[1],'楼板'],[b[0],'屋顶小屋']]){
+    const {s,plan,check}=scene;
+    const run=await P.play(s,plan,true),j=run.result;
+    assert.deepEqual([j.score,j.pass,j.before,j.after],check);
+    const events=P.freightEvents(P.preview(s,plan),run);
+    assert.equal(events[0]?.name??null,kind);
+    if(kind)assert(events[0].pct>=4&&events[0].out<events[0].wet);
   }
 });
 test('the paired wave replay has identical trajectories over all 901 pre-wave samples',async()=>{

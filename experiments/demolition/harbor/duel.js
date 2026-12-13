@@ -1,12 +1,13 @@
 (function(){
   'use strict';
   const $=id=>document.getElementById(id),P=Port,{hz,depart,end}=P;
-  const episodes=PortBroadcast;
-  const sides=()=>matchMedia('(max-width:700px)').matches?['上面','下面','难说']:['左边','右边','难说'];
+  const episodes=PortBroadcast,tabs=episodes.filter(q=>q.tab),chapters=episodes.filter(q=>q.series==='height');
+  const stacked=matchMedia('(max-width:700px)');
+  const sides=()=>stacked.matches?['上面','下面','难说']:['左边','右边','难说'];
   const history=new Map(),views=[];
   let story,index,phase,auto=false,clock=0,playing=false,last,handle,busy=false,revision=0;
   let dryClock,poll,angle='auto',inspect=false,controlsKey='';
-  let adjusting=false,delta=0;
+  let adjusting=false,delta=0,tracking=null;
   const attempts=new Map(),mirror=episodes.findIndex(q=>q.id==='mirror');
   const offsetLabel=n=>n===0?'原落点':(n>0?'向船头 ':'向船尾 ')+Math.abs(n)+' 格';
   function tuningInfo(){
@@ -55,7 +56,9 @@
   function renderSide(a,k){
     const {site,run,view}=a,t=k/hz,live=phase==='run',dry=phase==='dry',done=live&&k===max();
     const j=live?run.result:null,departed=t>=depart;
-    const mark=inspect&&done&&j.blocked.length?{ids:j.blocked,label:'挡住了地基'}:null;
+    const tracked=live&&tracking?.side===a?tracking.item:null;
+    const mark=tracked?{ids:[tracked.id],label:tracked.name+' · '+tracked.pct+'%',loss:tracked}:
+      inspect&&done&&j.blocked.length?{ids:j.blocked,label:'挡住了地基'}:null;
     view.render(live?run.frames[k]:site.frame(t),t,phase,mark,run?.losses);
     const age=site.flip?t-site.flip.at:-100;
     a.alarm.hidden=phase==='static'||age< -1.1||age>.5;
@@ -86,7 +89,7 @@
       a.notice.classList.add(j.pass?'good':'bad');a.notice.hidden=false;
       a.detail.textContent=(site.s.lot&&j.clear?'地基已空 · ':'')+j.score.toFixed(2)+' 分';
     }else{
-      const loss=run.losses.find(q=>q.out&&q.pct>=4&&k>=q.out&&k-q.out<hz*1.15);
+      const loss=run.losses.find(q=>q!==tracked&&q.out&&q.pct>=4&&k>=q.out&&k-q.out<hz*1.15);
       const notice=hit.length&&k-hit.at(-1).tick<hz*1.2?hit.at(-1).label+'移位':
         loss?loss.name+'离舱':arrived?'已过线':'';
       a.notice.textContent=notice;a.notice.hidden=!notice;
@@ -99,13 +102,14 @@
     for(const b of $('angles').children)b.setAttribute('aria-pressed',String(b.dataset.view===v));
     draw();
   }
-  function review(t,v,slow){
-    stop();auto=false;inspect=false;phase='run';
+  function review(t,v,slow,focus=null){
+    stop();auto=false;inspect=false;phase='run';tracking=focus;
     clock=t*hz;$('speed').value=slow?'.5':'1';camera(v);
     if(slow)play();
   }
   function reviewButton(title,onclick){
     const b=document.createElement('button');b.textContent=title;b.onclick=onclick;$('reviews').append(b);
+    return b;
   }
   function summary(){
     const labels=sides();
@@ -122,7 +126,10 @@
       split:'A 席从离港到过线少了 '+loss(l)+' 个百分点，B 席少了 '+loss(r)+' 个百分点。屋顶小屋从哪艘船滑下去了？',
       shop:'第一稿撞动便利店 '+l.damage.length+' 件物品。交卷时，抓斗只拿小屋，剩下的交给推臂和传送带。',
       lot:'两边交付量都超过九成。左边有 '+l.blocked.length+' 件挡住新馆的位置，右边的地基已经腾空。',
-      fare:'左边多运到 '+P.round(l.after-r.after)+' 个百分点，多花了 '+(l.cost-r.cost)+' 币。费用折扣让两边的排名反过来了。'
+      fare:'左边多运到 '+P.round(l.after-r.after)+' 个百分点，多花了 '+(l.cost-r.cost)+' 币。费用折扣让两边的排名反过来了。',
+      height:'短臂离港时装了 '+r.before+'%，滑走一块楼板后，离六成只差 '+P.round(P.target-r.after)+' 个百分点。抓斗这船一件也没丢。',
+      height5:'升高一层后，抓斗这船丢了屋顶小屋等货物，少了 '+loss(l)+' 个百分点。短臂这船刚好多出 '+P.round(r.after-P.target)+' 个百分点。',
+      higher:'和上一局比，抓斗这船离港时少装了 '+P.round(chapters[1].scenes[0].check[2]-l.before)+' 个百分点，过线时却多了 '+P.round(l.after-chapters[1].scenes[0].check[3])+' 个百分点。短臂这边完全没动。'
     };
     $('analysis').textContent=reason[story.id].replace('左边',labels[0]).replace('右边',labels[1]);
     $('reviews').replaceChildren();
@@ -134,13 +141,25 @@
     }else if(['swell','mirror'].includes(story.id)){
       reviewButton('试调卸货点',()=>{delta=0;location.hash='trim'});
     }
+    if(story.series){
+      const next=(chapters.indexOf(story)+1)%chapters.length;
+      const title=['回到四层','加盖一层 →','抬高抓斗 →'][next];
+      reviewButton(title,()=>navigate(episodes.indexOf(chapters[next]))).className='nextPart';
+      const side=views[story.id==='height'?1:0],item=side.run.losses[0];
+      if(item&&item.pct>=4)reviewButton('追踪'+item.name,()=>review(item.tick/hz-1.25,'stern',true,{side,item}));
+    }
     reviewButton('定格离港',()=>review(depart,'ship',false));
     if(story.id==='shop')reviewButton('看便利店',()=>review(4.08,'shop',true));
     else if(story.id==='lot'){
       reviewButton('看爆破',()=>review(0,'site',true));
       reviewButton('验地基',()=>{inspect=true;camera('site')});
-    }else reviewButton('过浪慢放',()=>review(11.7,'stern',true));
+    }else if(!story.series||story.id==='higher')reviewButton('过浪慢放',()=>review(11.7,'stern',true));
     $('recap').hidden=false;
+    // Only reveal the result while the controls are in view. Don't pull a
+    // viewer who is looking at the top of the page down to the lower panel.
+    const panel=$('recap'),box=$('watch').getBoundingClientRect();
+    if(box.bottom>0&&box.top<innerHeight&&panel.getBoundingClientRect().bottom>innerHeight)
+      panel.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   }
   function controls(){
     const pre=phase==='static',dry=phase==='dry',over=atEnd();
@@ -204,13 +223,13 @@
   }
   function rehearse(chain){
     if(busy)return;
-    auto=chain;inspect=false;poll.preview=true;phase='dry';clock=0;
+    auto=chain;inspect=false;tracking=null;poll.preview=true;phase='dry';clock=0;
     camera('auto');play();
   }
   async function launch(){
     if(busy)return;
     const token=++revision;
-    auto=false;stop();inspect=false;busy=true;controls();
+    auto=false;stop();inspect=false;tracking=null;busy=true;controls();
     try{
       for(const a of views){
         if(a.run)continue;
@@ -230,7 +249,7 @@
   }
   function seek(t){
     if(busy)return;
-    stop();auto=false;inspect=false;
+    stop();auto=false;inspect=false;tracking=null;
     if(phase==='static'&&t>0){phase='dry';poll.preview=true}
     clock=P.clamp(t,0,max());draw();
   }
@@ -250,9 +269,12 @@
     if(adjusting)tuningInfo();
     if(!history.has(i))history.set(i,{});
     poll=adjusting?{}:history.get(i);
-    phase='static';auto=false;clock=0;inspect=false;
+    phase='static';auto=false;clock=0;inspect=false;tracking=null;
     $('problem').textContent='';$('speed').value='1';
-    choose('episodes',i);
+    choose('episodes',tabs.findIndex(q=>q.id===(story.series||story.id)));
+    $('chapters').hidden=!story.series;
+    choose('chapters',chapters.indexOf(story));
+    $('next').textContent=story.series&&story!==chapters.at(-1)?'下一局 →':'下一场 →';
     $('round').textContent=adjusting?'赛后改装':story.tag;
     $('headline').textContent=adjusting?'你会把小屋放在哪儿？':story.title;
     $('hint').textContent=adjusting?'借用 B 席的抓斗。只挪卸货点，时刻不变。两种浪各跑一遍，取较低的过线运量。':story.copy;
@@ -281,10 +303,14 @@
     if(location.hash==='#'+episodes[i].id)load(i);
     else location.hash=episodes[i].id;
   }
-  for(const [i,q] of episodes.entries()){
+  for(const [i,q] of tabs.entries()){
     const b=document.createElement('button'),num=document.createElement('b');
     num.textContent=String(i+1).padStart(2,'0');b.append(num,q.tab);
-    b.onclick=()=>navigate(i);$('episodes').append(b);
+    b.onclick=()=>navigate(episodes.indexOf(q));$('episodes').append(b);
+  }
+  for(const [i,q] of chapters.entries()){
+    const b=document.createElement('button');
+    b.textContent=(i+1)+' · '+q.step;b.onclick=()=>navigate(episodes.indexOf(q));$('chapters').append(b);
   }
   for(const b of $('angles').children)b.onclick=()=>camera(b.dataset.view);
   [...$('votes').querySelectorAll('button')].forEach((b,i)=>b.onclick=()=>{
@@ -309,6 +335,10 @@
     e.preventDefault();
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop()});
+  stacked.addEventListener('change',()=>{
+    if(!$('recap').hidden)summary();
+    controls();
+  });
   new ResizeObserver(draw).observe(views[0].canvas);
   load(atHash());
 })();
