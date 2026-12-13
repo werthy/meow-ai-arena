@@ -28,7 +28,15 @@ function cases(){
 }
 async function evaluate(job){
   const {s,plan,group,key}=job;
-  const {result:j}=await P.play(s,plan);
+  let j;
+  if(job.scoreInvalid){
+    const invalid=e=>({group,key,pass:false,score:0,invalid:e.message});
+    try{P.compile(s,plan)}catch(e){return invalid(e)}
+    try{({result:j}=await P.play(s,plan))}catch(e){
+      if(!e.message.includes('起点占用'))throw e;
+      return invalid(e);
+    }
+  }else ({result:j}=await P.play(s,plan));
   if(group==='cup'&&key[2]==='full'){
     assert.deepEqual(j,players.find(p=>p.id===key[0]).rounds[key[1]].result);
   }
