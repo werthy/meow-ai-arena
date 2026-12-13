@@ -36,16 +36,20 @@
   const volume = p => p.size.reduce((a, b) => a * b);
   const eps = 1e-6;
 
-  function validate(design) {
-    const { parts } = design;
+  function rod(length) {
+    return {at:[0.14-length/2,0,0],size:[length,0.28,0.46]};
+  }
+  function stock(root,parts,mount=null) {
     if (!Array.isArray(parts) || parts.length > 24) throw Error('最多 24 个附加块');
-    const all = [chassis, ...parts];
+    const all = [root, ...parts];
     for (const [i, p] of parts.entries()) {
       if (![p.at, p.size].every(a => Array.isArray(a) && a.length === 3 && a.every(Number.isFinite))
           || p.size.some(s => s < 0.08)) throw Error('块 ' + (i + 1) + ' 的坐标或尺寸不合法');
-      const [x, y, z] = p.at, [w, h, d] = p.size;
+      const [, y, z] = p.at, [w, h, d] = p.size;
+      const x = p.at[0]+(mount===null?0:mount);
       if (x + w/2 > 2.5 + eps || x - w/2 < -5 || Math.abs(z) + d/2 > 0.6 + eps
-          || y - h/2 < -0.25 - eps || y + h/2 > 6) throw Error('块 ' + (i + 1) + ' 超出装配区');
+          || y - h/2 < (mount===null?-0.25:-0.14) - eps
+          || y + h/2 > (mount===null?6:5.55)) throw Error('块 ' + (i + 1) + ' 超出装配区');
     }
     const links = all.map(() => []);
     for (let i = 1; i < all.length; i++) for (let j = 0; j < i; j++) {
@@ -60,13 +64,17 @@
     const joined = new Set([0]);
     for (const i of joined) for (const j of links[i]) joined.add(j);
     if (joined.size !== all.length) throw Error('存在没有接到车身的块');
-    let extra = parts.reduce((s, p) => s + volume(p), 0);
+    return parts.reduce((s, p) => s + volume(p), 0);
+  }
+  function validate(design) {
+    const { parts } = design;
+    let extra = stock(chassis,parts);
     if (design.arm) {
       const { length, rate, pivot, limit } = design.arm;
       if (parts.length || ![length,rate,pivot,limit].every(Number.isFinite) ||
           length<1 || length>5.4 || rate<0 || rate>4 || Math.abs(pivot)>1.1 ||
           pivot-length < -5 || limit<0.1 || limit>2.7) throw Error('折臂尺寸或动力超界');
-      extra += length*0.28*0.46;
+      extra += volume(rod(length)) + stock(rod(length),design.arm.parts ?? [],pivot);
     }
     return extra;
   }
@@ -146,7 +154,8 @@
         if (design.arm) {
           const {pivot,length,rate,limit}=design.arm;
           arm=body(pivot,1.07,0);
-          carParts.push(box(arm,'arm',{at:[0.14-length/2,0,0],size:[length,0.28,0.46]}));
+          carParts.push(box(arm,'arm',rod(length)));
+          for (const p of design.arm.parts ?? []) carParts.push(box(arm,'block',p));
           const hinge=R.JointData.revolute(vec(pivot,0.45,0),zeros,axis);
           const joint=world.createImpulseJoint(hinge,base,arm,true);
           joint.setLimits(-limit,0);

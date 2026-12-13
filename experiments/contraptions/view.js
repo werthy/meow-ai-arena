@@ -35,7 +35,7 @@
     const gloss = new T.MeshStandardMaterial({ roughness:0.24, metalness:0.18 });
     const light = new T.MeshBasicMaterial();
     const tmp = new T.Object3D(), mat = new T.Matrix4(), batches = new Map();
-    let poses, run, width, height;
+    let poses, run, width, height, postIndex, lintelIndex;
     // Batch by shape, material and mobility. The landscape never changes during playback.
     function item(parent,geo,color,x,y,z,w,h,d,rz=0,rx=0,material=matte) {
       const key = [parent===null,geo.id,material.id].join('/');
@@ -127,6 +127,8 @@
         return;
       }
       if (kind==='post' || kind==='lintel') {
+        if (kind==='post') postIndex=index;
+        else lintelIndex=index;
         box(p,ink,0,0,0,w,h,d);
         if (kind==='post') {
           box(p,0xffbf1b,0,0,0,w+0.01,h*0.76,d+0.01);
@@ -207,6 +209,7 @@
     }
     function load(next) {
       run=next;
+      postIndex=lintelIndex=-1;
       for (const b of batches.values()) { scene.remove(b.mesh); b.mesh.dispose(); }
       batches.clear();
       poses=Array.from({length:run.stride/7},()=>new T.Object3D());
@@ -238,6 +241,12 @@
         const offset=tick*stride+7*i;
         p.position.fromArray(frames,offset);
         p.quaternion.fromArray(frames,offset+3);
+        if (i===postIndex) p.scale.setScalar(orbit.cut?0:1);
+        if (i===lintelIndex) {
+          // Cut the foreground half away in the close-up, leaving the real underside height.
+          p.scale.z=orbit.cut?0.54:1;
+          if (orbit.cut) p.position.z-=1.15;
+        }
         p.updateMatrix();
       });
       for (const b of batches.values()) if (!b.fixed) {
@@ -252,11 +261,11 @@
       const tail = !orbit.follow && !gate ? tailSpace : 0;
       const mid=gate ? 3.32+travel*3.25 : site.x/2-tail/2;
       const span=gate ? 15.7-5*travel : 10.7+tail;
-      const cx = orbit.follow ? g.x : clamp(mid,g.x-span*0.4,g.x+span*0.4);
-      const cy = orbit.follow ? Math.max(g.y,1.4) : 2.54;
+      const cx = orbit.cut ? site.gate : orbit.follow ? g.x : clamp(mid,g.x-span*0.4,g.x+span*0.4);
+      const cy = orbit.cut ? 1.86 : orbit.follow ? Math.max(g.y,1.4) : 2.54;
       const cz = orbit.follow ? g.z : clamp(0,g.z-1.9,g.z+1.9);
       const {yaw,pitch,zoom} = orbit;
-      const dist = Math.max(7.45,span/camera.aspect) / (2*Math.tan(13*Math.PI/180)) / zoom;
+      const dist = Math.max(7.45,(orbit.cut?9:span)/camera.aspect) / (2*Math.tan(13*Math.PI/180)) / zoom;
       scene.fog.near = dist+2.5;
       scene.fog.far = dist+27;
       camera.position.set(cx+dist*Math.sin(yaw)*Math.cos(pitch),cy+dist*Math.sin(pitch),

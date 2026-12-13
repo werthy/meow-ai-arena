@@ -22,12 +22,12 @@ h1{font-size:25px;font-weight:1000;letter-spacing:-.6px}
 .tag{font-size:12px;background:#f2f0e9;border-radius:5px;padding:4px 8px;color:var(--muted)}
 .flag{width:22px;height:16px;background:conic-gradient(var(--ink) 25%,transparent 0 50%,var(--ink) 0 75%,transparent 0);background-size:10px 10px;transform:skew(-9deg)}
 nav{display:flex;gap:9px;margin:21px 0 14px;flex-wrap:wrap}
-nav button{font-size:15px;padding:10px 19px;border-radius:30px;border:1.5px solid var(--ink)}
+nav button{font-size:15px;padding:10px 14px;border-radius:30px;border:1.5px solid var(--ink)}
 nav b{font:800 13px Arial;margin-right:9px;opacity:.68}
 nav [aria-pressed=true] b{color:var(--gold);opacity:1}
 .smallnav{display:none}
 @media(min-width:1101px) and (max-width:1350px){
- nav button{padding-inline:12px;font-size:14px}
+ nav button{padding-inline:8px;font-size:13px}
 }
 @media(max-width:1100px){
  #episodes{display:none}
@@ -48,6 +48,13 @@ h2{font-size:clamp(20px,1.75vw,28px);line-height:1.35;letter-spacing:-.5px}
 .badge{border-radius:8px;background:var(--team);color:white;font:900 italic 20px/31px Arial;width:31px;text-align:center}
 .car{font-size:18px;font-weight:900;padding:4px;background:transparent;border-color:transparent;max-width:60%;text-overflow:ellipsis}
 .car:hover{border-color:var(--team);background:transparent}
+.edit{padding:3px 8px;background:transparent;color:var(--team);font-size:12px;border-color:currentColor}
+#editor{width:620px;max-width:94vw}
+#draft{width:100%;resize:vertical;max-height:44vh;border:1px solid #939fad;border-radius:9px;padding:12px;color:var(--ink);background:#f7faf9;font:14px/1.5 Consolas,monospace}
+#error{color:#a02319;overflow-wrap:anywhere}
+.draftActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.draftActions label{font-size:13px;max-width:100%}
+.draftActions input{max-width:190px}
 .status{margin-left:auto;color:var(--team);font-weight:800;font-variant-numeric:tabular-nums}
 canvas{display:block;width:100%;height:clamp(275px,min(29vw,46vh),462px);background:#c2e6f7;cursor:grab;touch-action:none}
 canvas:active{cursor:grabbing}
@@ -86,7 +93,7 @@ dialog::backdrop{background:#0c223966}
 @media(max-width:900px){
  .wrap{width:96%}.mastrow{height:68px;gap:10px}.mastnote .flag,.tag{display:none}
  .mission,.bench,.transport{flex-wrap:wrap}.mission,.deck,.bench{padding:13px 15px}
- .identity,.readout{padding-inline:9px;gap:5px}.car{font-size:16px}
+ .identity,.readout{padding-inline:9px;gap:5px}.car{font-size:16px;max-width:41%}
  .readout,.status{font-size:12px}.scrub{flex-basis:100%;order:5;margin:5px 0 0}
  .bench{gap:12px}.benchhead{flex-basis:100%}.transport{justify-content:center}
  .vs{width:36px;line-height:30px;font-size:14px} canvas{height:30vw}

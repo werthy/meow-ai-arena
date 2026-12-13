@@ -44,6 +44,7 @@
         <article class="lane left">
           <div class="identity">
             <span class="badge">A</span><select class="car" aria-label="甲车"></select>
+            <button class="edit" aria-label="查看或改装甲车图纸">图纸</button>
             <span class="status"></span>
           </div>
           <canvas aria-label="甲车三维回放"></canvas>
@@ -52,6 +53,7 @@
         <article class="lane right">
           <div class="identity">
             <span class="badge">B</span><select class="car" aria-label="乙车"></select>
+            <button class="edit" aria-label="查看或改装乙车图纸">图纸</button>
             <span class="status"></span>
           </div>
           <canvas aria-label="乙车三维回放"></canvas>
@@ -75,7 +77,8 @@
             <span id="clock">0.00 <em>/ 10 s</em></span>
           </div>
           <button id="follow" aria-pressed="false">跟球</button>
-          <button id="camera">正视</button>
+          <button id="cut" aria-pressed="false" hidden>看门</button>
+          <button id="camera">全景</button>
         </div>
         <div id="notice" role="status">正在组装两台样机…</div>
         <div id="guess" hidden>
@@ -107,17 +110,30 @@
     <section id="series" class="bench" hidden>
       <div class="benchhead">
         <h3>不换车，连过三关</h3>
-        <span>保持同一套图纸和动力，逐场看两车能不能都完成任务。最后把薄塔改判接球。</span>
+        <span id="seriesHint">保持同一套图纸和动力，逐场看两车能不能都完成任务。最后把薄塔改判接球。</span>
       </div>
       <div class="stops">
         <button data-stop="thin">薄塔</button>
         <button data-stop="thick">厚塔</button>
         <button data-stop="gate">低门</button>
         <button data-stop="catch">薄塔接球</button>
+        <button data-stop="move" hidden>低门右移 0.1 格</button>
       </div>
     </section>
     <footer>拖动画面同步转动视角 · 滚轮缩放 · 空格播放 / 暂停 · 方向键逐帧 &nbsp; <span>离线物理模拟 / 90 Hz</span></footer>
   </main>
+  <dialog id="editor">
+    <form method="dialog"><button>关闭</button></form>
+    <h2 id="draftTitle">样机图纸</h2>
+    <p>可以修改或粘贴一份图纸。载入后，两辆车共用图纸指定的轮速和抬臂档位。每边保留最近一次载入的车，刷新后清空。</p>
+    <textarea id="draft" rows="14" spellcheck="false" aria-label="机器图纸 JSON"></textarea>
+    <div id="error" role="alert"></div>
+    <div class="draftActions">
+      <button id="apply" class="primary">装车试跑</button>
+      <button id="download">保存图纸</button>
+      <label>读取 JSON <input type="file" id="upload" accept=".json,application/json"></label>
+    </div>
+  </dialog>
   <dialog id="info">
     <form method="dialog"><button aria-label="关闭">关闭</button></form>
     <h2>同一箱零件，一次通电</h2>
@@ -130,10 +146,14 @@
     <p>小方块只带底盘和四轮。矮脚凳、长颈鹿和回头鹅各加了同样多的材料。木箱、金球、车体和轮子参与碰撞，远景、装饰和道路标识不计入。需要启用 WebGL 2 和 WebAssembly。</p>
     <h3>低门高台</h3>
     <p>门下净高 1.7 格，石台高 4 格，金球放在轻木箱上。折尺的转轴恒定通电，目标角速度为 2.5 或 3.5 弧度每秒。切换抬臂档位不影响车轮。可试试拆门、断开臂轴动力，或把折尺换成固定高架。</p>
+    <h3>图纸与折叠勺</h3>
+    <p>折叠勺使用 2.95 弧度每秒档位。两辆车勺背上的台阶不同。点「看门」可把遮挡视线的门柱变透明，碰撞不变。点图纸可查看实际装配尺寸，或试装自己改的 JSON。结构块用中心坐标和完整边长表示，固定件以车身中心为原点，折臂上的零件以转轴为原点。</p>
   </dialog>
   <script src="../demolition/street3d/kit.min.js"></script>
   <script src="lab.js"></script>
   <script src="catchers.js"></script>
+  <script src="hybrid.js"></script>
+  <script src="blueprint.js"></script>
   <script src="view.js"></script>
   <script src="stage.js"></script>
 </body>

@@ -1,0 +1,66 @@
+{
+  "runs": 204,
+  "sha256": "1aab43a5b650a65be25413ed027c801f81a60b309a8573796b6e1ca3375f844a",
+  "groups": {
+    "bare/offset": {
+      "total": 24,
+      "catch": 3,
+      "thick": 23,
+      "gate": 0,
+      "through": 24,
+      "top": 0,
+      "sweep": 0,
+      "pattern": "························"
+    },
+    "bare/changed": {
+      "total": 24,
+      "catch": 3,
+      "thick": 23,
+      "gate": 0,
+      "through": 23,
+      "top": 0,
+      "sweep": 0,
+      "pattern": "························"
+    },
+    "bare/resolution": {
+      "total": 2,
+      "catch": 0,
+      "thick": 2,
+      "gate": 0,
+      "through": 2,
+      "top": 0,
+      "sweep": 0,
+      "pattern": "··"
+    },
+    "ramp/offset": {
+      "total": 24,
+      "catch": 23,
+      "thick": 24,
+      "gate": 15,
+      "through": 24,
+      "top": 24,
+      "sweep": 14,
+      "pattern": "···YYYY·YY·Y·YY···YYY·YY"
+    },
+    "ramp/changed": {
+      "total": 24,
+      "catch": 23,
+      "thick": 24,
+      "gate": 0,
+      "through": 23,
+      "top": 1,
+      "sweep": 0,
+      "pattern": "························"
+    },
+    "ramp/resolution": {
+      "total": 2,
+      "catch": 1,
+      "thick": 2,
+      "gate": 0,
+      "through": 2,
+      "top": 0,
+      "sweep": 0,
+      "pattern": "··"
+    }
+  }
+}

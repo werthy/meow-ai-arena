@@ -12,7 +12,8 @@
     flip: { label:'挡边翻面', course:'thin', cars:['down','cup'], drop:0, catch:true, speed:28 },
     gate: { label:'折尺过门', course:'gate', cars:['short','long'], drop:0 },
     quick: { label:'抬臂加速', course:'gate', cars:['short','long'], drop:0, arm:3.5 },
-    tour: { label:'三场联试', course:'thin', cars:['cup','long'], drop:0, arm:3.5, speed:28 }
+    tour: { label:'三场联试', course:'thin', cars:['cup','long'], drop:0, arm:3.5, speed:28 },
+    final: { label:'折叠勺', course:'gate', cars:['hybrid','ramp'], drop:0, arm:2.95 }
   };
   const inputs=all('.car'), lanes=all('.lane'), play=$('#play'), slider=$('#time');
   const course=$('#course'), motor=$('#motor'), drop=$('#drop'), rate=$('#rate');
@@ -23,7 +24,7 @@
   let playing=false, start=0, startFrame=0, anim, serial=0, timer;
   const cache = new Map();
   let opened = false, removeGate=false;
-  let catchMode=false;
+  let catchMode=false, gateShift=0;
   const armRate=$('#armRate');
 
   function fail(err) {
@@ -44,6 +45,7 @@
     }));
     runs.forEach((run,i)=>views[i].draw(Math.min(frame,trackEnd(run)),orbit,tail));
     $('#follow').setAttribute('aria-pressed',orbit.follow);
+    $('#cut').setAttribute('aria-pressed',!!orbit.cut);
   }
   function outcome() {
     const passed=runs.map(r=>catchMode ? r.result.held>=hz : r.result.hit!==null);
@@ -72,7 +74,8 @@
         frame===ceiling ? (catchMode && held>=hz?'接住了':'未完成'):held ? '接球中':first?'已碰塔':'行驶中';
       if (!frame) {
         const key=inputs[i].value;
-        const source=['flat','cup'].includes(key)?'程序选型':['down','noRim','custom'].includes(key)?'改装对照':'手工样机';
+        const source=key.startsWith('user')?'自选图纸':['flat','cup','ramp'].includes(key)?'程序选型':
+          ['down','noRim','custom','hybrid'].includes(key)?'改装对照':'手工样机';
         event.textContent=source+' · 附加用料 '+r.extra.toFixed(3)+' 格³';
       } else if (held) {
         event.textContent='高处连续接球 '+seconds(held)+' 秒';
@@ -123,6 +126,7 @@
   }
   function reset() {
     predicted=null;
+    if (orbit.cut || orbit.follow) orbit=defaults();
     for (const button of all('[data-vote]')) button.setAttribute('aria-pressed','false');
     opened=false;
     seek(0);
@@ -131,7 +135,7 @@
   async function assemble(id) {
     const design=id==='custom' ? lowerTip(Number(drop.value)/10) : structuredClone(designs[id]);
     if (design.arm) design.arm.rate=Number(armRate.value);
-    const options={course:course.value,design,speed:Number(motor.value),removeGate};
+    const options={course:course.value,design,speed:Number(motor.value),removeGate,gateShift};
     const key=JSON.stringify(options);
     if (!cache.has(key)) {
       cache.set(key,await simulate(options));
@@ -142,15 +146,20 @@
   function load(delay=0) {
     const request=++serial;
     const gate=course.value==='gate';
-    const tour=current===races.tour;
+    const tour=current===races.tour || current===races.final;
     $('#series').hidden=!tour;
+    $('#seriesHint').textContent=current===races.final?'试薄塔接球、厚塔落地和低门落地。再只挪动低门。':
+      '先试三场落地。再把薄塔改判接球，图纸和档位不变。';
+    $('[data-stop=move]').hidden=current!==races.final;
     $('#folding').hidden=!gate || tour;
     $('#blocks').hidden=gate || tour || current===races.spoon || current===races.flip;
     $('#question').textContent=catchMode?'谁能把金球接到最后？':'谁能让金球落地？';
     $('#rule').textContent=catchMode?'球心至少 3 格高，全程不落地。最后 1 秒只碰车、不碰塔。':'10 秒内让金球碰到地面。一次通电，途中不能操控。';
     for (const b of all('[data-stop]')) {
-      b.setAttribute('aria-pressed',b.dataset.stop===(catchMode?'catch':course.value));
+      b.setAttribute('aria-pressed',b.dataset.stop===(catchMode?'catch':gateShift?'move':course.value));
     }
+    $('#cut').hidden=!gate || removeGate;
+    if (orbit.cut && $('#cut').hidden) orbit=defaults();
     $('#armSetting').hidden=!inputs.some(s=>designs[s.value]?.arm);
     if (!gate) removeGate=false;
     $('#remove').setAttribute('aria-pressed',removeGate);
@@ -158,6 +167,7 @@
     pause();
     clearTimeout(timer);
     play.disabled=true;
+    for (const e of all('.edit')) e.disabled=true;
     play.textContent='组装中';
     notice.hidden=false; notice.textContent='两台样机分别试跑中…';
     vote.hidden=true;
@@ -176,6 +186,7 @@
         // Keep a full-length time axis. Its length must not reveal the winner.
         slider.max=hz*10;
         play.disabled=false;
+        for (const e of all('.edit')) e.disabled=false;
         reset();
       } catch (err) {if (serial===request) fail(err);}
     },delay);
@@ -185,10 +196,11 @@
     if (!Object.hasOwn(races,id)) id='first';
     current=races[id];
     catchMode=Boolean(current.catch);
+    gateShift=0;
     orbit=defaults();
     course.value=current.course;
     motor.value=current.speed||14;
-    armRate.value=current.arm||2.5;
+    setArm(current.arm||2.5);
     removeGate=false;
     drop.value=current.drop;
     inputs.forEach((s,i)=>s.value=current.cars[i]);
@@ -198,14 +210,70 @@
     load();
   }
 
+  function setArm(value) {
+    if (![...armRate.options].some(o=>+o.value===value)) armRate.add(new Option(value+' rad/s',value));
+    armRate.value=value;
+  }
+
+  function blueprints() {
+    const editor=$('#editor'), draft=$('#draft'), error=$('#error'), upload=$('#upload');
+    let side;
+    for (const [i,b] of all('.edit').entries()) b.onclick=()=>{
+      if (!runs) return;
+      pause();
+      paint();
+      side=i;
+      const {design,speed}=runs[i];
+      $('#draftTitle').textContent=(i?'B':'A')+' 车图纸 · '+design.name;
+      draft.value=JSON.stringify({version:1,speed,design},null,2);
+      error.textContent='';
+      upload.value='';
+      editor.showModal();
+    };
+    function checked(fn) {
+      try { fn(Mill.parseEntry(draft.value)); error.textContent=''; }
+      catch (e) { error.textContent=e.message; }
+    }
+    upload.onchange=async()=>{
+      const file=upload.files[0];
+      if (!file) return;
+      if (file.size>64000) {error.textContent='文件过大';return;}
+      try {
+        draft.value=await file.text();
+        checked(()=>{});
+      } catch (err) {error.textContent=err.message;}
+    };
+    $('#apply').onclick=()=>checked(({design,speed})=>{
+      const id='user'+side, sel=inputs[side];
+      designs[id]=design;
+      const option=sel.querySelector('option[value='+id+']')||new Option();
+      option.value=id;
+      option.text=design.name;
+      sel.add(option);
+      sel.value=id;
+      motor.value=speed;
+      if (design.arm) setArm(design.arm.rate);
+      editor.close();
+      load();
+    });
+    $('#download').onclick=()=>checked(entry=>{
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(new Blob([JSON.stringify(entry,null,2)+'\n'],{type:'application/json'}));
+      link.download='machine-'+(side?'B':'A')+'.json';
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+    });
+  }
+
   function controls() {
     for (const [i,[id,r]] of Object.entries(races).entries()) {
       const b=document.createElement('button');
-      b.innerHTML='<b>0'+(i+1)+'</b>'+r.label;
+      const number=String(i+1).padStart(2,'0');
+      b.innerHTML='<b>'+number+'</b>'+r.label;
       b.dataset.race=id;
       b.onclick=()=>{if (location.hash.slice(1)===id) race(id);else location.hash=id;};
       $('#episodes').appendChild(b);
-      $('#smallnav').add(new Option('0'+(i+1)+'  '+r.label,id));
+      $('#smallnav').add(new Option(number+'  '+r.label,id));
     }
     $('#smallnav').onchange=()=>{location.hash=$('#smallnav').value;};
     for (const [id,c] of Object.entries(courses)) course.add(new Option(c.name,id));
@@ -214,10 +282,11 @@
       if (i===1) s.add(new Option('长颈鹿 · 改','custom'));
     }
     for (const input of [course,motor,armRate,...inputs]) input.onchange=()=>load();
-    course.onchange=()=>{if (current===races.tour) catchMode=false;load();};
+    course.onchange=()=>{gateShift=0;if (current===races.tour||current===races.final) catchMode=false;load();};
     for (const b of all('[data-stop]')) b.onclick=()=>{
       catchMode=b.dataset.stop==='catch';
-      course.value=catchMode?'thin':b.dataset.stop;
+      gateShift=b.dataset.stop==='move'?0.1:0;
+      course.value=catchMode?'thin':gateShift?'gate':b.dataset.stop;
       orbit=defaults();
       load();
     };
@@ -230,7 +299,7 @@
       const run=runs[i], end=run.holding.indexOf(run.result.longest);
       rate.value='0.5';
       if (run.result.roof!==null) {
-        orbit=defaults();
+        orbit=gateCamera();
         seek(run.result.roof-45);
       } else {
         orbit={...defaults(),follow:true,zoom:1.65};
@@ -246,7 +315,7 @@
     rate.onchange=()=>{if (playing) {pause();begin();}};
     $('#reset').onclick=reset;
     window.onkeydown=e=>{
-      if ($('#info').open || e.target.matches('select,textarea') || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (document.querySelector('dialog[open]') || e.target.matches('select,textarea') || e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.code==='Space' && (!e.target.matches('button') || e.target===play)) play.click();
       else if (e.key==='Home') reset();
       else if (e.key==='ArrowLeft' || e.key==='ArrowRight') {
@@ -255,7 +324,13 @@
       } else return;
       e.preventDefault();
     };
-    $('#follow').onclick=()=>{orbit.follow=!orbit.follow;draw();};
+    function gateCamera() {return {yaw:0.01,pitch:0.018,cut:true,zoom:1.44,follow:false};}
+    $('#cut').onclick=()=>{orbit=orbit.cut ? defaults() : gateCamera();draw();};
+    $('#follow').onclick=()=>{
+      const follow=!orbit.follow;
+      orbit={...defaults(),follow};
+      draw();
+    };
     $('#camera').onclick=()=>{orbit=defaults();draw();};
     for (const c of all('canvas')) {
       let previous;
@@ -280,6 +355,7 @@
   try {
     views=all('canvas').map(Mill.createView);
     controls();
+    blueprints();
     race(location.hash.slice(1));
   } catch (err) {fail(err);}
 })();
