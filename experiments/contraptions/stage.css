@@ -86,9 +86,13 @@ dialog form{float:right}
 dialog p{margin:13px 0;color:#384a5f;line-height:1.75}
 dialog::backdrop{background:#0c223966}
 @media(max-height:790px) and (min-width:901px){
- .mastrow{height:63px}nav{margin:12px 0 10px}nav button{padding:7px 16px}
+ .mastrow{height:63px}nav{margin:12px 0 10px}nav button{padding-block:7px}
  .mission,.deck{padding-block:10px}.bench{padding-block:10px;margin-top:13px}
  canvas{height:clamp(260px,41vh,350px)} #notice,#guess{margin-top:9px}
+}
+@media(min-width:1101px){
+ #episodes{gap:clamp(5px,.6vw,10px)}
+ #episodes button{flex:1 0 auto;padding-inline:clamp(5px,2.65vw - 25px,14px)}
 }
 @media(max-width:900px){
  .wrap{width:96%}.mastrow{height:68px;gap:10px}.mastnote .flag,.tag{display:none}
@@ -113,4 +117,11 @@ dialog::backdrop{background:#0c223966}
  #guess,#notice{flex-wrap:wrap;gap:6px;font-size:13px;margin-top:7px}
  #guess button{padding:3px 8px;font-size:12px}
  .bench{gap:8px}.adjust{gap:4px;font-size:13px}
+}
+@media(max-width:375px){
+ .identity{gap:3px;padding-inline:6px}.car{max-width:39%;font-size:14px}
+ .edit{padding-inline:5px}
+ .status{white-space:nowrap}
+ .choices select{max-width:100px}
+ .choices{gap:5px}
 }

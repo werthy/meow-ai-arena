@@ -2,7 +2,7 @@
 
 // Policies fixed before the sweep. Coordinates, clock rates and designs are
 // crossed, not independent samples from a distribution of future players.
-const { simulate, designs, lowerTip } = require('./lab.js');
+const { simulate, designs, lowerTip } = require('./machines.js');
 const assert = require('node:assert/strict');
 const { readFileSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');

@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { folding, simulate, validate, designs } = require('./lab.js');
+const { folding, simulate, validate, designs } = require('./machines.js');
 
 test('spinning arm has limited travel and no added blocks in this fixture', () => {
   for (const args of [[5.5,1],[3,5],[1,Infinity],[3,1,-2],[4,-2]]) {

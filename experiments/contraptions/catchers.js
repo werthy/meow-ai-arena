@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const lab = typeof module !== 'undefined' ? require('./lab.js') : Mill;
+  const lab = typeof module !== 'undefined' ? require('./machines.js') : Mill;
   // Reuse the original cap's cross-sectional area (0.24). Moving material
   // to the rim makes the tray thinner; stock and mast stay unchanged.
   function tray(length, drop, rim) {

@@ -43,4 +43,4 @@ node --test smoke.test.cjs lab.test.cjs
 node survey.cjs
 ```
 
-[物理和样机](lab.js) · [试跑矩阵](survey.cjs)。本轮没有独立 AI 交卷，也没有做正式排名。
+[物理](lab.js) · [样机](machines.js) · [试跑矩阵](survey.cjs)。本轮没有独立 AI 交卷，也没有做正式排名。

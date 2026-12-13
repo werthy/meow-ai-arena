@@ -1,7 +1,7 @@
 'use strict';
 const { isMainThread } = require('node:worker_threads');
 const { createHash } = require('node:crypto');
-const { simulate, designs, folding } = require('./lab.js');
+const { simulate, designs, folding } = require('./machines.js');
 const { batch, report, work } = require('./survey.cjs');
 
 async function measure(options) {

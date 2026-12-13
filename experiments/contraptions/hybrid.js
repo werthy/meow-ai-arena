@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const lab = typeof module !== 'undefined' ? require('./lab.js') : Mill;
+  const lab = typeof module !== 'undefined' ? require('./machines.js') : Mill;
   // Local -X becomes up, +Y becomes forward after the arm turns clockwise.
   lab.scoop=function scoop({length,rate,pivot,reach,inset,lip,ramp=0,rib=0.18}) {
     const d=lab.folding(length,rate,pivot);

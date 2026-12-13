@@ -281,7 +281,12 @@
       for (const [id,d] of Object.entries(designs)) s.add(new Option(d.name,id));
       if (i===1) s.add(new Option('长颈鹿 · 改','custom'));
     }
-    for (const input of [course,motor,armRate,...inputs]) input.onchange=()=>load();
+    for (const input of [motor,armRate]) input.onchange=()=>load();
+    for (const select of inputs) select.onchange=()=>{
+      const d=designs[select.value];
+      if (d?.arm && $('#armSetting').hidden) setArm(d.arm.rate);
+      load();
+    };
     course.onchange=()=>{gateShift=0;if (current===races.tour||current===races.final) catchMode=false;load();};
     for (const b of all('[data-stop]')) b.onclick=()=>{
       catchMode=b.dataset.stop==='catch';

@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { designs, lowerTip, simulate, validate } = require('./lab.js');
+const { designs, lowerTip, simulate, validate } = require('./machines.js');
 
 test('equal stock on the same chassis, attached through real faces', () => {
   for (const d of [designs.low,designs.hook,designs.tall,lowerTip(3.5)]) {

@@ -1,0 +1,47 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const { createHash } = require('node:crypto');
+
+const vendor='../demolition/street3d/';
+const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
+const licenses=['../../LICENSE',vendor+'THREE-LICENSE',vendor+'APACHE-2.0'];
+
+function standalone() {
+  const text=read('index.html')
+    .replace('<link rel="stylesheet" href="stage.css">',()=>'<style>'+read('stage.css')+'</style>')
+    .replace(/<script src="([^"]+)"><\/script>/g,(_,file)=>{
+      const source=read(file);
+      if (/<\/script/i.test(source)) throw Error('Unsafe inline script boundary in '+file);
+      return '<script>'+source+'</script>';
+    });
+  const notes=licenses.map(read).join('\n').replaceAll('&','&amp;').replaceAll('<','&lt;');
+  return text.replace('</body>',()=>'<template id="licenses">'+notes+'</template>\n</body>');
+}
+
+// Separate the solution-free CLI from the spectator edition. Build only
+// from an explicit file list, never a directory containing local submissions.
+function playerFiles() {
+  return ['PLAYER.md','trial.cjs','blueprint.js','lab.js',vendor+'kit.min.js',...licenses];
+}
+
+function pack() {
+  const local=path.join(__dirname,'.local');
+  fs.mkdirSync(local,{recursive:true});
+  const out=fs.mkdtempSync(path.join(local,'kit-'));
+  fs.writeFileSync(path.join(out,'arena.html'),standalone());
+  const player=path.join(out,'player');
+  const hashes=[];
+  for (const file of playerFiles()) {
+    const dest=path.join(player,'experiments','contraptions',file);
+    fs.mkdirSync(path.dirname(dest),{recursive:true});
+    fs.copyFileSync(path.join(__dirname,file),dest,fs.constants.COPYFILE_EXCL);
+    const hash=createHash('sha256').update(fs.readFileSync(dest)).digest('hex');
+    hashes.push(hash+'  '+path.relative(player,dest).replaceAll('\\','/'));
+  }
+  fs.writeFileSync(path.join(player,'SHA256SUMS'),hashes.join('\n')+'\n');
+  fs.mkdirSync(path.join(player,'experiments','contraptions','.local'));
+  return out;
+}
+module.exports={pack,standalone,playerFiles};
+if (require.main===module) console.log(pack());
