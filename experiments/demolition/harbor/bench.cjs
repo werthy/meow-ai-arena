@@ -1,7 +1,7 @@
 // Reproducible controls for experiments 017–019, plus one-tool-out comparisons.
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const {Worker,isMainThread,parentPort}=require('node:worker_threads');
+const {fork}=require('node:child_process');
 const P=require('./node.cjs');
 require('./gallery.js');require('./cup.js');
 const {players,hidden}=PortCup,all=P.maps.concat(hidden);
@@ -43,26 +43,36 @@ async function evaluate(job){
   return {group,key,pass:j.pass,score:j.score,cost:j.cost,before:j.before,after:j.after,
     peak:Math.max(...j.boats.map(b=>b.maxTilt)),damage:j.damage.length,blocked:j.blocked.length};
 }
-if(!isMainThread){
+// Keep WebAssembly code in separate processes. In a long run on Windows,
+// Node 24 aborted inside V8's UnregisterWasmAllocation with worker_threads.
+const worker=require.main===module&&process.argv[2]==='--worker'&&process.send;
+if(worker){
   const warn=console.warn.bind(console);
   console.warn=(...args)=>{if(!String(args[0]).includes('deprecated'))warn(...args)};
-  parentPort.on('message',async([i,job])=>parentPort.postMessage([i,await evaluate(job)]));
+  process.on('message',async([i,job])=>process.send([i,await evaluate(job)]));
 }
-async function batch(jobs,threads=2){
+async function batch(jobs,parallel=2){
   let head=0;
-  const rows=[];
-  const workers=Array.from({length:threads},()=>new Worker(__filename));
+  const rows=[],workers=[];
+  assert(Number.isInteger(parallel)&&parallel>0);
   try{
+    for(let i=0;i<Math.min(parallel,jobs.length);i++)
+      workers.push(fork(__filename,['--worker'],{execArgv:[],serialization:'advanced'}));
     await Promise.all(workers.map(w=>new Promise((resolve,reject)=>{
+      let pending;
       function enqueue(){
-        if(head>=jobs.length){resolve();return}
-        const k=head++;w.postMessage([k,jobs[k]]);
+        if(head>=jobs.length){pending=null;w.disconnect();return}
+        pending=head++;w.send([pending,jobs[pending]]);
       }
       w.once('error',reject);
+      w.once('exit',(code,signal)=>{
+        if(code===0&&pending===null)resolve();
+        else reject(Error('Simulation worker exited ('+(signal??code)+') at job '+pending));
+      });
       w.on('message',([i,r])=>{rows[i]=r;enqueue()});
       enqueue();
     })));
-  }finally{await Promise.all(workers.map(w=>w.terminate()))}
+  }finally{for(const w of workers)if(w.exitCode===null&&w.signalCode===null)w.kill()}
   return rows;
 }
 function print(rows){
@@ -88,5 +98,5 @@ async function main(){
   assert.deepEqual(rows.map(({group,key})=>[group,key]),jobs.map(({group,key})=>[group,key]));
   print(rows);
 }
-if(isMainThread&&require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
+if(!worker&&require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
 module.exports={cases,batch};
