@@ -139,7 +139,12 @@
         }
         return;
       }
-      box(p,paint,x,y,z,w,h,d);
+      const lip = w<0.16 && h<0.4;
+      box(p,lip ? ink : paint,x,y,z,w,h,d);
+      if (lip) {
+        for (const s of [-1,1]) disc(p,cream,x,y,z+s*(d/2+0.01),0.07,0.025);
+        return;
+      }
       if (kind==='base') {
         box(p,edge,0,-0.16,0,w+0.012,0.14,d+0.014);
         for (const s of [-1,1]) {

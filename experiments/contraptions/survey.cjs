@@ -17,7 +17,8 @@ async function measure({ course, speed, design, shift, hz }) {
 
 function schedule() {
   const rows = [];
-  const cases = { empty: null, ...designs };
+  const { plain, low, tall, hook } = designs;
+  const cases = { empty: null, plain, low, tall, hook };
   for (const d of [0.2,0.6,1.5,3.5]) cases['drop' + d] = lowerTip(d);
   for (const course of ['thin','thick']) for (const [id, design] of Object.entries(cases)) {
     for (const speed of design ? [14,28] : [14]) {

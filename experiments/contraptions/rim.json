@@ -1,0 +1,80 @@
+{
+  "runs": 192,
+  "sha256": "059818f7adf7e447606466cd5282dad38254e90e4019d6ff0f229c22c136fba0",
+  "shifts": [
+    -0.235,
+    -0.215,
+    -0.195,
+    -0.175,
+    -0.155,
+    -0.135,
+    -0.115,
+    -0.095,
+    -0.075,
+    -0.055,
+    -0.035,
+    -0.015,
+    0.005,
+    0.025,
+    0.045,
+    0.065,
+    0.085,
+    0.105,
+    0.125,
+    0.145,
+    0.165,
+    0.185,
+    0.205,
+    0.225
+  ],
+  "groups": {
+    "cup/14": {
+      "material": 1.104,
+      "success": 24,
+      "ever": 24,
+      "pattern": "YYYYYYYYYYYYYYYYYYYYYYYY"
+    },
+    "bare/14": {
+      "material": 1.08528,
+      "success": 1,
+      "ever": 24,
+      "pattern": "Y····x··········x·······"
+    },
+    "down/14": {
+      "material": 1.104,
+      "success": 17,
+      "ever": 24,
+      "pattern": "···YY·YYYYYYYYY·Y·Y·YYYY"
+    },
+    "noRim/14": {
+      "material": 1.104,
+      "success": 2,
+      "ever": 24,
+      "pattern": "···x····xY···········Y··"
+    },
+    "cup/28": {
+      "material": 1.104,
+      "success": 22,
+      "ever": 24,
+      "pattern": "YYYYYYYYYYYYxYYYYYYYY·YY"
+    },
+    "bare/28": {
+      "material": 1.08528,
+      "success": 0,
+      "ever": 19,
+      "pattern": "x·xxxx··x·xxxxxxxxxxx·xx"
+    },
+    "down/28": {
+      "material": 1.104,
+      "success": 0,
+      "ever": 24,
+      "pattern": "xxxxxxxxxxx·xx·xx·x··xxx"
+    },
+    "noRim/28": {
+      "material": 1.104,
+      "success": 0,
+      "ever": 15,
+      "pattern": "xx·xx·xx·xxxx·xxxxxxxxxx"
+    }
+  }
+}

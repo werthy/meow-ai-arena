@@ -1,0 +1,119 @@
+{
+  "runs": 432,
+  "sha256": "34d46e1065bf734795199cc26a400004600da520980088cef0158bb7223070c5",
+  "winners": [
+    {
+      "id": 1,
+      "parameters": [
+        0.65,
+        0.2,
+        0
+      ],
+      "finish": 3,
+      "total": 2097
+    },
+    {
+      "id": 59,
+      "parameters": [
+        1.2,
+        0.5,
+        0.26
+      ],
+      "finish": 3,
+      "total": 2118
+    }
+  ],
+  "train": [
+    -0.16,
+    0,
+    0.16
+  ],
+  "test": [
+    -0.23,
+    -0.21,
+    -0.19,
+    -0.17,
+    -0.15,
+    -0.13,
+    -0.11,
+    -0.09,
+    -0.07,
+    -0.05,
+    -0.03,
+    -0.01,
+    0.01,
+    0.03,
+    0.05,
+    0.07,
+    0.09,
+    0.11,
+    0.13,
+    0.15,
+    0.17,
+    0.19,
+    0.21,
+    0.23
+  ],
+  "groups": {
+    "original/14": {
+      "finish": 0,
+      "ever": 24,
+      "dropped": 22,
+      "pattern": "xoxxxxxxoxxxxxxxxxxxxxxx"
+    },
+    "original/28": {
+      "finish": 2,
+      "ever": 24,
+      "dropped": 19,
+      "pattern": "xxxYoxxxxooxxYxxxxxxxxxx"
+    },
+    "down/14": {
+      "finish": 15,
+      "ever": 24,
+      "dropped": 4,
+      "pattern": "YxoxxYYoooxYYYoYYYYYYYYY"
+    },
+    "down/28": {
+      "finish": 0,
+      "ever": 11,
+      "dropped": 8,
+      "pattern": "ox.o..o...x.o..xx.xxooxx"
+    },
+    "flat/14": {
+      "finish": 17,
+      "ever": 24,
+      "dropped": 2,
+      "pattern": "oYYYYoxYYxYYYYoYoYoYYYYY"
+    },
+    "flat/28": {
+      "finish": 0,
+      "ever": 0,
+      "dropped": 10,
+      "pattern": "...x..x...x.xxx...xx.xx."
+    },
+    "cup/14": {
+      "finish": 24,
+      "ever": 24,
+      "dropped": 0,
+      "pattern": "YYYYYYYYYYYYYYYYYYYYYYYY"
+    },
+    "cup/28": {
+      "finish": 22,
+      "ever": 24,
+      "dropped": 2,
+      "pattern": "YYYYYYYYYYYYYYYYYYxYYYxY"
+    },
+    "noRim/14": {
+      "finish": 0,
+      "ever": 24,
+      "dropped": 2,
+      "pattern": "ooooooooxoooooooooxooooo"
+    },
+    "noRim/28": {
+      "finish": 0,
+      "ever": 14,
+      "dropped": 19,
+      "pattern": "xx.oxxoxxxoxxoxxxxxxxxxx"
+    }
+  }
+}

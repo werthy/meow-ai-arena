@@ -7,7 +7,9 @@
     first: { label:'初次碰面', course:'thin', cars:['low','hook'], drop:0 },
     change: { label:'只挪一块', course:'thin', cars:['hook','custom'], drop:2 },
     catch: { label:'反过来接球', course:'thin', cars:['hook','custom'], drop:2, catch:true },
-    power: { label:'加倍转速', course:'thick', cars:['plain','hook'], drop:0, speed:28 }
+    power: { label:'加倍转速', course:'thick', cars:['plain','hook'], drop:0, speed:28 },
+    spoon: { label:'饭勺对决', course:'thin', cars:['noRim','cup'], drop:0, catch:true },
+    flip: { label:'挡边翻面', course:'thin', cars:['down','cup'], drop:0, catch:true, speed:28 }
   };
   const inputs=all('.car'), lanes=all('.lane'), play=$('#play'), slider=$('#time');
   const course=$('#course'), motor=$('#motor'), drop=$('#drop'), rate=$('#rate');
@@ -59,7 +61,9 @@
       label.textContent=frame===0?'待发':landed ? seconds(r.hit)+' s 落地':
         frame===ceiling ? (current.catch && held>=hz?'接住了':'未完成'):held ? '接球中':first?'已碰塔':'行驶中';
       if (!frame) {
-        event.textContent='附加用料 '+r.extra.toFixed(3)+' 格³';
+        const key=inputs[i].value;
+        const source=['flat','cup'].includes(key)?'程序选型':['down','noRim','custom'].includes(key)?'改装对照':'手工样机';
+        event.textContent=source+' · 附加用料 '+r.extra.toFixed(3)+' 格³';
       } else if (held) {
         event.textContent='高处连续接球 '+seconds(held)+' 秒';
       } else if (t===trackEnd(run) && r.longest>=hz) {
@@ -69,6 +73,7 @@
           '球心高度 '+run.frames[t*run.stride+7*run.ball+1].toFixed(2)+' 格';
       }
       watch[i].hidden=frame!==ceiling || r.longest<hz;
+      if (!watch[i].hidden) watch[i].textContent=r.held<hz?'回看脱手':'回看接球';
     });
     vote.hidden=opened;
     notice.hidden=!opened;
@@ -183,7 +188,8 @@
     for (const [i,b] of watch.entries()) b.onclick=()=>{
       const run=runs[i], end=run.holding.indexOf(run.result.longest);
       rate.value='0.5';
-      seek(end-run.result.longest-30);
+      orbit={...defaults(),follow:true,zoom:1.65};
+      seek(run.result.held<hz ? end-hz : end-run.result.longest-30);
       begin();
     };
     drop.oninput=()=>{inputs[1].value='custom';load(110);};
