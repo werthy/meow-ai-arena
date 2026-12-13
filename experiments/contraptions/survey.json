@@ -1,0 +1,458 @@
+{
+  "runs": 306,
+  "sha256": "8f2da8779513e999e005c2121e9d6e55e3e0785c30dc0810f200cde272fccdbf",
+  "groups": {
+    "thin/empty/14": {
+      "tests": 9,
+      "ground": 0,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        null,
+        0,
+        0,
+        null
+      ]
+    },
+    "thin/plain/14": {
+      "tests": 9,
+      "ground": 9,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        410,
+        0,
+        0,
+        163,
+        1
+      ]
+    },
+    "thin/plain/28": {
+      "tests": 9,
+      "ground": 4,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        351,
+        0,
+        0,
+        115,
+        1
+      ]
+    },
+    "thin/low/14": {
+      "tests": 9,
+      "ground": 9,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        460,
+        0,
+        0,
+        180,
+        1
+      ]
+    },
+    "thin/low/28": {
+      "tests": 9,
+      "ground": 6,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        436,
+        0,
+        0,
+        124,
+        1
+      ]
+    },
+    "thin/tall/14": {
+      "tests": 9,
+      "ground": 5,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        793,
+        8,
+        0,
+        182,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "thin/tall/28": {
+      "tests": 9,
+      "ground": 8,
+      "high1s": 8,
+      "final1s": 1,
+      "reference": [
+        635,
+        137,
+        0,
+        129,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "thin/hook/14": {
+      "tests": 9,
+      "ground": 7,
+      "high1s": 8,
+      "final1s": 0,
+      "reference": [
+        514,
+        194,
+        0,
+        161,
+        5
+      ]
+    },
+    "thin/hook/28": {
+      "tests": 9,
+      "ground": 8,
+      "high1s": 9,
+      "final1s": 1,
+      "reference": [
+        638,
+        198,
+        0,
+        116,
+        5
+      ]
+    },
+    "thin/drop0.2/14": {
+      "tests": 9,
+      "ground": 3,
+      "high1s": 9,
+      "final1s": 5,
+      "reference": [
+        null,
+        705,
+        705,
+        159,
+        5
+      ]
+    },
+    "thin/drop0.2/28": {
+      "tests": 9,
+      "ground": 3,
+      "high1s": 6,
+      "final1s": 0,
+      "reference": [
+        632,
+        103,
+        0,
+        113,
+        5
+      ]
+    },
+    "thin/drop0.6/14": {
+      "tests": 9,
+      "ground": 1,
+      "high1s": 9,
+      "final1s": 4,
+      "reference": [
+        null,
+        692,
+        692,
+        161,
+        4,
+        5
+      ]
+    },
+    "thin/drop0.6/28": {
+      "tests": 9,
+      "ground": 7,
+      "high1s": 3,
+      "final1s": 1,
+      "reference": [
+        381,
+        132,
+        0,
+        113,
+        4,
+        5
+      ]
+    },
+    "thin/drop1.5/14": {
+      "tests": 9,
+      "ground": 9,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        429,
+        17,
+        0,
+        161,
+        4
+      ]
+    },
+    "thin/drop1.5/28": {
+      "tests": 9,
+      "ground": 9,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        329,
+        20,
+        0,
+        112,
+        4
+      ]
+    },
+    "thin/drop3.5/14": {
+      "tests": 9,
+      "ground": 9,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        352,
+        8,
+        0,
+        161,
+        2
+      ]
+    },
+    "thin/drop3.5/28": {
+      "tests": 9,
+      "ground": 9,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        313,
+        33,
+        0,
+        114,
+        2
+      ]
+    },
+    "thick/empty/14": {
+      "tests": 9,
+      "ground": 0,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        null,
+        0,
+        0,
+        null
+      ]
+    },
+    "thick/plain/14": {
+      "tests": 9,
+      "ground": 0,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        null,
+        0,
+        0,
+        155,
+        1
+      ]
+    },
+    "thick/plain/28": {
+      "tests": 9,
+      "ground": 6,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        722,
+        0,
+        0,
+        110,
+        1
+      ]
+    },
+    "thick/low/14": {
+      "tests": 9,
+      "ground": 0,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        null,
+        0,
+        0,
+        171,
+        1
+      ]
+    },
+    "thick/low/28": {
+      "tests": 9,
+      "ground": 9,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        439,
+        0,
+        0,
+        118,
+        1
+      ]
+    },
+    "thick/tall/14": {
+      "tests": 9,
+      "ground": 7,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        888,
+        0,
+        0,
+        173,
+        1
+      ]
+    },
+    "thick/tall/28": {
+      "tests": 9,
+      "ground": 9,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        515,
+        0,
+        0,
+        123,
+        1
+      ]
+    },
+    "thick/hook/14": {
+      "tests": 9,
+      "ground": 9,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        381,
+        0,
+        0,
+        152,
+        5
+      ]
+    },
+    "thick/hook/28": {
+      "tests": 9,
+      "ground": 9,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        355,
+        0,
+        0,
+        110,
+        5
+      ]
+    },
+    "thick/drop0.2/14": {
+      "tests": 9,
+      "ground": 9,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        332,
+        0,
+        0,
+        150,
+        5
+      ]
+    },
+    "thick/drop0.2/28": {
+      "tests": 9,
+      "ground": 9,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        278,
+        0,
+        0,
+        107,
+        5
+      ]
+    },
+    "thick/drop0.6/14": {
+      "tests": 9,
+      "ground": 8,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        385,
+        0,
+        0,
+        151,
+        4,
+        5
+      ]
+    },
+    "thick/drop0.6/28": {
+      "tests": 9,
+      "ground": 5,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        null,
+        0,
+        0,
+        107,
+        4,
+        5
+      ]
+    },
+    "thick/drop1.5/14": {
+      "tests": 9,
+      "ground": 6,
+      "high1s": 3,
+      "final1s": 2,
+      "reference": [
+        null,
+        573,
+        573,
+        152,
+        4
+      ]
+    },
+    "thick/drop1.5/28": {
+      "tests": 9,
+      "ground": 0,
+      "high1s": 9,
+      "final1s": 6,
+      "reference": [
+        null,
+        689,
+        689,
+        106,
+        4
+      ]
+    },
+    "thick/drop3.5/14": {
+      "tests": 9,
+      "ground": 9,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        649,
+        0,
+        0,
+        152,
+        2
+      ]
+    },
+    "thick/drop3.5/28": {
+      "tests": 9,
+      "ground": 3,
+      "high1s": 0,
+      "final1s": 0,
+      "reference": [
+        null,
+        0,
+        0,
+        108,
+        2
+      ]
+    }
+  }
+}
