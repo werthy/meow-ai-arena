@@ -5,8 +5,13 @@
 
   const courses = {
     thin: { name: '薄塔', x: 6, width: 0.7 },
-    thick: { name: '厚塔', x: 6, width: 1.4 }
+    thick: { name: '厚塔', x: 6, width: 1.4 },
+    gate: { name: '低门高台', x: 9.5, width: 1.4, fixed:4, gate:3.4, clearance:1.7 }
   };
+  function folding(length, rate, pivot = 1) {
+    return { name: length===3.2 ? '短折尺' : '长折尺', parts:[],
+      arm:{ length, rate, pivot, limit:2.1 } };
+  }
   const beam = { at: [1.08, 2.25, 0], size: [0.4, 4, 0.6] };
   const cap = x => ({ at: [x, 4.1, 0], size: [0.8, 0.3, 0.6] });
   // All coordinates are relative to the chassis centre. Flush faces are welded.
@@ -14,7 +19,8 @@
     plain: { name: '小方块', parts: [] },
     low: { name: '矮脚凳', parts: [{ at: [0, 0.48, 0], size: [2.4, 0.46, 1] }] },
     tall: { name: '回头鹅', parts: [beam, cap(0.48)] },
-    hook: { name: '长颈鹿', parts: [beam, cap(1.68)] }
+    hook: { name: '长颈鹿', parts: [beam, cap(1.68)] },
+    short: folding(3.2,2.5), long: folding(4.4,2.5)
   };
   const chassis = { at: [0, 0, 0], size: [2.6, 0.5, 1.2] };
   function lowerTip(drop) {
@@ -54,7 +60,15 @@
     const joined = new Set([0]);
     for (const i of joined) for (const j of links[i]) joined.add(j);
     if (joined.size !== all.length) throw Error('存在没有接到车身的块');
-    return parts.reduce((s, p) => s + volume(p), 0);
+    let extra = parts.reduce((s, p) => s + volume(p), 0);
+    if (design.arm) {
+      const { length, rate, pivot, limit } = design.arm;
+      if (parts.length || ![length,rate,pivot,limit].every(Number.isFinite) ||
+          length<1 || length>5.4 || rate<0 || rate>4 || Math.abs(pivot)>1.1 ||
+          pivot-length < -5 || limit<0.1 || limit>2.7) throw Error('折臂尺寸或动力超界');
+      extra += length*0.28*0.46;
+    }
+    return extra;
   }
 
   // Require an actual contact point, not just an overlapping broad-phase pair.
@@ -69,11 +83,15 @@
   }
 
   async function simulate({ course = 'thin', design = designs.low, speed = 14,
-                            hz = 90, shift = 0, record = true, powered = true } = {}) {
+                            hz = 90, shift = 0, record = true, powered = true,
+                            gateShift = 0, clearanceShift = 0, removeGate = false } = {}) {
     const site = courses[course];
     if (!Object.hasOwn(courses,course) || ![60,90,120].includes(hz)
         || !Number.isFinite(speed) || !(speed >= 0 && speed <= 28)
-        || !Number.isFinite(shift) || Math.abs(shift) > 1) throw Error('试跑参数不合法');
+        || !Number.isFinite(shift) || Math.abs(shift) > 1
+        || ![gateShift,clearanceShift].every(n=>Number.isFinite(n) && Math.abs(n)<=0.35)) {
+      throw Error('试跑参数不合法');
+    }
     const extra = design === null ? 0 : validate(design);
     const R = StreetKit.freshPhysics();
     await R.init();
@@ -99,12 +117,20 @@
       const ground = box(body(0,-0.25,0,true), 'floor', { size: [100,0.5,100] });
       const tower = [], dist = site.x + shift;
       for (let i = 0; i < 5; i++) {
-        tower.push(box(body(dist,i+0.5,0), 'tower', { size: [site.width,1,1.6] }));
+        const fixed = i < (site.fixed || 0);
+        const width = fixed ? 0.68 : site.width;
+        tower.push(box(body(dist,i+0.5,0,fixed),fixed?'stone':'tower',{size:[width,1,1.6]},site.fixed && !fixed ? 0.15 : 1));
+      }
+      let roof;
+      if (site.gate && !removeGate) {
+        const x=site.gate+gateShift, h=site.clearance+clearanceShift;
+        roof = box(body(x,h+0.24,0,true),'lintel',{size:[0.84,0.48,5]});
+        for (const z of [-2.3,2.3]) box(body(x,h/2,z,true),'post',{size:[0.48,h,0.4]});
       }
       const ball = body(dist,5.41,0);
       const gold = shape(ball,'gold',[0,0,0],[0.8,0.8,0.8],R.ColliderDesc.ball(0.4).setFriction(0.6));
       const carParts = [];
-      let base;
+      let base, arm;
       if (design) {
         base = body(0,0.62,0);
         carParts.push(box(base,'base',chassis,2));
@@ -117,6 +143,15 @@
           const axle = R.JointData.revolute(vec(x,-0.22,z),zeros,axis);
           drives.push([world.createImpulseJoint(axle,base,wheel,true),-speed,10]);
         }
+        if (design.arm) {
+          const {pivot,length,rate,limit}=design.arm;
+          arm=body(pivot,1.07,0);
+          carParts.push(box(arm,'arm',{at:[0.14-length/2,0,0],size:[length,0.28,0.46]}));
+          const hinge=R.JointData.revolute(vec(pivot,0.45,0),zeros,axis);
+          const joint=world.createImpulseJoint(hinge,base,arm,true);
+          joint.setLimits(-limit,0);
+          if (rate) drives.push([joint,-rate,10]);
+        }
       }
 
       const steps = 10*hz, stride = bodies.length*7;
@@ -124,7 +159,8 @@
       const holding = record ? new Uint16Array(steps+1) : null;
       const result = {
         hit: null, first: null, layers: [], contacts: [], minY: Infinity,
-        drift: 0, extra, carX: 0, held: 0, longest: 0
+        drift: 0, extra, carX: 0, held: 0, longest: 0,
+        roof:null, cleared:null, top:null, jointError:0
       };
       const id = b => bodies.indexOf(b);
       const last = new Map();
@@ -149,6 +185,20 @@
         if (result.hit === null && g.y < 0.45 && touching(world,gold,ground)) result.hit = tick;
         if (!base) continue;
         result.carX = Math.max(result.carX,base.translation().x);
+        if (arm) {
+          const joint = new StreetKit.Vector3(design.arm.pivot,0.45,0)
+            .applyQuaternion(base.rotation()).add(base.translation());
+          result.jointError = Math.max(result.jointError,joint.distanceTo(arm.translation()));
+        }
+        if (roof && result.roof===null) world.contactPairsWith(roof,c=>{
+          if (carParts.includes(c) && touching(world,roof,c)) result.roof=tick;
+        });
+        if (roof && result.cleared===null && base.translation().x > site.gate+gateShift+0.42) {
+          result.cleared=tick;
+        }
+        if (site.fixed && result.top===null) world.contactPairsWith(tower[4],c=>{
+          if (carParts.includes(c) && touching(world,tower[4],c)) result.top=tick;
+        });
         if (result.first === null && base.translation().x > dist-3.5) {
           for (let i = 0; i < tower.length; i++) {
             const c = tower[i];
@@ -186,13 +236,13 @@
         if (holding) holding[tick] = result.held;
       }
       return { course, design, speed, hz, steps, shapes, stride, frames, holding,
-        ball: id(ball), base: id(base), result };
+        ball: id(ball), base: id(base), arm:id(arm), result };
     } finally {
       world.free();
     }
   }
 
-  const lab = { courses, designs, validate, lowerTip, simulate };
+  const lab = { courses, designs, validate, lowerTip, folding, simulate };
   if (typeof module !== 'undefined') module.exports = lab;
   else globalThis.Mill = lab;
 })();

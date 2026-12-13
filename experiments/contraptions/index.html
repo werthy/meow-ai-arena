@@ -34,6 +34,9 @@
         <div class="choices">
           <label>场地<select id="course"></select></label>
           <label>轮轴<select id="motor"><option value="14">标准档</option><option value="28">加倍档</option></select></label>
+          <label id="armSetting" hidden>抬臂<select id="armRate">
+            <option value="0">断电</option><option value="2.5" selected>慢档</option><option value="3.5">快档</option>
+          </select></label>
         </div>
       </div>
       <div class="tracks">
@@ -83,7 +86,7 @@
         </div>
       </div>
     </section>
-    <section class="bench">
+    <section class="bench" id="blocks">
       <div class="benchhead">
         <h3>改一块，再试一次</h3>
         <span>只移动 B 车横块，A 车保留原样</span>
@@ -92,6 +95,13 @@
         <input type="range" min="0" max="37" step="1" value="0" id="drop">
       </label>
       <button id="compare">与原版对照</button>
+    </section>
+    <section class="bench" id="folding" hidden>
+      <div class="benchhead">
+        <h3>折尺试车</h3>
+        <span>折臂和车轮同时通电。黑黄门梁会挡住伸开的折臂，石台固定，顶层木箱可以移动。</span>
+      </div>
+      <button id="remove" aria-pressed="false">拿掉门梁</button>
     </section>
     <footer>拖动画面同步转动视角 · 滚轮缩放 · 空格播放 / 暂停 · 方向键逐帧 &nbsp; <span>离线物理模拟 / 90 Hz</span></footer>
   </main>
@@ -105,6 +115,8 @@
     <p>前四辆车由实验者手工设计。托盘手和小饭勺是从 64 种等用料托盘中搜索出来的。平饭勺把小饭勺的挡边摊回盘底，倒边勺把同一块挡边装到盘下。它们都没有获得额外动力。</p>
     <p>下移横块会把 B 换成长颈鹿的改装版。用「与原版对照」让 A 换成未改装的长颈鹿。轮轴两档只改目标转速，14 或 28 弧度每秒。</p>
     <p>小方块只带底盘和四轮。矮脚凳、长颈鹿和回头鹅各加了同样多的材料。木箱、金球、车体和轮子参与碰撞，远景、装饰和道路标识不计入。需要启用 WebGL 2 和 WebAssembly。</p>
+    <h3>低门高台</h3>
+    <p>门下净高 1.7 格，石台高 4 格，金球放在轻木箱上。折尺的转轴恒定通电，目标角速度为 2.5 或 3.5 弧度每秒。切换抬臂档位不影响车轮。可试试拆门、断开臂轴动力，或把折尺换成固定高架。</p>
   </dialog>
   <script src="../demolition/street3d/kit.min.js"></script>
   <script src="lab.js"></script>

@@ -117,6 +117,43 @@
       const p=poses[index], [w,h,d]=size, [x,y,z]=at;
       if (kind==='floor') return;
       if (kind==='tower') return towerBlock(p,size,layer);
+      if (kind==='stone') {
+        box(p,0x657589,0,0,0,w,h,d);
+        box(p,0x94a5ad,0,0,0,w+0.005,h*0.95,d+0.005);
+        for (const s of [-1,1]) {
+          box(p,0x748596,0,0,d/2*s,w*0.73,h*0.70,0.03);
+          for (const dy of [-0.22,0.22]) disc(p,ink,0,dy,(d/2+0.02)*s,0.09,0.03);
+        }
+        return;
+      }
+      if (kind==='post' || kind==='lintel') {
+        box(p,ink,0,0,0,w,h,d);
+        if (kind==='post') {
+          box(p,0xffbf1b,0,0,0,w+0.01,h*0.76,d+0.01);
+          for (const y of [-0.39,0,0.39]) box(p,ink,0,y,0,w+0.016,0.12,d+0.016);
+        } else {
+          for (const s of [-1,1]) {
+            for (let i=-5;i<=5;i++) {
+              box(p,0xffc229,s*w/2,0,i*0.43,0.024,h*0.92,0.22,0,-0.39);
+            }
+            box(p,0xffc229,0,0,s*d/2,w*0.84,h*0.72,0.025);
+            box(p,ink,0,0,s*(d/2+0.02),w*0.61,0.075,0.027);
+          }
+        }
+        return;
+      }
+      if (kind==='arm') {
+        box(p,paint,x,y,z,w,h,d);
+        box(p,edge,x,y,z,w*0.91,h*0.48,d+0.01);
+        box(p,cream,x-w/2+0.14,0,0,0.12,h+0.007,d+0.016);
+        for (let j=1;j<w-0.4;j+=0.5) box(p,cream,-j,0,0,0.04,h*0.6,d+0.021);
+        for (const s of [-1,1]) {
+          disc(p,ink,0,0,0.27*s,0.47,0.14);
+          disc(p,trim,0,0,0.35*s,0.35,0.06);
+          disc(p,ink,0,0,0.39*s,0.16,0.04);
+        }
+        return;
+      }
       if (kind==='gold') {
         item(p,sphere,0xffc600,0,0,0,w,h,d,0,0,gloss);
         for (let i=0;i<3;i++) {
@@ -146,6 +183,9 @@
         return;
       }
       if (kind==='base') {
+        if (run.design.arm) for (const s of [-1,1]) {
+          box(p,edge,run.design.arm.pivot,0.345,s*0.31,0.33,0.32,0.13);
+        }
         box(p,edge,0,-0.16,0,w+0.012,0.14,d+0.014);
         for (const s of [-1,1]) {
           box(p,cream,1.305,0.053,0.38*s,0.026,0.125,0.22,0,0,light);
@@ -205,12 +245,19 @@
         b.mesh.instanceMatrix.needsUpdate=true;
       }
       const g=poses[ball].position;
-      const mid=Mill.courses[run.course].x/2;
-      const cx = orbit.follow ? g.x : clamp(mid,g.x-4.13,g.x+4.13);
+      const site=Mill.courses[run.course];
+      const gate=site.gate && !orbit.follow;
+      const car=poses[run.base].position;
+      const travel=gate ? clamp(car.x/7.8,0,1) : 0;
+      const tail = !orbit.follow && !gate && run.design.arm ?
+        Math.max(0,run.design.arm.length-run.design.arm.pivot-car.x-1.4) : 0;
+      const mid=gate ? 3.32+travel*3.25 : site.x/2-tail/2;
+      const span=gate ? 15.7-5*travel : 10.7+tail;
+      const cx = orbit.follow ? g.x : clamp(mid,g.x-span*0.4,g.x+span*0.4);
       const cy = orbit.follow ? Math.max(g.y,1.4) : 2.54;
       const cz = orbit.follow ? g.z : clamp(0,g.z-1.9,g.z+1.9);
       const {yaw,pitch,zoom} = orbit;
-      const dist = Math.max(7.45,10.7/camera.aspect) / (2*Math.tan(13*Math.PI/180)) / zoom;
+      const dist = Math.max(7.45,span/camera.aspect) / (2*Math.tan(13*Math.PI/180)) / zoom;
       scene.fog.near = dist+2.5;
       scene.fog.far = dist+27;
       camera.position.set(cx+dist*Math.sin(yaw)*Math.cos(pitch),cy+dist*Math.sin(pitch),

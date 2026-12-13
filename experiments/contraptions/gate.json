@@ -1,0 +1,375 @@
+{
+  "runs": 523,
+  "sha256": "4e6ecf35e4d4222e581db59556897ea231135a3ea01e2e1d47ee96176a297704",
+  "groups": {
+    "empty": {
+      "n": 27,
+      "roof": 0,
+      "cleared": 0,
+      "top": 0,
+      "hit": 0,
+      "maxError": 0,
+      "pattern": "···························"
+    },
+    "low/14": {
+      "n": 27,
+      "roof": 0,
+      "cleared": 27,
+      "top": 0,
+      "hit": 0,
+      "maxError": 0,
+      "pattern": "PPPPPPPPPPPPPPPPPPPPPPPPPPP"
+    },
+    "open/low/14": {
+      "n": 3,
+      "roof": 0,
+      "cleared": 0,
+      "top": 0,
+      "hit": 0,
+      "maxError": 0,
+      "pattern": "···"
+    },
+    "hook/14": {
+      "n": 27,
+      "roof": 27,
+      "cleared": 0,
+      "top": 0,
+      "hit": 0,
+      "maxError": 0,
+      "pattern": "GGGGGGGGGGGGGGGGGGGGGGGGGGG"
+    },
+    "open/hook/14": {
+      "n": 3,
+      "roof": 0,
+      "cleared": 0,
+      "top": 3,
+      "hit": 3,
+      "maxError": 0,
+      "pattern": "YYY"
+    },
+    "3.2/0/14": {
+      "n": 27,
+      "roof": 0,
+      "cleared": 27,
+      "top": 0,
+      "hit": 0,
+      "maxError": 0.002,
+      "pattern": "PPPPPPPPPPPPPPPPPPPPPPPPPPP"
+    },
+    "open/3.2/0/14": {
+      "n": 3,
+      "roof": 0,
+      "cleared": 0,
+      "top": 0,
+      "hit": 0,
+      "maxError": 0.002,
+      "pattern": "···"
+    },
+    "3.2/2.5/14": {
+      "n": 27,
+      "roof": 27,
+      "cleared": 27,
+      "top": 27,
+      "hit": 22,
+      "maxError": 0.0061,
+      "pattern": "TYYYYYYYYYTYYYTTYYYYYTYYYYY"
+    },
+    "open/3.2/2.5/14": {
+      "n": 3,
+      "roof": 0,
+      "cleared": 0,
+      "top": 3,
+      "hit": 3,
+      "maxError": 0.002,
+      "pattern": "YYY"
+    },
+    "steps/3.2/2.5/14": {
+      "n": 2,
+      "roof": 2,
+      "cleared": 2,
+      "top": 2,
+      "hit": 2,
+      "maxError": 0.005,
+      "pattern": "YY"
+    },
+    "3.2/3.5/14": {
+      "n": 27,
+      "roof": 27,
+      "cleared": 21,
+      "top": 21,
+      "hit": 14,
+      "maxError": 0.0145,
+      "pattern": "YYYGYYGYYYYTGYYGTYTTTGYTGTY"
+    },
+    "open/3.2/3.5/14": {
+      "n": 3,
+      "roof": 0,
+      "cleared": 0,
+      "top": 3,
+      "hit": 3,
+      "maxError": 0.0017,
+      "pattern": "YYY"
+    },
+    "steps/3.2/3.5/14": {
+      "n": 2,
+      "roof": 2,
+      "cleared": 2,
+      "top": 2,
+      "hit": 2,
+      "maxError": 0.0113,
+      "pattern": "YY"
+    },
+    "4.4/0/14": {
+      "n": 27,
+      "roof": 0,
+      "cleared": 27,
+      "top": 0,
+      "hit": 0,
+      "maxError": 0.0022,
+      "pattern": "PPPPPPPPPPPPPPPPPPPPPPPPPPP"
+    },
+    "open/4.4/0/14": {
+      "n": 3,
+      "roof": 0,
+      "cleared": 0,
+      "top": 0,
+      "hit": 0,
+      "maxError": 0.0022,
+      "pattern": "···"
+    },
+    "4.4/2.5/14": {
+      "n": 27,
+      "roof": 27,
+      "cleared": 27,
+      "top": 26,
+      "hit": 26,
+      "maxError": 0.009,
+      "pattern": "YYYYYYPYYYYYYYYYYYYYYYYYYYY"
+    },
+    "open/4.4/2.5/14": {
+      "n": 3,
+      "roof": 0,
+      "cleared": 0,
+      "top": 3,
+      "hit": 3,
+      "maxError": 0.0018,
+      "pattern": "YYY"
+    },
+    "steps/4.4/2.5/14": {
+      "n": 2,
+      "roof": 2,
+      "cleared": 2,
+      "top": 2,
+      "hit": 2,
+      "maxError": 0.0096,
+      "pattern": "YY"
+    },
+    "4.4/3.5/14": {
+      "n": 27,
+      "roof": 27,
+      "cleared": 0,
+      "top": 0,
+      "hit": 0,
+      "maxError": 0.0125,
+      "pattern": "GGGGGGGGGGGGGGGGGGGGGGGGGGG"
+    },
+    "open/4.4/3.5/14": {
+      "n": 3,
+      "roof": 0,
+      "cleared": 0,
+      "top": 3,
+      "hit": 3,
+      "maxError": 0.0008,
+      "pattern": "YYY"
+    },
+    "steps/4.4/3.5/14": {
+      "n": 2,
+      "roof": 2,
+      "cleared": 0,
+      "top": 0,
+      "hit": 0,
+      "maxError": 0.0095,
+      "pattern": "GG"
+    },
+    "low/28": {
+      "n": 27,
+      "roof": 0,
+      "cleared": 27,
+      "top": 0,
+      "hit": 0,
+      "maxError": 0,
+      "pattern": "PPPPPPPPPPPPPPPPPPPPPPPPPPP"
+    },
+    "open/low/28": {
+      "n": 3,
+      "roof": 0,
+      "cleared": 0,
+      "top": 0,
+      "hit": 0,
+      "maxError": 0,
+      "pattern": "···"
+    },
+    "hook/28": {
+      "n": 27,
+      "roof": 27,
+      "cleared": 0,
+      "top": 0,
+      "hit": 0,
+      "maxError": 0,
+      "pattern": "GGGGGGGGGGGGGGGGGGGGGGGGGGG"
+    },
+    "open/hook/28": {
+      "n": 3,
+      "roof": 0,
+      "cleared": 0,
+      "top": 3,
+      "hit": 3,
+      "maxError": 0,
+      "pattern": "YYY"
+    },
+    "3.2/0/28": {
+      "n": 27,
+      "roof": 0,
+      "cleared": 27,
+      "top": 0,
+      "hit": 0,
+      "maxError": 0.0024,
+      "pattern": "PPPPPPPPPPPPPPPPPPPPPPPPPPP"
+    },
+    "open/3.2/0/28": {
+      "n": 3,
+      "roof": 0,
+      "cleared": 0,
+      "top": 0,
+      "hit": 0,
+      "maxError": 0.0024,
+      "pattern": "···"
+    },
+    "3.2/2.5/28": {
+      "n": 27,
+      "roof": 27,
+      "cleared": 27,
+      "top": 27,
+      "hit": 10,
+      "maxError": 0.0051,
+      "pattern": "YTTYTTTYTTYTYYTYTTYTTTYTYTT"
+    },
+    "open/3.2/2.5/28": {
+      "n": 3,
+      "roof": 0,
+      "cleared": 0,
+      "top": 3,
+      "hit": 3,
+      "maxError": 0.0019,
+      "pattern": "YYY"
+    },
+    "steps/3.2/2.5/28": {
+      "n": 2,
+      "roof": 2,
+      "cleared": 2,
+      "top": 2,
+      "hit": 1,
+      "maxError": 0.0011,
+      "pattern": "TY"
+    },
+    "3.2/3.5/28": {
+      "n": 27,
+      "roof": 27,
+      "cleared": 27,
+      "top": 27,
+      "hit": 26,
+      "maxError": 0.015,
+      "pattern": "YYYYYYYYYYYYYYYYYYYYYYYTYYY"
+    },
+    "open/3.2/3.5/28": {
+      "n": 3,
+      "roof": 0,
+      "cleared": 0,
+      "top": 3,
+      "hit": 3,
+      "maxError": 0.0019,
+      "pattern": "YYY"
+    },
+    "steps/3.2/3.5/28": {
+      "n": 2,
+      "roof": 2,
+      "cleared": 2,
+      "top": 2,
+      "hit": 2,
+      "maxError": 0.0159,
+      "pattern": "YY"
+    },
+    "4.4/0/28": {
+      "n": 27,
+      "roof": 0,
+      "cleared": 27,
+      "top": 0,
+      "hit": 0,
+      "maxError": 0.002,
+      "pattern": "PPPPPPPPPPPPPPPPPPPPPPPPPPP"
+    },
+    "open/4.4/0/28": {
+      "n": 3,
+      "roof": 0,
+      "cleared": 0,
+      "top": 0,
+      "hit": 0,
+      "maxError": 0.002,
+      "pattern": "···"
+    },
+    "4.4/2.5/28": {
+      "n": 27,
+      "roof": 27,
+      "cleared": 27,
+      "top": 27,
+      "hit": 27,
+      "maxError": 0.0069,
+      "pattern": "YYYYYYYYYYYYYYYYYYYYYYYYYYY"
+    },
+    "open/4.4/2.5/28": {
+      "n": 3,
+      "roof": 0,
+      "cleared": 0,
+      "top": 3,
+      "hit": 3,
+      "maxError": 0.0022,
+      "pattern": "YYY"
+    },
+    "steps/4.4/2.5/28": {
+      "n": 2,
+      "roof": 2,
+      "cleared": 2,
+      "top": 2,
+      "hit": 2,
+      "maxError": 0.0089,
+      "pattern": "YY"
+    },
+    "4.4/3.5/28": {
+      "n": 27,
+      "roof": 27,
+      "cleared": 24,
+      "top": 24,
+      "hit": 24,
+      "maxError": 0.0166,
+      "pattern": "YYYYYYGYYYYYYYYGYYYYYYYYGYY"
+    },
+    "open/4.4/3.5/28": {
+      "n": 3,
+      "roof": 0,
+      "cleared": 0,
+      "top": 3,
+      "hit": 3,
+      "maxError": 0.0017,
+      "pattern": "YYY"
+    },
+    "steps/4.4/3.5/28": {
+      "n": 2,
+      "roof": 2,
+      "cleared": 2,
+      "top": 2,
+      "hit": 2,
+      "maxError": 0.012,
+      "pattern": "YY"
+    }
+  }
+}

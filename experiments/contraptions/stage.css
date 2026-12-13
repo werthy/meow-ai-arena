@@ -29,7 +29,7 @@ nav [aria-pressed=true] b{color:var(--gold);opacity:1}
 .mission,.bench{justify-content:space-between;padding:18px 24px}
 h2{font-size:clamp(20px,1.75vw,28px);line-height:1.35;letter-spacing:-.5px}
 .mission p,.benchhead span,footer{font-size:14px;margin-top:4px;color:var(--muted)}
-.choices{gap:20px}
+.choices{gap:14px;flex-wrap:wrap}
 .choices label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
 .tracks{display:grid;position:relative;grid-template-columns:1fr 1fr;gap:2px;background:var(--ink);border-block:2px solid var(--ink)}
 .lane{--team:#036986;--tint:#e1f5f8;min-width:0;background:var(--tint)}
@@ -90,7 +90,7 @@ dialog::backdrop{background:#0c223966}
  .readout{min-height:30px;padding-block:2px}.watch{font-size:12px}
  canvas{height:clamp(172px,min(50vw,24vh),270px)}
  .mission,.deck,.bench{padding:9px}.mission p,.benchhead span,.choices label{font-size:12px}
- .choices{gap:12px}.choices label{gap:4px}
+ .choices{gap:7px}.choices label{gap:3px}
  .primary{font-size:14px;min-width:92px}.primary::before{margin-right:4px}
  button,select{padding:6px;font-size:12px}.transport{gap:5px}.scrub{margin:0}
  #guess,#notice{flex-wrap:wrap;gap:6px;font-size:13px;margin-top:7px}

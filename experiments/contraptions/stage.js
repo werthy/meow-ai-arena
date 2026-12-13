@@ -9,7 +9,9 @@
     catch: { label:'反过来接球', course:'thin', cars:['hook','custom'], drop:2, catch:true },
     power: { label:'加倍转速', course:'thick', cars:['plain','hook'], drop:0, speed:28 },
     spoon: { label:'饭勺对决', course:'thin', cars:['noRim','cup'], drop:0, catch:true },
-    flip: { label:'挡边翻面', course:'thin', cars:['down','cup'], drop:0, catch:true, speed:28 }
+    flip: { label:'挡边翻面', course:'thin', cars:['down','cup'], drop:0, catch:true, speed:28 },
+    gate: { label:'折尺过门', course:'gate', cars:['short','long'], drop:0 },
+    quick: { label:'抬臂加速', course:'gate', cars:['short','long'], drop:0, arm:3.5 }
   };
   const inputs=all('.car'), lanes=all('.lane'), play=$('#play'), slider=$('#time');
   const course=$('#course'), motor=$('#motor'), drop=$('#drop'), rate=$('#rate');
@@ -19,7 +21,8 @@
   let current, views, runs, orbit=defaults(), frame=0, ceiling=900, predicted=null;
   let playing=false, start=0, startFrame=0, anim, serial=0, timer;
   const cache = new Map();
-  let opened = false;
+  let opened = false, removeGate=false;
+  const armRate=$('#armRate');
 
   function fail(err) {
     console.error(err);
@@ -68,12 +71,16 @@
         event.textContent='高处连续接球 '+seconds(held)+' 秒';
       } else if (t===trackEnd(run) && r.longest>=hz) {
         event.textContent='曾接住 '+seconds(r.longest)+' 秒';
+      } else if (course.value==='gate') {
+        event.textContent=r.top!==null && t>=r.top ? seconds(r.top)+' 秒 · 碰到顶层木箱':
+          first ? '碰到石台':r.cleared!==null && t>=r.cleared?'车身中心已过门':
+          r.roof!==null && t>=r.roof?'碰到门梁':'向高台前进';
       } else {
         event.textContent=first ? '首次接触第 '+r.layers.join('、')+' 层 · '+seconds(r.first)+' 秒':
           '球心高度 '+run.frames[t*run.stride+7*run.ball+1].toFixed(2)+' 格';
       }
-      watch[i].hidden=frame!==ceiling || r.longest<hz;
-      if (!watch[i].hidden) watch[i].textContent=r.held<hz?'回看脱手':'回看接球';
+      watch[i].hidden=frame!==ceiling || (r.longest<hz && r.roof===null);
+      if (!watch[i].hidden) watch[i].textContent=r.roof!==null?'回看碰门':r.held<hz?'回看脱手':'回看接球';
     });
     vote.hidden=opened;
     notice.hidden=!opened;
@@ -115,8 +122,9 @@
   }
 
   async function assemble(id) {
-    const design=id==='custom' ? lowerTip(Number(drop.value)/10) : designs[id];
-    const options={course:course.value,design,speed:Number(motor.value)};
+    const design=id==='custom' ? lowerTip(Number(drop.value)/10) : structuredClone(designs[id]);
+    if (design.arm) design.arm.rate=Number(armRate.value);
+    const options={course:course.value,design,speed:Number(motor.value),removeGate};
     const key=JSON.stringify(options);
     if (!cache.has(key)) {
       cache.set(key,await simulate(options));
@@ -126,6 +134,13 @@
   }
   function load(delay=0) {
     const request=++serial;
+    const gate=course.value==='gate';
+    $('#folding').hidden=!gate;
+    $('#blocks').hidden=gate || current===races.spoon || current===races.flip;
+    $('#armSetting').hidden=!inputs.some(s=>designs[s.value]?.arm);
+    if (!gate) removeGate=false;
+    $('#remove').setAttribute('aria-pressed',removeGate);
+    $('#remove').textContent=removeGate?'装回低门':'拿掉低门';
     pause();
     clearTimeout(timer);
     play.disabled=true;
@@ -158,6 +173,8 @@
     orbit=defaults();
     course.value=current.course;
     motor.value=current.speed||14;
+    armRate.value=current.arm||2.5;
+    removeGate=false;
     drop.value=current.drop;
     inputs.forEach((s,i)=>s.value=current.cars[i]);
     rate.value=1;
@@ -180,7 +197,8 @@
       for (const [id,d] of Object.entries(designs)) s.add(new Option(d.name,id));
       if (i===1) s.add(new Option('长颈鹿 · 改','custom'));
     }
-    for (const input of [course,motor,...inputs]) input.onchange=()=>load();
+    for (const input of [course,motor,armRate,...inputs]) input.onchange=()=>load();
+    $('#remove').onclick=()=>{removeGate=!removeGate;load();};
     for (const b of all('[data-vote]')) b.onclick=()=>{
       predicted=predicted===b.dataset.vote?null:b.dataset.vote;
       for (const other of all('[data-vote]')) other.setAttribute('aria-pressed',predicted===other.dataset.vote);
@@ -188,8 +206,13 @@
     for (const [i,b] of watch.entries()) b.onclick=()=>{
       const run=runs[i], end=run.holding.indexOf(run.result.longest);
       rate.value='0.5';
-      orbit={...defaults(),follow:true,zoom:1.65};
-      seek(run.result.held<hz ? end-hz : end-run.result.longest-30);
+      if (run.result.roof!==null) {
+        orbit=defaults();
+        seek(run.result.roof-45);
+      } else {
+        orbit={...defaults(),follow:true,zoom:1.65};
+        seek(run.result.held<hz ? end-hz : end-run.result.longest-30);
+      }
       begin();
     };
     drop.oninput=()=>{inputs[1].value='custom';load(110);};
