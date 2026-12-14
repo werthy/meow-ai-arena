@@ -93,7 +93,10 @@
   }
   function convert(d,i,next,rule) {
     const l=d.links[i];
-    if (l.kind!==next) d.links[i]=attach(block(d,l.a),block(d,l.b),next,rule,l);
+    if (l.kind!==next) {
+      d.links[i]=attach(block(d,l.a),block(d,l.b),next,rule,l);
+      detachBelts(d);
+    }
   }
   function addPart(d,i,face,style,kind,rule) {
     if (d.parts.length>=24) throw Error('最多 24 块梁');
@@ -132,16 +135,24 @@
     for (const l of links(d)) {
       for (const key of ['on','a','b']) if (l[key]===old) l[key]=id;
       if (l.control?.sensor===old) l.control.sensor=id;
+      if (l.belt?.from===old) l.belt.from=id;
     }
     a.id=id;
+  }
+  function detachBelts(d) {
+    for (const l of d.links) if (l.belt&&!d.links.some(a=>a.kind==='pin'&&a.a===l.a&&a.b===l.belt.from)) {
+      delete l.belt;
+    }
   }
   function remove(d,type,i) {
     if (type!=='parts') {
       d[type].splice(i,1);
+      if (type==='links') detachBelts(d);
       return d[type].length?[type,Math.min(i,d[type].length-1)]:['parts',0];
     }
     const id=d.parts[i].id;
     const result=A.erase(d,type,i);
+    detachBelts(d);
     if (d.fans) d.fans=d.fans.filter(f=>f.on!==id);
     for (const l of links(d)) if (l.control?.sensor===id) l.control.sensor=d.parts[0].id;
     return result;
@@ -208,12 +219,20 @@
     const k=p.size[1]>p.size[0]?1:0;
     if (p.size[k]<0.28) throw Error('分段后每段至少要有 0.14 格');
     const half=tidy(p.size[k]/2),cut=p.at[k];
+    for (const l of d.links) if (l.belt) {
+      const source=d.links.find(o=>o.kind==='pin'&&o.a===l.a&&o.b===l.belt.from);
+      if (l.a===p.id&&source&&(source.p[k]>cut)!==(l.p[k]>cut)) {
+        throw Error('对开会把传动带的两根轴分在不同底座上。请先卸下传动带。');
+      }
+    }
     const next=clone(p);
     next.id=unique(d,p.id+'段');
     for (const [b,s] of [[p,-1],[next,1]]) {
       b.size[k]=half;b.at[k]=tidy(cut+s*half/2);
     }
     d.parts.push(next);
+    for (const l of d.links) if (l.belt?.from===p.id&&d.links.some(o=>
+      o.kind==='pin'&&o.a===l.a&&o.b===p.id&&o.p[k]>cut)) l.belt.from=next.id;
     for (const l of d.links) {
       if (l.a===p.id&&l.p[k]>cut) l.a=next.id;
       if (l.b===p.id&&(l.q||l.p)[k]>cut) l.b=next.id;
@@ -255,6 +274,7 @@
       const copy=clone(item);
       if (type==='links') {
         copy.a=rename(item.a);copy.b=rename(item.b);
+        if (copy.belt) copy.belt.from=rename(copy.belt.from);
         flip(copy.p);
         if (copy.q) flip(copy.q);
       } else {

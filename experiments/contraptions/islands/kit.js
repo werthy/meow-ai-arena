@@ -14,10 +14,10 @@
   const tools={
     axle:'轮对',steer:'差速轮',bolt:'栓接',pin:'转轴',spring:'弹簧',strut:'撑杆',rope:'绳索',
     winch:'卷扬',slider:'伸缩轨',release:'脱扣',fan:'风扇',wedge:'斜面',timer:'定时器',switch:'触发器',rhythm:'节拍器',
-    sail:'风帆',gas:'气囊',coil:'磁片',shock:'弹簧轨'
+    sail:'风帆',gas:'气囊',coil:'磁片',shock:'弹簧轨',belt:'传动带'
   };
   const limitLabels={boards:'梁板',wheels:'轮对',fans:'风扇',thrust:'总推力',mass:'总质量',motors:'动力件',
-    height:'初始高度',cloth:'帆面积',lift:'气囊浮力',flux:'总磁力档位',energy:'初始弹性势能'};
+    height:'初始高度',cloth:'帆面积',lift:'气囊浮力',flux:'总磁力档位',energy:'初始弹性势能',belts:'传动带'};
   const materialKeys=Object.keys(materials),toolKeys=Object.keys(tools);
   const fanMass=0.12,eps=1e-6;
   const fail=s=>{throw Error(s)};
@@ -65,7 +65,7 @@
     if (!Array.isArray(parts)||!Array.isArray(links)||!Array.isArray(axles)||!Array.isArray(fans)||
         parts.length>24||links.length>42||axles.length>6||fans.length>6) fail('上限为 24 块梁、42 个接头、6 对轮、6 台风扇');
     const byId=new Map(),used=new Set(),stock=new Set();
-    let motors=0,thrust=0,cloth=0,lift=0,flux=0,energy=0;
+    let motors=0,thrust=0,cloth=0,lift=0,flux=0,energy=0,belts=0;
     function trigger(c) {
       if (c===undefined) return;
       fields(c,['type','sensor','delay','duration','pattern','beat']);
@@ -116,7 +116,7 @@
       const {a,b,kind,p,q,speed,limits}=l;
       used.add(kind);
       const extra={
-        bolt:[],release:['control'],pin:['speed','limits','control'],
+        bolt:[],release:['control'],pin:['speed','limits','control','belt'],
         slider:['speed','travel','control'],shock:['travel','stiffness','damping'],spring:['q'],strut:['q'],
         rope:['q','slack'],winch:['q','slack','speed','travel','control']
       };
@@ -157,6 +157,18 @@
     }
     for (const l of links) {
       if (!solid(l.p,byId.get(l.a))||!solid(l.q||l.p,byId.get(l.b))) fail('连接点不能落在斜面的空缺处');
+      if (l.belt!==undefined) {
+        fields(l.belt,['from','ratio','torque']);
+        const {from,ratio,torque}=l.belt;
+        if (l.speed!==0||l.control) fail('传动带的从动轴不能再装电机或开关');
+        if (!finite(ratio,-4,4)||Math.abs(ratio)<0.25||!finite(torque,0.05,32)) {
+          fail('传动比绝对值为 0.25 至 4，扭矩上限为 0.05 至 32');
+        }
+        const source=links.find(o=>o.kind==='pin'&&o.a===l.a&&o.b===from);
+        if (!source||source===l) fail('传动带需要同一底座上的另一个转轴');
+        if (Math.hypot(source.p[0]-l.p[0],source.p[1]-l.p[1])<0.25-eps) fail('传动带两轴侧视间距至少 0.25 格');
+        used.add('belt');belts++;
+      }
     }
     for (const a of axles) {
       const p=byId.get(a.on);
@@ -176,7 +188,7 @@
       axles.reduce((n,a)=>n+2*base.wheelMass(a.radius),0)+fans.length*fanMass;
     const height=Math.max(...parts.map(p=>p.at[1]+p.size[1]/2),...axles.map(a=>a.at[1]+a.radius));
     return {used:[...used],stock:[...stock],boards:parts.length,wheels:axles.length,
-      fans:fans.length,mass,motors,thrust,height,cloth,lift,flux,energy};
+      fans:fans.length,mass,motors,thrust,height,cloth,lift,flux,energy,belts};
   }
 
   function kit({allow=toolKeys,materials:stock=materialKeys,limits={}}={}) {

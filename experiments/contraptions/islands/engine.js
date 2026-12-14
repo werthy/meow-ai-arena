@@ -1,7 +1,7 @@
 // Expedition engine. The seven-second workshop and the B01 referee stay frozen.
 (function () {
   'use strict';
-  const I=typeof module!=='undefined'?require('./fields.js'):Workshop;
+  const I=typeof module!=='undefined'?require('./belts.js'):Workshop;
   const rate=180,fps=60,dt=1/rate;
   const v=(x,y,z)=>({x,y,z});
   function bearing(a,o,joint) {
@@ -131,7 +131,7 @@
   }
   function machine(w,R,E,powered,unbreakable) {
     const d=E.design,nodes=[],springs=[],cords=[],mounts=[],drives=[],wheels=[],suspensions=[],barriers=new Map();
-    const parts=E.parts,broken=Array(d?.links.length||0).fill(null);
+    const parts=E.parts,broken=Array(d?.links.length||0).fill(null),belts=[];
     const names=d?.parts.map(p=>p.id)||[];
     function connect() {
       E.connected.clear();
@@ -183,7 +183,10 @@
       const a=parts.get(l.a),b=parts.get(l.b);
       if (l.kind==='pin'||l.kind==='slider'||l.kind==='shock') {
         let joint;
-        if (l.kind==='pin') joint=E.pin(a,b,l.p,l.limits);
+        if (l.kind==='pin') {
+          joint=E.pin(a,b,l.p,l.limits);
+          if (l.belt) belts.push(I.belt(E,l,i));
+        }
         else {
           const axis=[0,0,0],k=a.at.findIndex((x,j)=>Math.abs(
             Math.abs(x-b.at[j])-(a.size[j]+b.size[j])/2)<1e-6);
@@ -302,11 +305,12 @@
       filterIntersectionPair(){return true}
     };
     return {
-      mounts,drives,broken,suspensions,hooks:barriers.size?hooks:null,
+      mounts,drives,broken,suspensions,belts,hooks:barriers.size?hooks:null,
       update() {
         for (const id of sense.keys()) sense.set(id,!E.connected.has(id));
         for (const drive of drives) drive.update();
         for (const pair of wheels) pair.coast();
+        for (const belt of belts) belt.apply();
         for (const j of cords) if (!j.broken) j.solve(j.reel);
         if (springs.length) I.solve(nodes,springs);
         if (!unbreakable) for (const j of mounts) if (!j.broken&&j.load*(j.factor??1)>=1) detach(j);
@@ -338,6 +342,7 @@
       const frames=samples(stride),loads=samples(n),lengths=samples(n),signals=samples(k,Int8Array);
       const pressure=rigs.length?samples(rigs.length*3):null;
       const fields=magnets?samples(magnets.ids.length*4):null;
+      const transfers=mech.belts.length?samples(mech.belts.length*4):null;
       const meters=[],main=E.main?.b;
       let far=-Infinity,high=-Infinity,wet=0,lean=0;
       function snap(tick) {
@@ -357,6 +362,7 @@
         mech.drives.forEach((o,i)=>{signals[tick*k+i]=+o.active});
         rigs.forEach((o,i)=>o.aero.toArray(pressure,(tick*rigs.length+i)*3));
         magnets?.record(fields,tick);
+        mech.belts.forEach((b,i)=>b.record(transfers,(tick*mech.belts.length+i)*4));
         const reading=judge.meter?.()||{};
         if (E.water) reading.sea=E.water.y;
         meters.push(reading);
@@ -384,9 +390,11 @@
       const result={ok:E.won!==null,step:E.won,far:main?round(far):null,high:main?round(high):null,
         lean:round(lean*180/Math.PI),wet:round(wet),breaks:mech.broken,peaks,...judge.result?.()};
       const shapes=E.all.map(({b,c,aero,...o})=>o);
+      if (mech.belts.length) result.belts=mech.belts.map(b=>b.summary());
       return {design:d,course:id,rate,fps,ticks,stride,frames,loads,lengths,signals,meters,shapes,
         rigs:rigs.map(o=>o.id),pressure,
         poles:magnets?.ids||[],fields,
+        belts:mech.belts.map(b=>b.index),transfers,
         markers:E.markers,water:E.water,wind:E.wind,level,events:E.events,mass:round(mass),result,track:site.spec,
         drives:mech.drives.map(({type,index,name})=>({type,index,name})),
         practice:!!site.practice||free||!!rule||!powered||unbreakable};

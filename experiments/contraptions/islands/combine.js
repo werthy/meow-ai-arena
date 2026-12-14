@@ -23,6 +23,7 @@
     d.axles=d.axles.filter(a=>ids.has(a.on));
     for (const o of controls(d)) {
       if (o.control?.sensor&&!ids.has(o.control.sensor)) throw Error('还要选中感应梁「'+o.control.sensor+'」');
+      if (o.belt&&!ids.has(o.belt.from)) throw Error('还要选中传动带的来源「'+o.belt.from+'」');
     }
     I.desk.star(d,d.parts.indexOf(stem));
     I.validate(d);
@@ -96,6 +97,7 @@
     for (const o of controls(extra)) {
       for (const key of ['a','b','on']) if (o[key]!==undefined) o[key]=names.get(o[key]);
       if (o.control?.sensor) o.control.sensor=names.get(o.control.sensor);
+      if (o.belt) o.belt.from=names.get(o.belt.from);
     }
     d.links.push(attach(a,stem,kind,rule),...extra.links);
     d.axles.push(...extra.axles);
