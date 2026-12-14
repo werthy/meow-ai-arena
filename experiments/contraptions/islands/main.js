@@ -378,6 +378,7 @@
   }
   $('studio').onclick=()=>{pause();I.designer.open(app)};
   $('compare').onclick=()=>{pause();I.compare(app)};
+  $('notebook').onclick=()=>{pause();I.openBook(app)};
   $('example').onclick=()=>{pause();app.site.custom?I.designer.open(app):I.panels.example(app)};
   $('mapName').onclick=()=>app.site.custom?$('studio').click():$('atlas').click();
   window.addEventListener('keydown',e=>{
@@ -391,9 +392,17 @@
       e.preventDefault();pause();seek(app.tick+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?30:1));
     }
   });
-  window.addEventListener('hashchange',()=>load(location.hash.slice(1)));
+  function route(first=false) {
+    const hash=location.hash.slice(1);
+    const book=hash.startsWith('try/'),id=book?hash.slice(4):hash;
+    if (!first&&!book&&id!=='studio'&&!Object.hasOwn(I.presets,id)) return;
+    const target=id==='studio'||Object.hasOwn(I.presets,id)?id:'dive';
+    if (book&&app.d) {pause();I.openBook(app,target);return}
+    if ($('study').open) $('study').close();
+    load(target).then(()=>{if (book&&!document.querySelector('dialog[open]')) I.openBook(app,target)});
+  }
+  window.addEventListener('hashchange',()=>route());
   document.addEventListener('visibilitychange',()=>{if (document.hidden) pause()});
   Object.assign(app,{load,use,prepare,select,pause,seek,lens});
-  const first=location.hash.slice(1);
-  load(first==='studio'||Object.hasOwn(I.presets,first)?first:'dive');
+  route(true);
 })();

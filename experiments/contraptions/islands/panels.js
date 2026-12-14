@@ -153,7 +153,7 @@
       button('全部开放',()=>set(I.kit())),el('span','filler'),apply);
     set(a.kit);
   }
-  function keep(a,initial=a.d) {
+  function keep(a,initial=a.d,origin=a) {
     const {body,foot,close}=sheet('存入图纸柜');
     const name=el('input');name.maxLength=18;name.value=initial.name;
     name.className='saveName';name.setAttribute('aria-label','存档名');
@@ -164,7 +164,7 @@
       try {
         const d={...initial,name:name.value.trim()};
         I.validate(d);
-        a.shelf.unshift({id:a.id,level:a.level,site:a.site.title,at:Date.now(),d:structuredClone(d)});
+        a.shelf.unshift({id:origin.id,level:origin.level,site:origin.site.title,at:Date.now(),d:structuredClone(d)});
         if (!a.store('shelf')) {
           a.shelf.shift();
           throw Error('浏览器没有可用空间。可以用下方按钮下载图纸。');
@@ -250,6 +250,7 @@
     say(body,'每关的起步样机都有一处可以先调。试跑前先猜猜它会在哪里出问题。看过一遍，再试另一种做法。','guide');
     for (const [title,note] of [
       ['地图与图纸','地图里有 '+I.levels.length+' 关，每关 3 档。切换条件会保留当前机器。每个亮点代表这一档在原规则下达标过，参考做法也可以点亮它。'],
+      ['试验册','每关有一道可动手的猜想。同时试跑甲乙两张图，拖动任意一边的滑杆再试，或存到图纸柜里继续改。试验册不会替换正在做的图纸，也不会点亮关卡。'],
       ['自己造关','从陆地或水面出发，可以拼接六段，选择终点任务并限定零件。点开底图就能试用配套机器。自制关只练习，下载的关卡文件只含题目，图纸要单独保存。'],
       ['金星在哪里','第一块梁带有星标。按题面判断星标、货物或金球的位置。散架不扣分，主动脱扣和超载断裂都会恢复两块梁之间的碰撞。'],
       ['观察受力','打开「看受力」，虚线追踪星标或货物最近 3 秒的轨迹。点编号查看接头。100% 是平滑后的超载阈值，转轴、轮轴和伸缩轨没有这个阈值。'],

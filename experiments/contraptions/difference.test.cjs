@@ -5,6 +5,30 @@ const I=require('./islands/lab.cjs');
 require('./islands/difference.js');
 const {data,scene,different}=I.dual;
 
+test('the notebook uses independent, legal, dialable drawings at the same site and setting',()=>{
+  const {pages,entry}=I.notebook;
+  assert.deepEqual(Object.keys(pages),I.levels.map(s=>s.id));
+  for (const page of Object.values(pages)) {
+    const [a,b]=page.values.map(n=>entry(page,n));
+    assert.ok(scene(a,b)&&different(a,b));
+    assert.deepEqual(a.d,I.sample(a.id,a.index,a.n,a.level));
+    assert.ok(['wide','side','top','follow'].includes(page.view));
+    assert.ok([-1,0,1].includes(page.level));
+    assert.notEqual(a.d.parts[0],b.d.parts[0]);
+    const p=I.presets[a.id][a.index];
+    for (const n of [p.max+p.step,p.min-p.step,p.min+p.step/2,null,NaN]) assert.throws(()=>entry(page,n));
+  }
+});
+test('a gap in successful settings stays visible in a sweep',async()=>{
+  const {runs,measure}=require('./islands/survey.cjs');
+  const rows=[0,1,1,0,1,0,1,1,1].map((ok,i)=>({label:String(i),result:{ok}}));
+  assert.equal(runs(rows),'1 至 2、4、6 至 8');
+  const automatic=await measure(I.notebook.pages.relay,3);
+  assert.ok(automatic.result.ok&&automatic.broken.length===2&&!automatic.released.length);
+  const active=await measure(I.notebook.pages.plate,1.4,{unbreakable:true});
+  assert.ok(active.result.ok&&!active.broken.length&&active.released.length===1);
+});
+
 test('comparing the same course locates the first observable divergence of matching objects',async()=>{
   const d=I.example('dive');
   const a=await I.run(d,'dive'),b=await I.run(d,'dive',{unbreakable:true});

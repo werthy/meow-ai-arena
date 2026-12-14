@@ -14,6 +14,7 @@ require('./automata.js');
 require('./breeze.js');
 require('./kites.js');
 require('./difference.js');
+require('./notebook.js');
 require('./yard.js');
 require('./patterns.js');
 module.exports=I;

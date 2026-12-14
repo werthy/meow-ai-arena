@@ -3,6 +3,8 @@
   const I=Workshop,{$,el,button,label,pressed,choice,format,decorate}=I.ui;
   const root=$('study'),colors=['#007665','#be4926'];
   let app,source,prior,lanes,active,series,pair,range,tick,request,stamp,inspect=false,epoch=0;
+  let page=null,settings=[],leftRun;
+  const side=i=>page?(i?'乙':'甲'):(i?'对照':'当前');
   const fmt=n=>Number(n.toFixed(2)).toString();
   const time=t=>(t/60).toFixed(2)+' s';
   const summary=r=>{
@@ -14,7 +16,7 @@
   function stop() {
     if (request) cancelAnimationFrame(request);
     request=0;
-    const end=tick>=app.run.ticks;
+    const end=leftRun&&tick>=leftRun.ticks;
     label($('twinPlay'),end?'replay':'play',end?'重放':tick?'继续':'同步试跑');
   }
   function seek(t) {
@@ -24,7 +26,7 @@
   function play() {
     if (!pair) return;
     if (request) return stop();
-    if (tick===app.run.ticks) draw(0);
+    if (tick===leftRun.ticks) draw(0);
     stamp=performance.now();label($('twinPlay'),'pause','暂停');
     request=requestAnimationFrame(frame);
   }
@@ -35,7 +37,7 @@
       stamp+=(now-stamp)*Math.floor(elapsed)/elapsed;
       draw(tick+Math.floor(elapsed));
     }
-    if (tick>=app.run.ticks) stop();
+    if (tick>=leftRun.ticks) stop();
     else request=requestAnimationFrame(frame);
   }
   function camera(mode) {
@@ -49,7 +51,35 @@
     field.append(world,overlay);
     const footer=el('div','trialFoot'),desc=el('div','row'),metric=el('b'),tip=el('span'),notes=el('p');
     desc.append(metric,tip);footer.append(desc,notes);
-    pane.append(head,field,footer);
+    const dial=el('div','row dial'),slider=el('input');
+    slider.type='range';
+    slider.id='probe'+i;
+    const shift=sign=>()=>{slider.stepUp(sign);apply(+slider.value)};
+    const minus=button('',shift(-1),'circle','minus'),plus=button('',shift(1),'circle','plus');
+    const save=button('存图',()=>{
+      if (!page||!pair) return;
+      stop();
+      const r=active[i];
+      I.panels.keep(app,r.d,{id:r.id,level:r.level,site:I.sites[r.id]});
+    },'bare','save');
+    minus.setAttribute('aria-label','减少一档');plus.setAttribute('aria-label','增加一档');
+    save.title='将这张图纸存入图纸柜';
+    function update(n) {
+      const p=I.presets[page.id][page.index];
+      title.textContent=p.title+' · '+p.label+' '+(p.choices?p.choices[n]:format(n)+' '+p.unit);
+      slider.setAttribute('aria-valuetext',title.textContent);
+      minus.disabled=n<=p.min;plus.disabled=n>=p.max;
+    }
+    function apply(n) {
+      if (!page) return;
+      if (settings[i]===n) {title.textContent=title.title;return}
+      settings[i]=n;
+      start(true);
+    }
+    slider.onchange=()=>apply(+slider.value);
+    slider.oninput=()=>{if (pair) stop();update(+slider.value)};
+    dial.append(minus,slider,plus,save);
+    pane.append(head,field,dial,footer);
     $('twinField').append(pane);
     const view=I.view(world,overlay,i,(mode,link)=>{
       if (!pair) return;
@@ -60,11 +90,20 @@
       camera(mode);
       lanes[1-i].view.sync(view.camera());
     });
-    return {title,status,view,metric,tip,notes};
+    function tune() {
+      tag.textContent=side(i);
+      dial.hidden=!page;
+      if (!page) return;
+      const p=I.presets[page.id][page.index];
+      slider.min=p.min;slider.max=p.max;slider.step=p.step;slider.value=settings[i];
+      slider.setAttribute('aria-label',side(i)+' · '+p.label);
+      update(settings[i]);
+    }
+    return {title,status,view,metric,tip,notes,tune};
   }
   function draw(at) {
     if (!pair) return;
-    tick=Math.min(app.run.ticks,Math.max(0,Math.round(at)));
+    tick=Math.min(leftRun.ticks,Math.max(0,Math.round(at)));
     $('twinTime').textContent=time(tick);
     $('twinSeek').value=tick;
     for (const s of lanes) {
@@ -88,7 +127,7 @@
   const inset=42;
   function plot() {
     if (!pair||!series||!root.open) return;
-    const node=$('pairPlot'),w=node.clientWidth,h=node.clientHeight,ticks=app.run.ticks;
+    const node=$('pairPlot'),w=node.clientWidth,h=node.clientHeight,ticks=leftRun.ticks;
     if (!w||!h) return;
     const end=$('wholePlot').checked?ticks:tick;
     const shown=end===ticks?range:pair.extrema(series,end);
@@ -122,7 +161,7 @@
         c.beginPath();c.arc(X(tick),Y(value),4.5-i*1.8,0,Math.PI*2);
         c.fillStyle=colors[i];c.fill();
       }
-      $('curveValue'+i).textContent=(i?'对照　':'当前　')+(value===null?'已断开':fmt(value)+series.unit);
+      $('curveValue'+i).textContent=side(i)+'　'+(value===null?'已断开':fmt(value)+series.unit);
     }
   }
   function material() {
@@ -145,51 +184,75 @@
     } else return prior[+key];
     return r;
   }
-  async function start() {
+  async function start(keepLens=false) {
+    const bookmark=keepLens?tick:0;
     const ticket=++epoch;stop();pair=null;series=null;tick=0;
-    const materialMode=$('pairKind').value==='stock';
-    $('changeStock').hidden=!materialMode;
-    const other=right();
+    $('changeStock').hidden=!!page||$('pairKind').value!=='stock';
+    for (const lane of lanes) lane.tune();
     $('studyBusy').textContent='正在重算对照图纸…';$('studyBusy').hidden=false;
     $('trialTools').inert=true;
     try {
       await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
       if (ticket!==epoch||!root.open) return;
-      const rule=other.rule||app.site.kit;
+      if (page) source=I.notebook.entry(page,settings[0]);
+      const other=page?I.notebook.entry(page,settings[1]):right();
+      const rule=other.rule||I.sites[other.id].kit;
       const reasons=I.violations(I.inspect(other.d),rule);
-      const fresh=await I.run(other.d,other.id,{level:other.level,free:true,track:other.track,
+      const reuse=i=>keepLens&&active?.[i].n===settings[i];
+      const initial=!page?app.run:reuse(0)?lanes[0].run:await I.run(source.d,source.id,{level:source.level});
+      if (ticket!==epoch||!root.open) return;
+      const fresh=reuse(1)?lanes[1].run:await I.run(other.d,other.id,{level:other.level,free:true,track:other.track,
         rule,powered:!other.off,unbreakable:other.safe});
       if (ticket!==epoch||!root.open) return;
       const note=other.why?other.why+'。':'';
-      $('compareRule').textContent=note+(reasons.length?'仅作材料实验，超出原限制。'+reasons.join('，')+'。':
+      $('compareRule').textContent=page?I.note(page.id,page.level):note+(reasons.length?'仅作材料实验，超出原限制。'+reasons.join('，')+'。':
         '拖动任一镜头可以同步转向。')+'对照不会保存成绩或改变原图。';
+      leftRun=initial;
       active=[source,other];
       for (const [i,s] of lanes.entries()) {
-        const r=s.run=i?fresh:app.run;
-        s.view.load(r);
-        s.title.textContent=summary(active[i])+'　质量 '+r.mass.toFixed(2);
+        const r=i?fresh:leftRun;
+        if (s.run!==r||!keepLens) s.view.load(r,!keepLens);
+        s.run=r;
+        if (page&&!keepLens) s.view.orient(page.view);
+        if (!page) s.title.textContent=summary(active[i])+'　质量 '+r.mass.toFixed(2);
+        else s.title.textContent+='　质量 '+r.mass.toFixed(2);
         s.title.title=s.title.textContent;
       }
-      camera('wide');
-      pair=I.dual.data(app.run,fresh);
+      camera(lanes[0].view.mode());
+      pair=I.dual.data(leftRun,fresh);
       const pick=pair.tracks.indexOf(pair.best);
       choice($('pairMetric'),pair.tracks.map((s,i)=>[i,s.name]),pick);
       metricChanged(pick);
       $('findSplit').disabled=false;
-      $('pairInfo').textContent='看同名零件、星标或货物，哪一处先相距 0.1 格。';
-      $('twinSeek').max=app.run.ticks;
+      $('pairInfo').textContent=page?'调滑杆会留在这一帧。试验册不会点亮关卡或替换你的机器。':'看同名零件、星标或货物，哪一处先相距 0.1 格。';
+      $('twinSeek').max=leftRun.ticks;
       $('studyBusy').hidden=true;$('trialTools').inert=false;
-      draw(0);stop();
+      draw(bookmark);stop();
     } catch (err) {
       if (ticket===epoch) $('studyBusy').textContent='无法对照 · '+err.message;
     }
+  }
+  function chapter(id) {
+    page=I.notebook.pages[id];settings=page.values.slice();
+    $('chapter').value=id;
+    $('studySite').textContent=page.question;
+    $('wholePlot').checked=false;
+    try {history.replaceState(null,'','#try/'+id)} catch {}
+    start();
+  }
+  function changePage(delta) {
+    const ids=Object.keys(I.notebook.pages);
+    chapter(ids[(ids.indexOf(page.id)+delta+ids.length)%ids.length]);
   }
   function setup() {
     root.innerHTML=[
       '<div class="dialogTop"><h2 id="studyTitle">同步对照</h2><small id="studySite"></small>',
       '<span class="filler"></span><button class="circle" data-i="close" aria-label="关闭对照" data-dismiss></button></div>',
       '<div class="dialogBody"><div id="studyOptions" class="row">',
-      '<label class="row">对照方式<select id="pairKind"></select></label>',
+      '<label class="row" id="pairSelect">对照方式<select id="pairKind"></select></label>',
+      '<div id="browseBook" class="row" hidden><button class="circle" id="bookPrev" aria-label="上一页" data-i="prev"></button>',
+      '<select id="chapter" aria-label="试验题"></select><button class="circle" id="bookNext" aria-label="下一页" data-i="next"></button>',
+      '<button id="bookReset" class="bare" data-i="reset">还原</button></div>',
       '<div id="changeStock" class="row" hidden><select id="changePart" aria-label="替换哪块梁"></select>',
       '<b>→</b><select id="changeTo" aria-label="替换材料"></select></div>',
       '<span class="filler"></span><button id="pairInspect" aria-pressed="false" data-i="pin">看受力</button>',
@@ -211,6 +274,14 @@
     ].join('');
     decorate(root);
     lanes=[lane(0),lane(1)];
+    choice($('chapter'),Object.values(I.notebook.pages).map(({id,level})=>{
+      const s=I.sites[id];
+      return [id,I.ui.pad(s.number)+'　'+s.title+' · '+s.variants[level+1]];
+    }),0);
+    $('chapter').onchange=()=>chapter($('chapter').value);
+    $('bookNext').onclick=()=>changePage(1);
+    $('bookPrev').onclick=()=>changePage(-1);
+    $('bookReset').onclick=()=>chapter(page.id);
     for (const [mode,title] of [['wide','全景'],['side','正侧'],['top','俯视'],['follow','跟拍']]) {
       const b=button(title,()=>{
         if (!pair) return;
@@ -219,9 +290,9 @@
       });
       b.dataset.view=mode;$('twinCameras').append(b);
     }
-    $('pairKind').onchange=start;
+    $('pairKind').onchange=()=>start();
     $('changePart').onchange=()=>{material();start()};
-    $('changeTo').onchange=start;
+    $('changeTo').onchange=()=>start();
     $('pairInspect').onclick=()=>{
       inspect=!inspect;pressed($('pairInspect'),inspect);draw(tick);
     };
@@ -240,11 +311,17 @@
     };
     $('pairPlot').onpointerdown=e=>{
       const rect=$('pairPlot').getBoundingClientRect();
-      seek((e.clientX-rect.left-inset)/(rect.width-inset-14)*app.run.ticks);
+      seek((e.clientX-rect.left-inset)/(rect.width-inset-14)*leftRun.ticks);
     };
     new ResizeObserver(plot).observe($('pairPlot'));
     document.addEventListener('visibilitychange',()=>{if (root.open&&document.hidden) stop()});
-    root.onclose=()=>{epoch++;stop();pair=null;active=null;series=null;prior=[]};
+    root.onclose=()=>{
+      if (root.open) return;
+      if (page&&location.hash.startsWith('#try/')) {
+        try {history.replaceState(null,'','#'+app.id)} catch {}
+      }
+      epoch++;stop();pair=null;active=null;series=null;prior=[];leftRun=null;page=null;
+    };
     root.onkeydown=e=>{
       if (e.altKey||e.metaKey||e.ctrlKey||/^(SELECT|INPUT)$/.test(e.target.tagName)) return;
       if (e.code==='Space') {e.preventDefault();if (!e.repeat) play()}
@@ -253,10 +330,22 @@
       }
     };
   }
-  I.compare=(a,record)=>{
-    if (!a.run) return;
+  function open(a,book) {
     if (!lanes) setup();
     app=a;
+    root.classList.toggle('book',book);
+    $('studyTitle').textContent=book?'试验册':'同步对照';
+    $('pairSelect').hidden=book;$('browseBook').hidden=!book;
+    $('wholePlot').checked=false;
+    root.showModal();root.scrollTop=0;
+  }
+  I.openBook=(a,id=a.id)=>{
+    open(a,true);
+    chapter(Object.hasOwn(I.notebook.pages,id)?id:'dive');
+  };
+  I.compare=(a,record)=>{
+    if (!a.run) return;
+    open(a,false);page=null;
     source={id:a.id,level:a.level,d:a.d,index:a.index,n:a.n,custom:a.custom,
       track:a.run.track,rule:a.rule,off:$('off').checked,safe:$('safe').checked};
     prior=a.records.filter(r=>I.dual.scene(source,r)&&(r===record||I.dual.different(source,r)));
@@ -267,7 +356,6 @@
     choice($('pairKind'),entries,chosen);
     choice($('changePart'),a.d.parts.map((p,i)=>[i,p.id+' · '+I.materials[p.material].label]),0);
     material();
-    root.showModal();root.scrollTop=0;
     start();
   };
 })();
