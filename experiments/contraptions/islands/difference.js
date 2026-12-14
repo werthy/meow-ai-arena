@@ -6,6 +6,28 @@
   const scene=(a,b)=>a.id===b.id&&a.level===b.level&&
     (a.id!=='studio'||same(a.track,b.track));
   const different=(a,b)=>a.off!==b.off||a.safe!==b.safe||!same(a.d,b.d);
+  // Compare other machines on this exact terrain. Retain the current switches
+  // when bringing a drawing from a different site. The shelf is read-only.
+  function candidates(source,shelf=[]) {
+    const items=[],id=source.id,custom=id==='studio';
+    const reference=custom?(source.track.goal==='hitch'?'ride':null):id;
+    if (reference) for (const [index,p] of I.presets[reference].entries()) {
+      const level=custom?0:source.level;
+      const d=I.example(reference,level,index),n=p.solutions[level+1];
+      const i=custom?(I.presets.studio||I.yard.catalog()).findIndex(s=>s.from===reference&&s.index===index):index;
+      if (i<0||same(d,source.d)) continue;
+      items.push({label:(custom?'搭车图纸':'参考做法')+' · '+p.title,
+        row:{...source,index:i,n,custom:false,d},reference:true});
+    }
+    for (const [i,item] of shelf.entries()) {
+      try {
+        I.validate(item.d);
+        if (!same(item.d,source.d)) items.push({label:'图纸柜 '+(i+1)+' · '+item.d.name,
+          row:{...source,custom:true,d:structuredClone(item.d)}});
+      } catch {}
+    }
+    return items;
+  }
   function data(a,b) {
     if (a.course!==b.course||a.level!==b.level||!same(a.track,b.track)||a.fps!==b.fps||a.ticks!==b.ticks) {
       throw Error('需在同一张地图、同一档条件下对照');
@@ -82,6 +104,6 @@
     }
     return {tracks,split,best:strongest(),early:strongest(split?.owner),extrema};
   }
-  I.dual={data,scene,different};
+  I.dual={data,scene,different,candidates};
   if (typeof module!=='undefined') module.exports=I;
 })();

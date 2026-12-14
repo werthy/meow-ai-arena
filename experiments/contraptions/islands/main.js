@@ -321,16 +321,19 @@
     const {id,level,index,n,d,custom,reference,rule}=app;
     memory.set(id,{id,level,index,n,d,custom,reference,rule,track:app.site.spec});
   }
-  function load(id,{carry=false,record=null}={}) {
+  function load(id,{carry=false,record=null,preview=''}={}) {
     if (id!=='studio'&&!Object.hasOwn(I.presets,id)) return;
     const previous=app.d;
     remember();
+    app.route=preview?'map/'+preview:id;
     const saved=memory.get(id);
     if (id==='studio') {
       record=record||saved||I.designer.resume(app.lastTrack);
       const site=I.yard.install(record.track||app.lastTrack.spec);
-      app.lastTrack={spec:site.spec,index:record.custom?-1:record.index,n:record.n};
-      if (!app.store('lastTrack')) notify('此浏览器未保存最近关卡，请下载关卡文件。');
+      if (!preview) {
+        app.lastTrack={spec:site.spec,index:record.custom?-1:record.index,n:record.n};
+        if (!app.store('lastTrack')) notify('此浏览器未保存最近关卡，请下载关卡文件。');
+      }
     }
     if (record) {
       const {level,index,n,d,custom,reference,rule,off,safe}=record;
@@ -343,8 +346,8 @@
       $('off').checked=false;$('safe').checked=false;
     }
     $('tip').hidden=true;
-    if (location.hash!=='#'+id) {
-      try {history.replaceState(null,'','#'+id)} catch {}
+    if (location.hash!=='#'+app.route) {
+      try {history.replaceState(null,'','#'+app.route)} catch {}
     }
     return prepare(false,true);
   }
@@ -405,6 +408,18 @@
   });
   function route(first=false) {
     const hash=location.hash.slice(1);
+    const template=hash.match(/^(map|pair)\/([a-z]+)$/);
+    if (template&&Object.hasOwn(I.yard.patterns,template[2])) {
+      const preview=template[2],pair=template[1]==='pair';
+      if ($('study').open) $('study').close();
+      const record=I.designer.pattern(preview,pair);
+      load('studio',{record,preview}).then(()=>{
+        if (app.route!=='map/'+preview||!app.run||!pair||document.querySelector('dialog[open]')) return;
+        I.compare(app,null,true);
+        try {history.replaceState(null,'','#pair/'+preview)} catch {}
+      });
+      return;
+    }
     const book=hash.startsWith('try/'),id=book?hash.slice(4):hash;
     if (!first&&!book&&id!=='studio'&&!Object.hasOwn(I.presets,id)) return;
     const target=id==='studio'||Object.hasOwn(I.presets,id)?id:'dive';

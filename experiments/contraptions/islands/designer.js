@@ -8,8 +8,12 @@
     id:'studio',track,index:Math.max(0,index),n:n??catalog[Math.max(0,index)].start,level:0,custom:!!d,
     d:d||I.sample(catalog[index].from,catalog[index].index,n),reference:false,rule:null,off:false,safe:false
   });
-  function pattern(key) {
+  function pattern(key,first=false) {
     const spec=Y.normalize(Y.patterns[key]()),[from,n,index=0]=Y.demos[key];
+    if (first&&spec.goal==='hitch') {
+      const i=catalog.findIndex(p=>p.from==='ride'&&p.index===0);
+      return snap(spec,i,catalog[i].solutions[1]);
+    }
     return snap(spec,catalog.findIndex(p=>p.from===from&&p.index===index),n);
   }
   function resume(saved) {
@@ -373,5 +377,5 @@
     dialog.showModal();dialog.scrollTop=0;render();
     observer.observe(canvas.parentElement);
   }
-  I.designer={open,resume};
+  I.designer={open,resume,pattern};
 })();

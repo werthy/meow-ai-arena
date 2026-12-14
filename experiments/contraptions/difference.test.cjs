@@ -71,3 +71,21 @@ test('a different custom map cannot be mistaken for a second run of this one',()
   b.track.sections[1].length++;
   assert.ok(!scene(a,b));
 });
+
+test('alternate drawings keep the course and both diagnostics, and never mutate a shelf entry',()=>{
+  const source={id:'ride',level:1,off:true,safe:true,rule:null,index:0,n:3.2,d:I.example('ride',1)};
+  const shelf=[null,{d:source.d},{d:I.example('split')}];
+  const list=I.dual.candidates(source,shelf);
+  assert.equal(list.length,2);
+  assert.ok(list.every(({row:r})=>r.off&&r.safe&&scene(source,r)));
+  assert.ok(list[0].reference&&list[0].row.index===1);
+  assert.deepEqual(list[0].row.d,I.example('ride',1,1));
+  list[1].row.d.parts[0].at[1]=95;
+  assert.deepEqual(shelf[2].d,I.example('split'));
+  const t={id:'studio',level:0,d:I.example('ride'),track:I.yard.patterns.express()};
+  const alt=I.dual.candidates(t);
+  assert.equal(alt.length,1);
+  assert.deepEqual(alt[0].row.d,I.example('ride',0,1));
+  assert.ok(scene(t,alt[0].row));
+  assert.equal(I.yard.catalog()[alt[0].row.index].title.split(' · ')[0],'跳跳信封');
+});

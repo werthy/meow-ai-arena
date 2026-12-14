@@ -206,8 +206,8 @@
         rule,powered:!other.off,unbreakable:other.safe});
       if (ticket!==epoch||!root.open) return;
       const note=other.why?other.why+'。':'';
-      $('compareRule').textContent=page?I.note(page.id,page.level):note+(reasons.length?'仅作材料实验，超出原限制。'+reasons.join('，')+'。':
-        '拖动任一镜头可以同步转向。')+'对照不会保存成绩或改变原图。';
+      $('compareRule').textContent=page?I.note(page.id,page.level):note+(reasons.length?'仅作练习，超出原限制。'+reasons.join('，')+'。':
+        source.track?.goal==='hitch'?I.note('studio'):'拖动任一镜头可以同步转向。')+'对照不会保存成绩或改变原图。';
       leftRun=initial;
       active=[source,other];
       for (const [i,s] of lanes.entries()) {
@@ -227,7 +227,7 @@
       choice($('pairMetric'),pair.tracks.map((s,i)=>[i,s.name]),pick);
       metricChanged(pick);
       $('findSplit').disabled=false;
-      $('pairInfo').textContent=page?'调滑杆会留在这一帧。试验册不会点亮关卡或替换你的机器。':'看同名零件、星标或货物，哪一处先相距 0.1 格。';
+      $('pairInfo').textContent=page?'调滑杆会留在这一帧。试验册不会点亮关卡或替换你的机器。':'看同名零件、星标、货物或邮车，哪一处先相距 0.1 格。';
       $('twinSeek').max=leftRun.ticks;
       $('studyBusy').hidden=true;$('trialTools').inert=false;
       draw(bookmark);stop();
@@ -320,8 +320,8 @@
     document.addEventListener('visibilitychange',()=>{if (root.open&&document.hidden) stop()});
     root.onclose=()=>{
       if (root.open) return;
-      if (page&&location.hash.startsWith('#try/')) {
-        try {history.replaceState(null,'','#'+app.id)} catch {}
+      if ((page&&location.hash.startsWith('#try/'))||location.hash.startsWith('#pair/')) {
+        try {history.replaceState(null,'','#'+app.route)} catch {}
       }
       epoch++;stop();pair=null;active=null;series=null;prior=[];leftRun=null;page=null;
     };
@@ -346,7 +346,7 @@
     open(a,true);
     chapter(Object.hasOwn(I.notebook.pages,id)?id:'dive');
   };
-  I.compare=(a,record)=>{
+  I.compare=(a,record,drawings=false)=>{
     if (!a.run) return;
     open(a,false);page=null;
     source={id:a.id,level:a.level,d:a.d,index:a.index,n:a.n,custom:a.custom,
@@ -354,7 +354,13 @@
     prior=a.records.filter(r=>I.dual.scene(source,r)&&(r===record||I.dual.different(source,r)));
     const entries=prior.map((r,i)=>[i,'试车 '+(a.records.length-a.records.indexOf(r))+' · '+summary(r)]);
     entries.unshift(['safe',source.safe?'恢复超载断裂':'打开防断'],['off',source.off?'恢复动力':'切断动力'],['stock','换一块材料']);
-    const chosen=record?prior.indexOf(record):prior.length?0:'safe';
+    const historySize=prior.length;
+    const extras=I.dual.candidates(source,a.shelf);
+    for (const {row,label} of extras) {
+      entries.push([prior.length,label]);prior.push(row);
+    }
+    const showOther=(drawings||(!historySize&&source.track?.goal==='hitch'))&&extras[0]?.reference;
+    const chosen=record?prior.indexOf(record):showOther?historySize:historySize?0:'safe';
     $('studySite').textContent=a.site.title+' · '+a.site.variants[a.level+1];
     choice($('pairKind'),entries,chosen);
     choice($('changePart'),a.d.parts.map((p,i)=>[i,p.id+' · '+I.materials[p.material].label]),0);
