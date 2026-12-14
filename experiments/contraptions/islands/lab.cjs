@@ -2,7 +2,11 @@
 const I=require('./atlas.js');
 require('./water.js');
 require('./air.js');
+require('./mill.js');
+require('./road.js');
 require('./plans.js');
 require('./boats.js');
 require('./fliers.js');
+require('./rigs.js');
+require('./rovers.js');
 module.exports=I;

@@ -9,6 +9,8 @@ test('each course starts empty, offers a real tuning problem and has a legal wor
     const {id,kit}=site;
     assert.equal(site.variants.length,3);
     assert.equal((await I.run(null,id,quick)).result.ok,false);
+    const dummy=I.plans.hull('闲置木块',kit.materials[0],0.5,0.25,0.5);
+    assert.equal((await I.run(dummy,id,quick)).result.ok,false,'idle block succeeds');
     assert.ok(I.presets[id].length);
     const start=I.sample(id);
     const result=await I.run(start,id,quick);
@@ -53,6 +55,40 @@ test('a one-degree change in cross-current can decide delivery',async()=>{
   const b=await I.run(I.sample('strait',0,-30),'strait',quick);
   assert.ok(!a.result.ok&&b.result.ok);
   assert.ok(Math.abs(b.result.offset)<0.3);
+});
+test('course restrictions work equally on imports and prebuilt drawings, and label all overrides',async()=>{
+  const d=I.example('lift'),rule=I.sites.lift.kit;
+  d.parts.forEach(p=>p.at[1]++);
+  d.links.forEach(l=>l.p[1]++);
+  assert.throws(()=>I.parse(JSON.stringify(d),rule),/初始高度/);
+  await assert.rejects(I.run(d,'lift'),/初始高度/);
+  assert.ok((await I.run(d,'lift',{...quick,free:true})).practice);
+  assert.ok((await I.run(d,'lift',{...quick,rule:{limits:{height:2}}})).practice);
+  await assert.rejects(I.run(I.example('turn'),'feet'),/轮对/);
+  await assert.rejects(I.run(I.example('hover'),'marble'),/风扇/);
+  assert.equal(I.validate(I.example('marble'),I.sites.marble.kit)>0,true);
+});
+test('the pressure plate needs actual contact at the exit, not just at the start',async()=>{
+  const a=await I.run(I.sample('plate'),'plate');
+  const b=await I.run(I.example('plate'),'plate');
+  assert.ok(a.meters.some(m=>m.down)&&!a.meters.at(-1).down);
+  assert.ok(!a.result.ok&&b.result.ok&&b.result.passed);
+  assert.ok(b.meters[b.events.find(e=>e.type==='win').tick].down);
+  assert.ok(b.events.find(e=>e.type==='release').step<b.result.step);
+});
+test('the shock limit belongs to the glass, not to the vehicle',async()=>{
+  const slow=await I.run(I.sample('glass'),'glass'),fast=await I.run(I.example('glass'),'glass');
+  assert.ok(slow.result.cracked&&!slow.result.ok);
+  assert.ok(fast.result.ok&&!fast.result.cracked);
+  assert.ok(slow.result.shock>fast.result.shock);
+  assert.equal(slow.events.filter(e=>e.type==='crack').length,1);
+  assert.ok(fast.meters.every(m=>!m.cracked));
+});
+test('a disintegrated ramp still has working collision surfaces',async()=>{
+  const r=await I.run(I.example('marble',1),'marble',{level:1});
+  assert.ok(r.result.ok);
+  assert.ok(r.result.breaks.every(n=>n>0&&n<r.result.step));
+  assert.ok(r.result.breaks[0]<r.events.find(e=>e.type==='point').step);
 });
 test('flight needs thrust, landing may lose both wings and replay order stays stable',async()=>{
   for (const id of ['hover','rings','land']) {

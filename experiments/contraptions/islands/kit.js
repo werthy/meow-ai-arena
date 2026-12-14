@@ -15,7 +15,7 @@
     axle:'轮对',steer:'差速轮',bolt:'栓接',pin:'转轴',spring:'弹簧',strut:'撑杆',rope:'绳索',
     winch:'卷扬',slider:'伸缩轨',release:'脱扣',fan:'风扇',wedge:'斜面',timer:'定时器',switch:'触发器'
   };
-  const limitLabels={boards:'梁板',wheels:'轮对',fans:'风扇',thrust:'总推力',mass:'总质量',motors:'动力件'};
+  const limitLabels={boards:'梁板',wheels:'轮对',fans:'风扇',thrust:'总推力',mass:'总质量',motors:'动力件',height:'初始高度'};
   const materialKeys=Object.keys(materials),toolKeys=Object.keys(tools);
   const fanMass=0.12,eps=1e-6;
   const fail=s=>{throw Error(s)};
@@ -126,8 +126,9 @@
     }
     const mass=parts.reduce((n,p)=>n+boardMass(p),0)+
       axles.reduce((n,a)=>n+2*base.wheelMass(a.radius),0)+fans.length*fanMass;
+    const height=Math.max(...parts.map(p=>p.at[1]+p.size[1]/2),...axles.map(a=>a.at[1]+a.radius));
     return {used:[...used],stock:[...stock],boards:parts.length,wheels:axles.length,
-      fans:fans.length,mass,motors,thrust};
+      fans:fans.length,mass,motors,thrust,height};
   }
 
   function kit({allow=toolKeys,materials:stock=materialKeys,limits={}}={}) {
