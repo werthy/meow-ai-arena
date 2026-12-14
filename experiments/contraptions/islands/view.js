@@ -260,6 +260,17 @@
       }
       for (const m of run.markers) {
         const [x,y,z]=m.at,[w,h,d]=m.size;
+        if (m.kind==='eye') {
+          const [px,py]=target(x,y,z),lit=meters[tick].lamps?.[m.name];
+          const c=lit?'#12ffe3':'#ffe16a';
+          circle(px,py,12,lit?'#00d8b857':'#ffc63138',ink,4);
+          circle(px,py,12,'transparent',c,2.2);
+          for (const s of [-1,1]) {
+            line([px+s*8,py],[px+s*15,py],ink,2);
+            line([px,py+s*8],[px,py+s*15],ink,2);
+          }
+          circle(px,py,lit?5.5:3.5,c,ink);
+        }
         if (m.kind==='signal'&&!(mode==='top'&&course==='pulse')) {
           const [px,py]=target(x,y,z),lit=meters[tick].lamps?.[m.name];
           const lost=(course==='home'&&meters[tick].miss);

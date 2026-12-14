@@ -382,3 +382,21 @@ button.danger{color:#af3215;background:#fff0de}
   #tableArea button{padding:3px 5px}
   #benchRule{font-size:12px}
 }
+
+@media(min-width:1080px){
+  .atlas .chart .island:last-child:nth-child(3n + 1){
+    display:grid;grid-column:1/-1;grid-template-columns:16% repeat(4,minmax(0,1fr));
+  }
+  .chart .island:last-child:nth-child(3n + 1) .intro{
+    grid-row:auto;flex-direction:row;text-align:left;gap:8px;
+  }
+  .chart .island:last-child:nth-child(3n + 1) .mapLong{display:none}
+  .chart .island:last-child:nth-child(3n + 1) .mapShort{display:block;font-size:12px}
+  .chart .island:last-child:nth-child(3n + 1) .postcard{width:43%;height:62px}
+  .chart .island:last-child:nth-child(3n + 1) .challenge{
+    border-top:none;border-left:1px solid var(--line);gap:6px;padding-inline:10px
+  }
+}
+@media(min-width:1080px) and (max-width:1250px){
+  .chart .island:last-child:nth-child(3n + 1) .challenge small{display:none}
+}

@@ -10,11 +10,12 @@ const fixed=x=>x.toFixed(2);
 const pct=x=>Math.round(x*100)+'%';
 const options={record:false};
 const probeIds=['dive','rings','plate','marble','ferry','feet','glass','split','relay','sail','canopy','airpost',
-  'balance','sort','tram','haul','viaduct','brake','ride','tow','skip','bow','pillow','brace'];
+  'balance','sort','tram','haul','viaduct','brake','ride','tow','skip','bow','pillow','brace',
+  'duet','weight','slip','gait'];
 
 function display(page,n) {
   const p=I.presets[page.id][page.index];
-  return p.choices?p.choices[n]:n+' '+p.unit;
+  return p.choices?p.choices[n]:(n+' '+p.unit).trim();
 }
 function info(page) {
   const {id,index,level}=page,s=I.sites[id],p=I.presets[id][index];
@@ -78,6 +79,21 @@ async function report() {
     pairs.push(['['+name+'](index.html#try/'+page.id+')',variable,x.label,t(x),y.label,t(y),x.broken.length+' / '+y.broken.length]);
   }
   table(lines,['场地','样机与变量','甲','甲用时','乙','乙用时','断开数 甲 / 乙'],pairs);
+  lines.push('## 联试题单','',
+    '在每个场地重建同一张图，不按场地改装。数字按题单顺序排列，表示首次达标的秒数。题单只统计通过数。','');
+  const sets=[];
+  for (const [key,s] of Object.entries(I.circuit.sets)) {
+    const spec=s.build();
+    for (const [tag,n] of [['初稿',s.dial.initial],['参考',s.dial.solution]]) {
+      const d=s.dial.drawing(n);
+      const r=await I.circuit.run(d,spec);
+      const times=r.rows.map(o=>o.result.ok?fixed(o.result.step/o.rate):'—');
+      const label=s.dial.choices?s.dial.choices[n]:n+s.dial.unit;
+      sets.push(['['+spec.name+'](index.html#set/'+key+')',tag+' · '+d.name,s.dial.label+' '+label,
+        r.passed+' / '+r.rows.length,times.join('、')]);
+    }
+  }
+  table(lines,['题单','图纸','设置','通过','逐题用时（秒）'],sets);
   lines.push('## 保持图纸不变，单独打开防断','',
     '防断忽略接头超载。主动脱扣和电机仍按原图运行。防断只用于诊断。','');
   const controls=[];

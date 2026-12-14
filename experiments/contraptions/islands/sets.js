@@ -55,6 +55,12 @@
       build:()=>make('三次低头',all('bow'),{limits:{boards:2,motors:2}}),
       dial:dial('bow',0,20,17),
       clue:'同一辆敲钟车，依次遇到三道更低的门。观察它钻门后抬头的速度。'
+    },
+    duet:{
+      build:()=>make('钟楼三层',all('duet'),{limits:{boards:3,motors:1,belts:1}}),
+      dial:{min:0,max:1,step:1,initial:0,solution:1,label:'报时方法',choices:['一根长针','两根短针'],
+        drawing:n=>n?I.sample('duet',0,1):I.sample('duet',1,2.18)},
+      clue:'两种装置都只有一台电机。一根大横针能一圈报两次，遇到不同高度的光点，还能保持这个优势吗？'
     }
   };
   for (const s of Object.values(sets)) {

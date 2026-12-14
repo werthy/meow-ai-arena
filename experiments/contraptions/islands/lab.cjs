@@ -19,6 +19,8 @@ require('./station.js');
 require('./porters.js');
 require('./garden.js');
 require('./jumpers.js');
+require('./loom.js');
+require('./spindles.js');
 require('./difference.js');
 require('./notebook.js');
 require('./parts-bin.js');

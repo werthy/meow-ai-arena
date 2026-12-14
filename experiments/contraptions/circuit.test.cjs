@@ -40,7 +40,7 @@ test('common kit keeps the lower quota, including zero, and explains field vs ex
 });
 
 test('each set accepts one unchanged machine across all its tasks, with no penalty for fracture',async t=>{
-  const first={post:4,net:2,crab:1,sea:0,walls:2,arch:2};
+  const first={post:4,net:2,crab:1,sea:0,walls:2,arch:2,duet:1};
   const previous=I.sites.studio;
   for (const [name,s] of Object.entries(C.sets)) await t.test(name,async()=>{
     const spec=s.build(),before=structuredClone(spec);

@@ -97,7 +97,28 @@
         cube(0x8ac265,3,-1.82,-14,55,1.65,11.4);
         for (let j=-10;j<=18;j++) tree(j*1.45,-1,-10-2*Math.cos(j*7),0.76+0.5*(1+Math.cos(4*j)),j+10);
         for (const x of [-12,-4,5,11,21]) islet(x,-15,-0.72+Math.cos(x),4,4.5);
-        if (region==='garden') {
+        if (region==='loom') {
+          for (const [i,x] of [-9,-0.5,8.5,17].entries()) {
+            const z=-14-i%2*2;
+            cube(0xf3ce85,x,0.18,z,5.2,2.6,2.5);
+            for (const s of [-1,1]) {
+              cube(navy,x+s*1.25,2,z,3.06,0.26,3.06,-s*0.48);
+              cube(0xa97645,x+s*1.82,0.12,z+1.28,0.28,2.56,0.23);
+              cube(ink,x+s*1.27,0.14,z+1.26,0.61,1.08,0.06);
+              for (const j of [-1,1]) cube(honey,x+s*1.27,0.14+j*0.23,z+1.31,0.51,0.38,0.08);
+            }
+            disc(null,navy,x,1.46,z+1.29,1.35,0.17);
+            disc(null,fog,x,1.46,z+1.42,1.12,0.14);
+            for (let j=0;j<12;j++) {
+              const a=j*pi/6;
+              cube(ink,x+0.46*Math.cos(a),1.46+0.46*Math.sin(a),z+1.51,0.12,0.044,0.05,a);
+            }
+            cube(red,x+0.1,1.6,z+1.54,0.41,0.075,0.047,0.95);
+            cube(navy,x-0.12,1.4,z+1.56,0.31,0.09,0.047,0.46);
+            cube(ink,x,-0.31,z+1.27,1.13,1.96,0.08);
+          }
+          balloon(4.6,4.8,-17,1.2);
+        } else if (region==='garden') {
           for (const x of [-8,0,9,18]) {
             const z=-14-Math.abs(x)%3;
             put(null,cyl,0xffdbac,x,0.1,z,3.22,2.3,3.22);

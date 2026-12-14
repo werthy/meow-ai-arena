@@ -10,7 +10,8 @@
     breeze:{title:'风筝岬',theme:'无桨飞行',color:'#9a501c',map:'系留、张帆与滑翔'},
     magnet:{title:'磁石坞',theme:'隔空操作',color:'#a43532',map:'悬浮、吸附与换极'},
     station:{title:'邮车谷',theme:'搭车旅行',color:'#946111',map:'架桥、停车与接驳'},
-    garden:{title:'弹簧园',theme:'弹性储能',color:'#ad3d67',map:'起跳、缓冲与支撑'}
+    garden:{title:'弹簧园',theme:'弹性储能',color:'#ad3d67',map:'起跳、缓冲与支撑'},
+    loom:{title:'织带坊',theme:'共用动力',color:'#315890',map:'传动、报时与打滑'}
   };
   const levels=[];
   const basic=['bolt','pin','spring','strut','wedge','rope'];

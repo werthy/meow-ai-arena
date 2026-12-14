@@ -228,12 +228,32 @@
         case 'chime':{
           const color=o.style==='finish'?red:gold;
           put(p,cyl,ink,0,0,0,w*0.43,d,w*0.43,0,Math.PI/2);
-          for (const s of [-1,0,1]) {
+          if (o.style==='single') {
+            put(p,cyl,ink,0,h*0.62,0,0.05,h*0.34,0.05);
+            box(p,red,0,h*0.87,0,w*0.72,0.11,0.12);
+          }
+          for (const s of o.style==='single'?[0]:[-1,0,1]) {
             put(p,k.bell,color,0,0,s*(d/2-0.22),w,h,w);
             put(p,ball,ink,0,-h*0.415,s*(d/2-0.22),0.17,0.17,0.17);
           }
           break;
         }
+        case 'brakePad':{
+          box(p,red,0,0,0,w,h,d);
+          for (const s of [-1,1]) {
+            box(p,ink,0,h*0.37*s,0,w*1.02,h*0.12,d*1.03);
+            box(p,cream,w*0.18*s,0,d/2+0.012,0.045,0.19,0.025,-0.48);
+          }
+          break;
+        }
+        case 'sleeper':
+          box(p,0xab632e,0,0,0,w,h,d);
+          box(p,0x86441d,0,h/2,0,w,0.012,d);
+          for (const s of [-1,1]) {
+            box(p,gold,s*(w*0.5-0.041),h/2+0.009,0,0.045,0.016,d);
+            for (const a of [-1,1]) put(p,cyl,ink,a*0.086,h/2+0.012,s*(d/2-0.21),0.077,0.03,0.077);
+          }
+          break;
         case 'bed':{
           box(p,0xe9c98c,0,0,0,w,h,d);
           for (let i=0;i<65;i++) {
