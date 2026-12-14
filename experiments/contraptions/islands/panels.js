@@ -27,13 +27,14 @@
     // Four small vector postcards for the chart. All paths and colours here
     // are fixed artwork and do not contain any user-supplied drawing names.
     const pictures={
+      breeze:'<path fill="#fffbea" d="M47 21 75 9l14 18-35 14Z"/><path fill="#dd5a38" d="m47 21 22 2-15 18ZM75 9l14 18-20-4Z"/><path stroke="#464263" stroke-width="1.7" fill="none" d="M47 21l42 6m-35 14L75 9M54 41C48 67 14 49 11 82"/><path fill="#177e86" d="m45 50 9-1-5 9Zm-24 7 8 7-11 4Z"/>',
       signal:'<path fill="#faf0cd" d="M18 45h28v28H18Zm46 0h28v28H64Z"/><path fill="#614581" d="M14 46v-5h36v5Zm46 0v-5h36v5Z"/><path stroke="#253e56" stroke-width="3" d="M32 40V14m46 26V14"/><g fill="#de5433"><path d="m17 27 30-10 2 6-30 10zm44-4 2-6 30 10-2 6Z"/></g><path stroke="#308084" stroke-width="6" d="M26 52v11m12-11v11m34-11v11m12-11v11"/>',
       sea:'<path fill="#fffbdf" d="M56 20h14l4 47H51Z"/><path stroke="#df5136" stroke-width="7" d="M54 37h18m-19 16h20"/><path fill="#24485d" d="M51 22h24v4H51zM57 13h12v9H57z"/><path fill="#e4583f" d="m51 14 12-9 12 9Z"/><rect x="60" y="15" width="6" height="6" fill="#ffd454"/><path fill="#1ca3b2" d="M0 68q12-8 24 0t24 0 24 0 24 0 24 0v20H0Z"/><path fill="#f9f7d5" d="M28 43v16H16Zm3 4v12h8Z"/><path fill="#325a75" d="M13 61h29l-4 5H17Z"/>',
       sky:'<path fill="#518aa1" d="M0 73l23-33 17 20 11-9 12 16 20-34 32 34v22H0Z"/><path fill="#f4fcff" d="m13 54 10-14 9 11-9-3zm61-6 9-15 11 14-12-6Z"/><ellipse fill="#e75737" cx="52" cy="27" rx="18" ry="21"/><ellipse fill="#fff1cd" cx="52" cy="27" rx="8" ry="21"/><path fill="#724f37" d="M46 49h12l-2 8h-8Z"/><path fill="#fff" d="M5 82a10 10 0 0 1 12-10q9-15 20-3 11 0 11 13h-43Z"/>',
       mill:'<path fill="#ffedbe" d="m43 38 20-9 13 42H36Z"/><path fill="#d75035" d="M35 39 55 14l22 25Z"/><path fill="#2a5266" d="M52 58h9v14h-9z"/><g transform="rotate(-31 55 34)" fill="#fff9ef" stroke="#9e5638" stroke-width="2"><path d="M55 34v-30h7v22h-7M55 34v30h-7V42h7M55 34h30v7H63v-7M55 34H25v-7h22v7"/></g><circle cx="55" cy="34" r="4" fill="#ab4829"/>',
       road:'<path fill="#f8e3bf" d="M16 85q55-16 29-26Q19 48 65 43 33 52 57 58q27 14-11 27Z"/><path stroke="#254553" stroke-width="3" d="M66 63V14"/><path fill="#fff" d="M68 15h30v20H68Z"/><path fill="#224459" d="M68 15h10v10H68Zm20 0h10v10H88ZM78 25h10v10H78Z"/><path fill="#197963" d="m16 57 10-26 10 26Zm58 15 12-27 13 27Z"/>'
     };
-    const colors={sea:'#9de2f4',sky:'#9bcef6',mill:'#ffdb97',road:'#bcddcd',signal:'#d6cbff'};
+    const colors={sea:'#9de2f4',sky:'#9bcef6',mill:'#ffdb97',road:'#bcddcd',signal:'#d6cbff',breeze:'#a8dadd'};
     const tag=el('div','postcard');
     tag.innerHTML='<svg viewBox="0 0 110 84" aria-hidden="true"><rect width="110" height="84" fill="'+colors[region]+'"/><circle cx="20" cy="18" r="11" fill="#fff0a3"/><path fill="#96c468" d="M0 57q28-10 55 0t55-5v32H0Z"/><path fill="#69a876" d="M0 75q31-16 58-4t55-6v20H0Z"/>'+pictures[region]+'</svg>';
     return tag;
@@ -96,7 +97,8 @@
       rope:'松弛时不会推开两端',winch:'缩短绳长，靠张力拉动另一端',slider:'沿两个接触面之间的法线向外伸出',
       release:'按条件一次性脱开，至少配定时器或触发器',fan:'在安装点施加随梁旋转的推力',
       wedge:'半体积的三角斜面',timer:'允许延时和限时运行',switch:'检测梁首次碰到场地、入水或脱离星标',
-      rhythm:'触发以后按节拍反转、往复或间歇运转'
+      rhythm:'触发以后按节拍反转、往复或间歇运转',
+      sail:'方梁最大面或斜坡的斜面受风。平放也能缓降',gas:'每立方格提供相当于 0.6 质量的浮力，可带绳系留'
     };
     body.append(el('h3','','材料'),material,el('h3','','零件与接法'),tools,
       el('h3','','配额上限'),budgets,error);
@@ -256,7 +258,8 @@
       ['怎么控制','达标后再播一秒会暂停，点「续播」看余下时间。拖动画面转向，滚轮缩放。点事件回看前半秒。空格切换播放，方向键左右逐帧，按住 Shift 每次跳半秒。Esc 退出放大。'],
       ['装配和触发','坐标 X 向右、Y 向上、Z 靠近镜头。风扇 0° 向上，90° 向右，偏航角转向近侧。可检测指定梁第一次接触场地或货物、入水、失去与星标的全部连接。'],
       ['节拍器','触发一次后开始计时，可以换向一次，交替正反转，或转一拍停一拍。滑轨会回缩，卷扬可以放绳，风扇也能反推。已经脱离的动力件会继续工作。'],
-      ['这是一套玩具物理','每次用新世界，每秒固定 180 步，回放每秒采样 60 帧。水按局部排水量施力。风扇随安装梁转向，不模拟真实机翼。装饰、风扇叶片和绳子本身没有碰撞体。'],
+      ['风帆和气囊','在梁板上选迎风附件。风帆受相对气流垂直于帆面的推力。气囊每立方格能托 0.60 质量，先扣去骨架，再算载荷。两者不耗电，失去连接后仍起作用。风向箭头表示场地风，打开受力会显示每一件的合力。'],
+      ['这是一套玩具物理','每次用新世界，每秒固定 180 步，回放每秒采样 60 帧。水按局部排水量施力。风扇随安装梁转向。布面按四点估算压力，帆之间互不挡风。气囊碰撞仍按方盒算。装饰、风扇叶片和绳子本身没有碰撞体。'],
       ['本地存档','图纸柜和达标小点保存在当前浏览器。部分浏览器会隔离不同离线文件的存档。重要图纸记得下载 JSON。试车记录和未保存的改装只在本页有效。']
     ]) {
       body.append(el('h3','',title));say(body,note);

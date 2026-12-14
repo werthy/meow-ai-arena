@@ -39,7 +39,7 @@
     return {type,length,...modules[type].label&&{value}};
   }
   function newTrack(name,surface,goal,sections=[],options={}) {
-    return {format,name,surface,goal,sections,seconds:10,bell:2.4,current:0,drift:0,
+    return {format,name,surface,goal,sections,seconds:10,bell:2.4,current:0,drift:0,breeze:0,
       hold:false,kit:I.kit(),...options};
   }
   const fail=msg=>{throw Error(msg)};
@@ -50,7 +50,7 @@
   const valid=(x,min,max)=>Number.isFinite(x)&&x>=min&&x<=max;
   const key=(s,dict)=>typeof s==='string'&&Object.hasOwn(dict,s);
   function normalize(spec) {
-    fields(spec,['format','name','surface','goal','sections','seconds','bell','current','drift','hold','kit']);
+    fields(spec,['format','name','surface','goal','sections','seconds','bell','current','drift','breeze','hold','kit']);
     if (spec.format!==format) fail('需要奇械群岛关卡文件');
     if (typeof spec.name!=='string'||!spec.name.trim()||spec.name.length>20) fail('关卡名为 1 到 20 字');
     if (!key(spec.surface,defaults)||!key(spec.goal,goals)) fail('不认识的地形或任务');
@@ -58,6 +58,8 @@
     if (typeof spec.hold!=='boolean') fail('压板模式错误');
     if (!valid(spec.bell,0.45,7)) fail('终铃高度应为 0.45 至 7 格');
     if (!valid(spec.current,-2,2)||!valid(spec.drift,-2,2)) fail('水流限于 -2 至 2');
+    const breeze=spec.breeze===undefined?0:spec.breeze;
+    if (!valid(breeze,-9,9)) fail('场地风速限于 -9 至 9');
     if (!Array.isArray(spec.sections)||spec.sections.length>6) fail('中间最多拼接六段');
     const sections=spec.sections.map((s,i)=>{
       fields(s,['type','length','value']);
@@ -73,7 +75,7 @@
     fields(spec.kit,['allow','materials','limits']);
     if (!Array.isArray(spec.kit.allow)||!Array.isArray(spec.kit.materials)||!spec.kit.limits||
       spec.kit.allow.length>I.toolKeys.length||spec.kit.materials.length>I.materialKeys.length) fail('零件表不完整');
-    return {...spec,sections,kit:I.kit(spec.kit),name:spec.name.trim()};
+    return {...spec,breeze,sections,kit:I.kit(spec.kit),name:spec.name.trim()};
   }
   function parse(raw) {
     if (typeof raw!=='string'||raw.length>24000) fail('关卡文件上限为 24000 个字符');
@@ -93,6 +95,7 @@
       (s.type==='bell'?'碰响':s.type==='ring'?'穿过':'潜过')+'第 '+(s.id+1)+' 段的'+
       ({bell:'黄铃',ring:'圆环',sluice:'水闸'})[s.type]).join('、'));
     if (gated) tasks.push(spec.hold?'达标时仍要压住起点地砖':'压一次起点地砖，闸门就会保持开启');
+    if (spec.breeze) tasks.push('场地风向'+(spec.breeze>0?'右':'左')+'，风速 '+Math.abs(spec.breeze)+' 格/秒，只对风帆和气囊生效');
     const note=goals[spec.goal][1]+(spec.goal==='chime'?'（高 '+spec.bell+' 格）':'')+'。'+
       (tasks.length?tasks.join('。')+'。':'')+'终点在 '+line+' 格，限时 '+spec.seconds+' 秒。';
     return {segments,line,end:x,water,gated,conditions,note};
@@ -100,7 +103,8 @@
   function build(e,spec,layout) {
     const {segments,line,end,gated,conditions,water}=layout;
     const {goal}=spec;
-    const once=entered(e),completed=new Set(),touches=[],gates=[],bridges=[],fans=[];
+    if (spec.breeze) e.wind=[spec.breeze,0,0];
+    const once=entered(e),completed=new Set(),touches=[],gates=[],bridges=[],fans=[],obstacles=[];
     const cargo=['ship','unload'].includes(goal)?e.load(0,1.2):null;
     let switchPad=null,pressed=false,latched=false,slide=0,prev=centre(e.main);
     if (water) I.basin(e,-10,line+18,0,spec.current,spec.drift,-5,16);
@@ -112,7 +116,13 @@
     for (const {type,start,end:to,length:L,value:m,id,at:x} of segments) {
       if (!water&&!['seesaw','lift','gap'].includes(type)) e.floor(start,to);
       e.mark('segment',[x,0,0],[L,0,0],{id,type});
-      const board=(kind,z,y,w,h,d,opts)=>e.item(kind,[x,y,z],[w,h,d],opts);
+      const board=(kind,z,y,w,h,d,opts)=>{
+        const item=e.item(kind,[x,y,z],[w,h,d],opts);
+        if (['gate','bar','swing','raft','step','bridge'].includes(kind)) {
+          obstacles.push({id,item,title:modules[type].title});
+        }
+        return item;
+      };
       switch (type) {
         case 'step':board('step',0,m/2,0.55,m,12,{fixed:true});break;
         case 'beam':board('bar',0,m+0.27,0.59,0.54,12,{fixed:true});break;
@@ -204,6 +214,9 @@
           once('off',spec.hold&&latched&&!pressed,'起点开关熄灭');
         }
         const p=centre(e.main);
+        for (const {id,item,title} of obstacles) {
+          once('touch'+id,e.touched(item),'第 '+(id+1)+' 段 · 接触'+title);
+        }
         for (const {id,bell} of touches) checkpoint(id,e.touched(bell),'黄铃响起');
         for (const s of conditions) if (s.type!=='bell'&&prev.x<s.at&&p.x>=s.at) {
           const q=(s.at-prev.x)/(p.x-prev.x);

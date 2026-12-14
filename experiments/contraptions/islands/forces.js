@@ -111,6 +111,51 @@
       }
     };
   }
+  // Four sample patches per cloth. The normal component of relative airflow
+  // pushes the panel. A tilted panel can trade height for horizontal motion,
+  // while the pressure in still air always opposes normal velocity.
+  function airLoad(o,e,dt) {
+    const {part,b}=o,gas=part.rig==='gas';
+    const q=new Q(),normal=new V(),pos=new V(),rel=new V(),at=new V(),imp=new V();
+    const force=new V(),moment=new V(),lever=new V();
+    const {n,u,v,area}=I.face(part);
+    const patches=[];
+    for (const a of [-0.25,0.25]) for (const z of [-0.25,0.25]) {
+      patches.push(new V(...u).multiplyScalar(a).addScaledVector(new V(...v),z));
+    }
+    const lift=gas?I.liftOf(part)*9.81*dt:0;
+    const size=(gas?0.085:0.42)*area*dt/patches.length;
+    const still=[0,0,0];
+    o.aero=new V();
+    return ()=>{
+      const dry=1-o.wet;
+      o.aero.set(0,0,0);
+      if (dry<=0) return;
+      pos.copy(b.translation());q.copy(b.rotation());
+      normal.set(...n).applyQuaternion(q);
+      const centre=b.worldCom(),wind=e.wind||still;
+      force.set(0,lift*dry,0);moment.set(0,0,0);
+      for (const local of patches) {
+        at.copy(local).applyQuaternion(q).add(pos);
+        rel.set(...wind).sub(b.velocityAtPoint(at));
+        // The effective-mass denominator keeps a light, fast moving corner
+        // from being accelerated past the local flow in one solver step.
+        const speed=rel.length();
+        if (speed<1e-6) continue;
+        if (gas) imp.copy(rel).multiplyScalar(1/speed);
+        else imp.copy(normal);
+        const a=size*speed*dry;
+        const pressure=rel.dot(imp)*a/(1+patches.length*a*compliance(b,at,imp));
+        imp.multiplyScalar(pressure);
+        force.add(imp);
+        moment.add(lever.copy(at).sub(centre).cross(imp));
+      }
+      b.applyImpulse(force,true);
+      b.applyTorqueImpulse(moment,true);
+      o.aero.copy(force).multiplyScalar(1/dt);
+    };
+  }
+
   // Each controller has a single rising edge. A contact observed on this
   // physics step starts its clock on the next one. No per-course conditionals.
   function clock(control,rate) {
@@ -137,6 +182,6 @@
       return phase%2===0?1:pattern==='cycle'?-1:0;
     };
   }
-  Object.assign(I,{fanDrive,nozzle,cord,buoyancy,clock,command});
+  Object.assign(I,{fanDrive,nozzle,cord,buoyancy,airLoad,clock,command});
   if (typeof module!=='undefined') module.exports=I;
 })();

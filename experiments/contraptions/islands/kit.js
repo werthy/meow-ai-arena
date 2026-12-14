@@ -13,9 +13,11 @@
   };
   const tools={
     axle:'轮对',steer:'差速轮',bolt:'栓接',pin:'转轴',spring:'弹簧',strut:'撑杆',rope:'绳索',
-    winch:'卷扬',slider:'伸缩轨',release:'脱扣',fan:'风扇',wedge:'斜面',timer:'定时器',switch:'触发器',rhythm:'节拍器'
+    winch:'卷扬',slider:'伸缩轨',release:'脱扣',fan:'风扇',wedge:'斜面',timer:'定时器',switch:'触发器',rhythm:'节拍器',
+    sail:'风帆',gas:'气囊'
   };
-  const limitLabels={boards:'梁板',wheels:'轮对',fans:'风扇',thrust:'总推力',mass:'总质量',motors:'动力件',height:'初始高度'};
+  const limitLabels={boards:'梁板',wheels:'轮对',fans:'风扇',thrust:'总推力',mass:'总质量',motors:'动力件',
+    height:'初始高度',cloth:'帆面积',lift:'气囊浮力'};
   const materialKeys=Object.keys(materials),toolKeys=Object.keys(tools);
   const fanMass=0.12,eps=1e-6;
   const fail=s=>{throw Error(s)};
@@ -33,6 +35,20 @@
   }
   const volume=p=>p.size[0]*p.size[1]*p.size[2]*(shapeOf(p)==='box'?1:0.5);
   const boardMass=p=>volume(p)*materials[p.material].density;
+  const liftOf=p=>volume(p)*0.6;
+  // Box sails use the largest face. A sloped sail uses its inclined face.
+  function face(p) {
+    const [x,y,z]=p.size;
+    if (shapeOf(p)!=='box') {
+      const length=Math.hypot(x,y),s=p.shape==='rise'?1:-1;
+      return {area:length*z,n:[-s*y/length,x/length,0],u:[x,s*y,0],v:[0,0,z],name:'斜面'};
+    }
+    const i=p.size.indexOf(Math.min(x,y,z));
+    const unit=(k,w)=>[0,1,2].map(j=>j===k?w:0);
+    const a=(i+1)%3,b=(i+2)%3;
+    return {area:p.size[a]*p.size[b],n:unit(i,1),u:unit(a,p.size[a]),v:unit(b,p.size[b]),
+      name:['竖帆 · 吃左右风','平帆 · 托住下落','侧帆 · 吃前后风'][i]};
+  }
   const linkKinds=['bolt','pin','spring','strut','rope','winch','slider','release'];
   const ties=['strut','spring','rope','winch'];
   function fields(o,keys) {
@@ -48,7 +64,7 @@
     if (!Array.isArray(parts)||!Array.isArray(links)||!Array.isArray(axles)||!Array.isArray(fans)||
         parts.length>24||links.length>42||axles.length>6||fans.length>6) fail('上限为 24 块梁、42 个接头、6 对轮、6 台风扇');
     const byId=new Map(),used=new Set(),stock=new Set();
-    let motors=0,thrust=0;
+    let motors=0,thrust=0,cloth=0,lift=0;
     function trigger(c) {
       if (c===undefined) return;
       fields(c,['type','sensor','delay','duration','pattern','beat']);
@@ -69,10 +85,15 @@
     }
 
     const projection=parts.map(a=>{
-      fields(a,['id','at','size','material','shape']);
+      fields(a,['id','at','size','material','shape','rig']);
       if (typeof a.material!=='string'||!Object.hasOwn(materials,a.material)) fail('请选择工坊提供的材料');
       if (a.shape!==undefined&&!['box','rise','fall'].includes(a.shape)) fail('梁形只能是方梁、右高坡或左高坡');
       if (shapeOf(a)!=='box') used.add('wedge');
+      if (a.rig!==undefined) {
+        if (!['sail','gas'].includes(a.rig)) fail('梁板附件只支持风帆或气囊');
+        if (a.rig==='gas'&&shapeOf(a)!=='box') fail('气囊需要方梁');
+        used.add(a.rig);
+      }
       stock.add(a.material);
       byId.set(a.id,a);
       return {id:a.id,at:a.at,size:a.size,material:'pine'};
@@ -115,6 +136,10 @@
       return ties.includes(kind)?{a,b,p,q,kind:'strut'}:{a,b,p,kind:'bolt'};
     });
     base.validate({name:d.name,parts:projection,links:joints,axles:ax});
+    for (const a of parts) {
+      if (a.rig==='sail') cloth+=face(a).area;
+      if (a.rig==='gas') lift+=liftOf(a);
+    }
     for (const l of links) {
       if (!solid(l.p,byId.get(l.a))||!solid(l.q||l.p,byId.get(l.b))) fail('连接点不能落在斜面的空缺处');
     }
@@ -136,7 +161,7 @@
       axles.reduce((n,a)=>n+2*base.wheelMass(a.radius),0)+fans.length*fanMass;
     const height=Math.max(...parts.map(p=>p.at[1]+p.size[1]/2),...axles.map(a=>a.at[1]+a.radius));
     return {used:[...used],stock:[...stock],boards:parts.length,wheels:axles.length,
-      fans:fans.length,mass,motors,thrust,height};
+      fans:fans.length,mass,motors,thrust,height,cloth,lift};
   }
 
   function kit({allow=toolKeys,materials:stock=materialKeys,limits={}}={}) {
@@ -173,7 +198,7 @@
     return d;
   }
   const api={...base,classic:base,stock,materials,tools,toolKeys,materialKeys,limitLabels,
-    fanMass,solid,volume,boardMass,sub,length,shapeOf,linkKinds,ties,inspect,kit,violations,validate,parse};
+    fanMass,solid,volume,boardMass,liftOf,face,sub,length,shapeOf,linkKinds,ties,inspect,kit,violations,validate,parse};
   if (node) module.exports=api;
   else globalThis.Workshop=api;
 })();

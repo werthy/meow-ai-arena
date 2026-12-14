@@ -217,6 +217,8 @@
       const map=state.map,box=$('goalSettings'),l=Y.describe(map);
       box.replaceChildren();
       range(box,'时限（秒）','seconds',map,4,20,1);
+      range(box,'帆风 X','breeze',map,-9,9,0.25);
+      box.lastChild.title='单位为格每秒。正数从左往右吹，只推风帆和气囊。';
       if (map.goal==='chime') range(box,'终铃高度','bell',map,0.45,7);
       if (l.water) {
         range(box,'水流 X','current',map,-2,2,0.1);

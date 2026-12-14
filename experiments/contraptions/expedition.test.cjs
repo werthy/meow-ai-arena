@@ -18,9 +18,17 @@ test('each course starts empty, offers a real tuning problem and has a legal wor
     assert.equal(result.practice,false);
     for (const [i,o] of I.presets[id].entries()) {
       const label=id+' '+o.title;
-      for (const n of [o.min,o.max,o.start]) I.validate(I.sample(id,i,n),kit);
+      const count=Math.round((o.max-o.min)/o.step);
+      assert.ok(count>0&&count<10000&&Math.abs(o.min+count*o.step-o.max)<1e-6,label);
       for (const level of [-1,0,1]) {
         const key=label+' '+level;
+        assert.deepEqual(I.sample(id,i,o.start,level),I.sample(id,i,o.start),key+' changes the drawing on its own');
+        // Check every selectable notch, including changes in shape and material.
+        for (let j=0;j<=count;j++) I.validate(I.sample(id,i,+(o.min+j*o.step).toFixed(5),level),kit);
+        for (const value of [o.start,o.solutions[level+1]]) {
+          const j=(value-o.min)/o.step;
+          assert.ok(j>=-1e-6&&j<=count+1e-6&&Math.abs(j-Math.round(j))<1e-6,key+' cannot be dialled in');
+        }
         const d=I.example(id,level,i),before=JSON.stringify(d);
         const r=await I.run(I.parse(before,kit),id,{...quick,level});
         assert.equal(r.result.ok,true,key);

@@ -153,7 +153,15 @@
         ui.value.textContent=signal<0?'反转':signal?'开':'关';
       };
     });
-    cards=[...joints,...powered];
+    const lift=r.rigs.map((id,i)=>{
+      const p=app.d.parts[id],ui=card(I.tools[p.rig]+' · '+p.id,null);
+      return t=>{
+        const a=(t*r.rigs.length+i)*3;
+        ui.value.textContent='X '+r.pressure[a].toFixed(2)+' · Y '+r.pressure[a+1].toFixed(2)+' · Z '+r.pressure[a+2].toFixed(2);
+        ui.row.classList.toggle('on',r.pressure[a+1]>I.boardMass(p)*9.81);
+      };
+    });
+    cards=[...joints,...powered,...lift];
     if (!cards.length) $('channels').append(el('small','','单块梁没有接头和动力件。虚线显示最近 3 秒的运动轨迹。'));
   }
   function inspect(t) {
@@ -237,7 +245,8 @@
     if (reference&&!custom) samples[index][1]+=' · 参考';
     choice($('machine'),samples,custom?-1:index);
     const info=I.inspect(d);
-    $('minidata').textContent=info.boards+' 块梁　'+info.motors+' 个动力件　总质量 '+info.mass.toFixed(2);
+    $('minidata').textContent=info.boards+' 块梁　'+info.motors+' 个动力件　总质量 '+info.mass.toFixed(2)+
+      (info.cloth?'　帆面积 '+format(info.cloth):'')+(info.lift?'　气囊可托 '+format(info.lift):'');
     $('quick').hidden=custom;
     if (!custom) {
       const k=$('knob');

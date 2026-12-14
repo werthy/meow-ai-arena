@@ -193,11 +193,27 @@
       menu('材质',I.materialKeys.map(k=>[k,I.materials[k].label+' · '+I.stock.descriptions[k][0]+
         (stock.materials.includes(k)?'':'（本关无）'),!stock.materials.includes(k)]),p.material,m=>{p.material=m});
       if (can('wedge')||I.shapeOf(p)!=='box') menu('梁形',labels(D.shapes).map(([id,name])=>
-        [id,name,id!=='box'&&!can('wedge')]),I.shapeOf(p),v=>{
+        [id,name,id!=='box'&&(!can('wedge')||p.rig==='gas')]),I.shapeOf(p),v=>{
         p.shape=v;
         for (const f of d.fans||[]) if (f.on===p.id) f.p=D.limit(p,f.p);
         for (const a of d.axles) if (a.on===p.id) a.at=D.limit(p,a.at);
       });
+      if (can('sail')||can('gas')||p.rig) {
+        menu('迎风附件',[['none','不安装'],['sail','风帆',!can('sail')],
+          ['gas','气囊 · 只装方梁',!can('gas')||I.shapeOf(p)!=='box']],p.rig||'none',v=>{
+          if (v==='none') delete p.rig;
+          else p.rig=v;
+        });
+        if (p.rig==='gas') {
+          const cap=I.liftOf(p),net=cap-I.boardMass(p);
+          note('每立方格托起 0.60 质量。此气囊能托 '+format(cap)+'，扣掉骨架'+
+            (net>0?'还可托 '+format(net):'还缺 '+format(-net))+'。留意铁锚和挂载件的重量。');
+        }
+        if (p.rig==='sail') {
+          const f=I.face(p);
+          note(f.name+' · 面积 '+format(f.area)+' 平方格。方梁取最大面，斜坡取斜面。风帆也会减慢下落。');
+        }
+      }
       const m=I.materials[p.material],small=el('div','material');
       const cap=el('div','row');
       cap.append(I.panels.swatch(p.material),el('b','',m.label+' · '+I.boardMass(p).toFixed(2)+' 质量'),

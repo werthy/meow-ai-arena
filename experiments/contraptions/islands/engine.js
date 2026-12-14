@@ -303,9 +303,12 @@
       const judge=site.build(E);
       const moving=E.all.filter(o=>!o.fixed&&!o.kinematic);
       const water=E.water?moving.map(o=>I.buoyancy(o,E.water,dt)):[];
+      const rigs=moving.filter(o=>o.part?.rig);
+      const air=rigs.map(o=>I.airLoad(o,E,dt));
       const ticks=E.seconds*fps,stride=E.all.length*7,n=d?.links.length||0,k=mech.drives.length;
       const samples=(stride,C=Float32Array)=>record?new C((ticks+1)*stride):null;
       const frames=samples(stride),loads=samples(n),lengths=samples(n),signals=samples(k,Int8Array);
+      const pressure=rigs.length?samples(rigs.length*3):null;
       const meters=[],main=E.main?.b;
       let far=-Infinity,high=-Infinity,wet=0,lean=0;
       function snap(tick) {
@@ -322,6 +325,7 @@
           if (j.rest!==undefined) lengths[tick*n+j.index]=j.rest;
         }
         mech.drives.forEach((o,i)=>{signals[tick*k+i]=+o.active});
+        rigs.forEach((o,i)=>o.aero.toArray(pressure,(tick*rigs.length+i)*3));
         const reading=judge.meter?.()||{};
         if (E.water) reading.sea=E.water.y;
         meters.push(reading);
@@ -331,6 +335,7 @@
         E.index=step;
         judge.before?.();
         for (const apply of water) apply();
+        for (const apply of air) apply();
         mech.update();
         if (mech.hooks) w.step(q,mech.hooks);
         else w.step();
@@ -346,8 +351,9 @@
       for (const j of mech.mounts) peaks[j.index]=round(j.peak*(j.factor??1));
       const result={ok:E.won!==null,step:E.won,far:main?round(far):null,high:main?round(high):null,
         lean:round(lean*180/Math.PI),wet:round(wet),breaks:mech.broken,peaks,...judge.result?.()};
-      const shapes=E.all.map(({b,c,...o})=>o);
+      const shapes=E.all.map(({b,c,aero,...o})=>o);
       return {design:d,course:id,rate,fps,ticks,stride,frames,loads,lengths,signals,meters,shapes,
+        rigs:rigs.map(o=>o.id),pressure,
         markers:E.markers,water:E.water,wind:E.wind,level,events:E.events,mass:round(mass),result,track:site.spec,
         drives:mech.drives.map(({type,index,name})=>({type,index,name})),
         practice:!!site.practice||free||!!rule||!powered||unbreakable};

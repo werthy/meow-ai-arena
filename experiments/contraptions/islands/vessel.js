@@ -17,6 +17,46 @@
       const sloped=I.shapeOf(a)!=='box';
       const beam=o.id===0;
       const min=Math.min(w,h);
+      if (a.rig==='gas') {
+        // A quilted cover follows the dimensions of the underlying box.
+        put(p,k.pillow,0xe36644,0,0,0,w,h,z);
+        put(p,k.pillow,cream,0,0,0,w*0.63,h*1.008,z*1.015);
+        put(p,k.pillow,0xffb537,0,0,0,w*0.3,h*1.016,z*1.031);
+        for (const s of [-1,1]) {
+          const x=s*w*0.24;
+          box(p,ink,x,0,0,Math.min(0.047,w*0.064),h*0.975,z*0.98);
+          for (const j of [-1,1]) {
+            box(p,paint,x,-h*0.29,j*z*0.498,Math.min(w*0.13,0.21),Math.min(h*0.28,0.12),0.055);
+            disc(p,ink,x,-h*0.29,j*z*0.537,Math.min(h*0.12,0.045),0.044);
+          }
+        }
+        box(p,edge,0,-h*0.49,0,w*0.6,0.034,z*0.62);
+        return;
+      }
+      if (a.rig==='sail') {
+        const {n}=I.face(a);
+        if (sloped) {
+          const dir=a.shape==='rise'?1:-1,angle=Math.atan2(h,w)*dir,length=Math.hypot(w,h);
+          const patch=0.024;
+          for (const j of [-2,-1,0,1,2]) {
+            box(p,j%2?orange:cream,j*w/5+n[0]*patch,j*dir*h/5+n[1]*patch,0,
+              length/5,0.031,z+0.047,angle);
+          }
+        } else {
+          for (const j of [-2,-1,0,1,2]) {
+            const cloth=j%2?orange:cream;
+            for (const sign of [-1,1]) {
+              if (n[0]) box(p,cloth,sign*(w/2+0.01),j*h/5,0,0.032,h/5,z+0.016);
+              if (n[1]) box(p,cloth,j*w/5,sign*(h/2+0.01),0,w/5,0.032,z+0.016);
+              if (n[2]) box(p,cloth,j*w/5,0,sign*(z/2+0.05),w/5,h,0.027);
+            }
+            if (n[0]||n[1]) for (const sign of [-1,1]) {
+              box(p,cloth,n[0]?0:j*w/5,n[0]?j*h/5:0,sign*(z/2+0.044),
+                n[0]?w*0.69:w/5,n[0]?h/5:h*0.69,0.018);
+            }
+          }
+        }
+      }
       if (sloped) {
         const direction=a.shape==='rise'?1:-1;
         const full=Math.hypot(w,h);

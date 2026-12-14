@@ -8,6 +8,12 @@
     g.computeVertexNormals();
     return g;
   }
+  function cushion() {
+    const g=new T.SphereGeometry(0.5,28,20),p=g.attributes.position;
+    const corner=v=>Math.sign(v)*0.5*Math.pow(Math.abs(2*v),0.48);
+    for (let i=0;i<p.count;i++) p.setXYZ(i,corner(p.getX(i)),corner(p.getY(i)),corner(p.getZ(i)));
+    g.computeVertexNormals();return g;
+  }
   function view(canvas,overlay,lane=0,changed=()=>{}) {
     const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
     const ratio=()=>Math.min(1.65,devicePixelRatio||1);
@@ -50,7 +56,7 @@
     }
     const box=(p,...args)=>put(p,cube,...args);
     const disc=(p,c,x,y,z,w,d)=>put(p,cyl,c,x,y,z,w,d,w,0,pi/2);
-    const kit={put,box,disc,cyl,poly,ball,cone,bell,tri};
+    const kit={put,box,disc,cyl,poly,ball,cone,bell,tri,pillow:cushion()};
     function clear() {
       for (const {mesh} of groups.values()) if (mesh) {
         scene.remove(mesh);mesh.dispose();
@@ -176,6 +182,22 @@
       ctx.clearRect(0,0,width,height);
       ctx.lineJoin='round';ctx.lineCap='round';
       const {course,water,meters}=run;
+      if (run.wind) {
+        const speed=run.wind[0],t=(tick*0.025*speed)%7;
+        for (let j=0;j<8;j++) {
+          const x=(j%4-1)*7+t,y=3.4+Math.floor(j/4)*2.1+0.65*Math.cos(5*j);
+          arrow(target(x,y,-2.2),target(x+Math.sign(speed)*1.2,y,-2.2),'#ffffffa8');
+        }
+        tag(63,height>290?73:53,'风 '+Math.abs(speed)+' 格/秒 '+(speed>0?'→':'←'),'#29618a');
+      }
+      if (inspect&&tick>0) for (const [i,id] of run.rigs.entries()) {
+        const offset=(tick*run.rigs.length+i)*3;
+        const impulse=new T.Vector3().fromArray(run.pressure,offset);
+        if (impulse.length()<0.015) continue;
+        const p=poses[id].position,q=p.clone().add(impulse.setLength(0.64+Math.min(1.65,impulse.length()*0.11)));
+        const from=project(p),to=project(q);
+        arrow(from,to,ink,5);arrow(from,to,'#f5ee7c',2.8);
+      }
       if (water&&(water.current||water.drift)) {
         for (let i=0;i<5;i++) {
           const t=(tick/103+i*2.51)%4.6;
@@ -221,7 +243,7 @@
         }
         if (m.kind==='buoys'&&mode!=='top') {
           const [px,py]=target(x,y+0.9,z);
-          tag(px,py-14,course==='raft'?x+' 格':'邮门');
+          tag(px,py-14,course==='raft'||course==='sail'?x+' 格':'邮门');
         }
       }
       if (course==='dive'&&mode!=='top') {

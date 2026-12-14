@@ -5,7 +5,7 @@
   function horizon(k,run) {
     const {put,box,poly,ball,cyl,cone,bell,disc}=k;
     const site=I.sites[run.course],region=site.region||(run.water?'sea':'mill');
-    const sea=region==='sea',sky=region==='sky',mill=region==='mill';
+    const sea=region==='sea'||!!run.water,sky=region==='sky'||region==='breeze',mill=region==='mill';
     const ticks=[];
     const level=sea?-0.2:sky?-5.6:-1.3;
     const round=(color,x,y,z,w,h,d)=>put(null,poly,color,x,y,z,w,h,d);

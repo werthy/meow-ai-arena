@@ -153,7 +153,7 @@ canvas:active{cursor:grabbing}
 #events .win{background:#d4f5e7;border-color:#96d8c2;color:#005f51}
 #events .near{box-shadow:0 0 0 2px #106b62}
 #channels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:9px;margin-top:12px}
-#channels>div{background:#f2f4f0;padding:9px 13px;border-radius:10px;min-width:0;font-size:13px}
+#channels>div{background:#f2f4f0;padding:9px 13px;border-radius:10px;min-width:0;font-size:13px;flex-wrap:wrap}
 #channels>div.hot{background:#fff0d1}
 #channels>div.broken{background:#ffe7d9;color:var(--red)}
 #channels>div.on{background:#cdf4e6;color:#035747}

@@ -11,6 +11,8 @@ require('./rigs.js');
 require('./rovers.js');
 require('./signal.js');
 require('./automata.js');
+require('./breeze.js');
+require('./kites.js');
 require('./difference.js');
 require('./yard.js');
 require('./patterns.js');
