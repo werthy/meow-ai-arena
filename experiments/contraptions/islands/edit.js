@@ -312,7 +312,13 @@
       axle.disabled=!can('axle');fan.disabled=!can('fan');
       if (axle.disabled) axle.title='本关没有轮对';
       if (fan.disabled) fan.title='本关没有风扇';
-      main.append(axle,fan);
+      const join=button('组合件',()=>I.join(app,d,p,(design,index)=>insert(()=>{
+        d=design;return ['parts',index];
+      })),'','cubes');
+      join.id='join';
+      join.disabled=!available.length;
+      join.title=available.length?'从机构箱、自己的图纸或当前草图取出一组零件':'本关没有接头';
+      main.append(join,axle,fan);
       drop(add,'',[[2,'上面'],[-2,'下面'],[1,'右端'],[-1,'左端'],[3,'近侧'],[-3,'远侧']],
         tray.face,n=>{tray.face=+n},'加装位置');
       drop(add,'',labels(D.kindNames).filter(([k])=>k!=='slope'||can('wedge')),

@@ -15,6 +15,7 @@ require('./breeze.js');
 require('./kites.js');
 require('./difference.js');
 require('./notebook.js');
+require('./parts-bin.js');
 require('./yard.js');
 require('./patterns.js');
 module.exports=I;
