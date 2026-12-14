@@ -14,6 +14,7 @@
   const app=I.app={
     id:'dive',level:0,index:0,n:0,d:null,custom:false,reference:false,rule:null,inspect:false,epoch:0,
     run:null,playing:false,tick:0,seen:0,records:[],solved:read('solved',{}),shelf:read('shelf',[]),
+    lastTrack:read('lastTrack',{}),tracks:read('tracks',[]),
     get site(){return I.sites[this.id]},
     get kit(){return this.rule||this.site.kit},
     get preset(){return I.presets[this.id][this.index]},
@@ -71,7 +72,7 @@
     if (!attempt) {
       attempt={id:app.id,level:app.level,d:structuredClone(app.d),index:app.index,n:app.n,
         custom:app.custom,reference:app.reference,rule:app.rule,off:$('off').checked,safe:$('safe').checked,
-        ok:false,seen:0,practice:r.practice,events:[]};
+        ok:false,seen:0,practice:r.practice,events:[],track:r.track};
       app.records.unshift(attempt);
       if (app.records.length>24) app.records.pop();
     }
@@ -194,7 +195,7 @@
     scroll=requestAnimationFrame(animate);
   }
   function showStamps() {
-    $('earned').hidden=!Object.hasOwn(app.solved,app.key);
+    $('earned').hidden=!!app.site.practice||!Object.hasOwn(app.solved,app.key);
     for (const [i,node] of [...$('variants').children].entries()) {
       node.classList.toggle('done',Object.hasOwn(app.solved,app.id+'.'+(i-1)));
       pressed(node,i-1===app.level);
@@ -207,7 +208,11 @@
   }
   function controls() {
     const {site,index,custom,d,id,n,preset,reference}=app;
-    label($('mapName'),'map',I.regions[site.region].title+'　/　'+pad(site.number));
+    const built=!!site.custom;
+    label($('mapName'),built?'cubes':'map',built?'自制关 · 编辑':I.regions[site.region].title+'　/　'+pad(site.number));
+    for (const key of ['variants','prev','next']) $(key).hidden=built;
+    $('studio').classList.toggle('openMap',built);
+    $('atlas').classList.toggle('openMap',!built);
     $('title').textContent=site.title;document.title=site.title+' · 奇械群岛';
     $('variants').replaceChildren(...site.variants.map((name,i)=>button(name,()=>{
       if (i-1===app.level) return;
@@ -229,9 +234,8 @@
       k.min=preset.min;k.max=preset.max;k.step=preset.step;k.value=n;
       $('what').textContent=preset.label;knob(n);
     }
-    $('example').textContent=reference?'参考思路':'查看参考做法';
-    $('example').prepend(I.ui.icon('note'));
-    $('practice').hidden=!(app.rule||$('off').checked||$('safe').checked);
+    label($('example'),built?'edit':'note',built?'继续改关':reference?'参考思路':'查看参考做法');
+    $('practice').hidden=!(site.practice||app.rule||$('off').checked||$('safe').checked);
     $('hint').setAttribute('aria-expanded',String(!$('tip').hidden));
   }
   async function prepare(autoplay=false,reset=false) {
@@ -284,13 +288,19 @@
   function remember() {
     if (!app.d) return;
     const {id,level,index,n,d,custom,reference,rule}=app;
-    memory.set(id,{id,level,index,n,d,custom,reference,rule});
+    memory.set(id,{id,level,index,n,d,custom,reference,rule,track:app.site.spec});
   }
   function load(id,{carry=false,record=null}={}) {
-    if (!Object.hasOwn(I.presets,id)) return;
+    if (id!=='studio'&&!Object.hasOwn(I.presets,id)) return;
     const previous=app.d;
     remember();
     const saved=memory.get(id);
+    if (id==='studio') {
+      record=record||saved||I.designer.resume(app.lastTrack);
+      const site=I.yard.install(record.track||app.lastTrack.spec);
+      app.lastTrack={spec:site.spec,index:record.custom?-1:record.index,n:record.n};
+      if (!app.store('lastTrack')) notify('此浏览器未保存最近关卡，请下载关卡文件。');
+    }
     if (record) {
       const {level,index,n,d,custom,reference,rule,off,safe}=record;
       Object.assign(app,{id,level,index,n,d,custom,reference,rule});
@@ -343,10 +353,12 @@
     $('hint').setAttribute('aria-expanded',String(!$('tip').hidden));
   };
   $('edit').onclick=()=>editor(false);$('blank').onclick=()=>editor(true);
-  for (const id of ['help','atlas','archive','limits','lab','keep','example','recall']) {
+  for (const id of ['help','atlas','archive','limits','lab','keep','recall']) {
     $(id).onclick=()=>{pause();I.panels[id](app)};
   }
-  $('mapName').onclick=$('atlas').onclick;
+  $('studio').onclick=()=>{pause();I.designer.open(app)};
+  $('example').onclick=()=>{pause();app.site.custom?I.designer.open(app):I.panels.example(app)};
+  $('mapName').onclick=()=>app.site.custom?$('studio').click():$('atlas').click();
   window.addEventListener('keydown',e=>{
     if (document.querySelector('dialog[open]')||e.altKey||e.metaKey||e.ctrlKey) return;
     if (e.key==='Escape') enlarge(false);
@@ -362,5 +374,5 @@
   document.addEventListener('visibilitychange',()=>{if (document.hidden) pause()});
   Object.assign(app,{load,use,prepare,select,pause,seek,lens});
   const first=location.hash.slice(1);
-  load(Object.hasOwn(I.presets,first)?first:'dive');
+  load(first==='studio'||Object.hasOwn(I.presets,first)?first:'dive');
 })();

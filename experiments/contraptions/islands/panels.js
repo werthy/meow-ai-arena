@@ -82,9 +82,10 @@
       a.select(a.index,n,true,true);
     },'teal','play'));
   }
-  function limits(a) {
+  function limits(a,onApply) {
     const {body,foot,close}=sheet('零件表 · '+a.site.title,'limits');
-    say(body,'勾选本次能用的零件，数字留空表示只受装配区和引擎上限约束。应用自定规则会进入练习，图纸导入和试跑都会检查这些限制。');
+    say(body,'勾选本次能用的零件，数字留空表示只受装配区和引擎上限约束。'+
+      (onApply?'这些限制会写进关卡文件。点「全部开放」可以清空配额。':'应用自定规则会进入练习，图纸导入和试跑都会检查这些限制。'));
     const material=el('div','choices'),tools=el('div','choices'),budgets=el('div','budgets');
     const error=el('p','alert'),rule={allow:{},materials:{},limits:{}};
     const info=I.inspect(a.d);
@@ -113,7 +114,12 @@
       }
       return I.kit({allow:selected('allow'),materials:selected('materials'),limits});
     };
-    const apply=button('应用到练习',()=>{a.rule=readKit();close();a.prepare()},'teal','ok');
+    const apply=button(onApply?'写入关卡':'应用到练习',()=>{
+      const kit=readKit();
+      close();
+      if (onApply) onApply(kit);
+      else {a.rule=kit;a.prepare()}
+    },'teal','ok');
     function refresh() {
       try {
         const kit=readKit(),reasons=I.violations(info,kit);
@@ -139,7 +145,7 @@
       rule.limits[id]=input;budgets.append(node);
     }
     body.oninput=refresh;
-    foot.append(button('恢复本关',()=>{a.rule=null;close();a.prepare()}),
+    foot.append(onApply?button('取消',close):button('恢复本关',()=>{a.rule=null;close();a.prepare()}),
       button('全部开放',()=>set(I.kit())),el('span','filler'),apply);
     set(a.kit);
   }
@@ -154,7 +160,7 @@
       try {
         const d={...initial,name:name.value.trim()};
         I.validate(d);
-        a.shelf.unshift({id:a.id,level:a.level,at:Date.now(),d:structuredClone(d)});
+        a.shelf.unshift({id:a.id,level:a.level,site:a.site.title,at:Date.now(),d:structuredClone(d)});
         if (!a.store('shelf')) {
           a.shelf.shift();
           throw Error('浏览器没有可用空间。可以用下方按钮下载图纸。');
@@ -180,7 +186,7 @@
           I.validate(d);
           const entry=el('section','saved'),desc=el('div'),actions=el('div','row');
           const when=new Date(item.at).toLocaleString('zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
-          desc.append(el('strong','',d.name),el('small','',(I.sites[item.id]?.title||'自绘')+' · '+d.parts.length+' 块梁 · '+when));
+          desc.append(el('strong','',d.name),el('small','',(item.site||I.sites[item.id]?.title||'自绘')+' · '+d.parts.length+' 块梁 · '+when));
           const erase=button('移除',()=>{
             const accept=button('确认移除此副本',()=>{
               a.shelf.splice(i,1);
@@ -218,7 +224,7 @@
     if (!a.records.length) say(body,'按试跑后，这里会留下图纸和已经看到的事件。','guide');
     for (const r of a.records) {
       const row=el('section','saved'),info=el('div');
-      const site=I.sites[r.id],latest=r.events.at(-1);
+      const site=r.track?I.yard.compile(r.track):I.sites[r.id],latest=r.events.at(-1);
       const cond=[site.title,site.variants[r.level+1],r.safe?'防断':'',r.off?'断电':'',r.rule?'自定':''].filter(Boolean);
       const s=I.presets[r.id][r.index],n=s.choices?s.choices[r.n]:format(r.n)+s.unit;
       info.append(el('strong','',r.d.name+(r.custom?'':' · '+s.label+' '+n)),el('small','',cond.join(' / ')),
@@ -235,6 +241,7 @@
     say(body,'每关的起步样机都有一处可以先调。试跑前先猜猜它会在哪里出问题。看过一遍，再试另一种做法。','guide');
     for (const [title,note] of [
       ['地图与图纸','地图里有 16 关，每关 3 档。切换条件会保留当前机器。每个亮点代表这一档在原规则下达标过，参考做法也可以点亮它。'],
+      ['自己造关','从陆地或水面出发，可以拼接六段，选择终点任务并限定零件。点开底图就能试用配套机器。自制关只练习，下载的关卡文件只含题目，图纸要单独保存。'],
       ['金星在哪里','第一块梁带有星标。按题面判断星标、货物或金球的位置。散架不扣分，主动脱扣和超载断裂都会恢复两块梁之间的碰撞。'],
       ['观察受力','打开「看受力」，虚线追踪星标或货物最近 3 秒的轨迹。点编号查看接头。100% 是平滑后的超载阈值，转轴、轮轴和伸缩轨没有这个阈值。'],
       ['试试因果','防断只忽略超载，定时脱扣依然有效。断电让轮轴自由转动，关闭风扇、卷扬、伸缩驱动和脱扣。改变这些开关或自定零件表时只练习。'],

@@ -7,6 +7,7 @@
 <title>奇械群岛 · 机械建造实验室</title>
 <link rel="stylesheet" href="islands.css">
 <link rel="stylesheet" href="edit.css">
+<link rel="stylesheet" href="designer.css">
 
 </head>
 <body>
@@ -22,6 +23,7 @@
     </div>
     <nav aria-label="工具">
       <button id="atlas" data-i="map" class="openMap">关卡地图</button>
+      <button id="studio" data-i="cubes">造关</button>
       <button id="lab" data-i="lab">材料台</button>
       <button id="archive" data-i="shelf">图纸柜</button>
     </nav>
@@ -138,6 +140,7 @@
 <dialog id="sheet" class="modal"></dialog>
 <dialog id="editor"></dialog>
 <dialog id="materials" class="modal"></dialog>
+<dialog id="designer" aria-labelledby="yardHeading"></dialog>
 <script src="../../demolition/street3d/kit.min.js"></script>
 <script src="../workshop/joints.js"></script>
 <script src="../workshop/blueprint.js"></script>
@@ -162,6 +165,8 @@
 <script src="fliers.js"></script>
 <script src="rigs.js"></script>
 <script src="rovers.js"></script>
+<script src="yard.js"></script>
+<script src="patterns.js"></script>
 <script src="vessel.js"></script>
 <script src="horizon.js"></script>
 <script src="scenery.js"></script>
@@ -172,6 +177,8 @@
 <script src="../workshop/drawing.js"></script>
 <script src="desk.js"></script>
 <script src="edit.js"></script>
+<script src="map-sketch.js"></script>
+<script src="designer.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

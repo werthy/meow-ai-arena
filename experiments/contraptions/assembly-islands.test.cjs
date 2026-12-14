@@ -9,6 +9,7 @@ test('the self-contained islands build has no network assets and carries both li
   const html=islands();
   assert.ok(html.includes('奇械群岛'));
   assert.ok(html.includes('I.openLab=')&&html.includes('I.edit=')&&html.includes('I.view='));
+  assert.ok(html.includes('I.designer=')&&html.includes('Y.sketch=')&&html.includes('islands-track-1'));
   assert.ok(html.includes('Apache License')&&html.includes('three.js'));
   assert.doesNotMatch(html,/<script\s+src=|<link\s+rel="stylesheet"/i);
   assert.equal((html.match(/<script>/g)||[]).length,(html.match(/<\/script>/g)||[]).length);
