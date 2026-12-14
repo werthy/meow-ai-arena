@@ -95,3 +95,42 @@ test('B01 photo finish reads actual replay frames and does not round a miss into
     }
   }
 });
+
+test('seat preview and unapproved API invocations cannot start a model call',async()=>{
+  const {plan,play}=require('./workshop/blind/seat.cjs');
+  const api=['--seat','deepseek','--model','deepseek-flash'];
+  const cli=['--seat','kimi','--model','kimi-code/example'];
+  const never=()=>assert.fail('unexpected call');
+  assert.deepEqual(await play(plan(api),never,never),[]);
+  assert.deepEqual(await play(plan(cli),never,never),[]);
+  assert.throws(()=>plan([...api,'--run']),/未授权/);
+  assert.throws(()=>plan([...cli,'--allow-paid']),/订阅/);
+  assert.throws(()=>plan([...api,'--attempts','4']));
+  assert.throws(()=>plan([...cli,'--base-url','https://example.org']));
+  assert.ok(plan([...api,'--run','--allow-paid']).paid);
+});
+
+test('a fresh seat can replay the two real Kimi replies locally without extra hints',async()=>{
+  const {plan,play}=require('./workshop/blind/seat.cjs');
+  const {k1,k2}=require('./workshop/blind/entries.js');
+  const {createHash}=require('node:crypto');
+  const {blind}=require('./workshop/blind/record.json');
+  const spec=plan(['--seat','kimi','--model','kimi-code/test','--run']);
+  const files={},questions=[],replies=[k1,k2];
+  const scores=await play(spec,(_,question)=>{
+    questions.push(createHash('sha256').update(question).digest('hex'));
+    return '• '+JSON.stringify(replies.shift());
+  },(file,content)=>files[file]=content);
+  assert.deepEqual(questions,[blind.k1.request,blind.k2.request]);
+  assert.deepEqual(scores.map(s=>s.ok),[false,true]);
+  assert.deepEqual(Object.keys(files),['1.txt','1.json','2.txt','2.json']);
+  // JS distinguishes -0 from 0 in memory. JSON uses 0 for both.
+  assert.equal(files['2.json'],JSON.stringify(scores[1],null,2)+'\n');
+  assert.equal(JSON.parse(files['2.json']).fingerprint,blind.k2.fingerprint);
+  let requests=0;
+  const invalid=await play(spec,()=>{requests++;return 'bad json'},()=>{});
+  assert.equal(requests,3);
+  assert.ok(invalid.every(s=>!s.valid));
+  await assert.rejects(play(spec,()=>{requests++;throw Error('quota')},()=>{}),/quota/);
+  assert.equal(requests,4);
+});

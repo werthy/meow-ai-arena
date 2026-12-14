@@ -2,6 +2,8 @@
 
 **2026-12-15 · [四席盲造 B01](workshop/index.html#blind)**　Codex 三席和 Kimi 一席只看同一道文字题。先看五张原稿，再试两组赛后改装。[赛制和构想](workshop/IDEAS.md) · [盲造复盘](workshop/blind/RESULTS.md) · [裁判说明](workshop/blind/README.md)。
 
+想让别的模型单独作答，先看 [Windows 用户级模型入口](models/README.md) 和 [B01 单席试跑](workshop/blind/README.md#再开一个独立席位)。看回放和核验原图不需要账号。
+
 **新试验 · [奇械工坊](workshop/index.html)**　从梁板开始自由装配，试试断杆、翻车、木脚爬楼和不用电的灯架。[改装说明](workshop/README.md) · [四关复盘](workshop/RESULTS.md)。原版金球十场仍可单独打开。两版图纸不通用。
 
 2026-12-14 · 双击 [金球试车场](index.html) 即可离线观看。使用支持 WebGL 2 和 WebAssembly 的浏览器。手工样机和程序选出的改装车在本机分别模拟，当前还没有独立 AI 交卷。
