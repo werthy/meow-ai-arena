@@ -78,9 +78,17 @@
       if (j>=0) {matches.set(i,j);taken.add(j)}
     }
     for (const [i,l] of a.design.links.entries()) {
-      if (l.kind==='pin'||l.kind==='slider') continue;
       const j=matches.get(i);
       if (j===undefined) continue;
+      if (l.kind==='pin'||l.kind==='slider') {
+        if (l.belt&&l.belt.from===b.design.links[j].belt?.from) {
+          const read=(r,id,channel)=>t=>r.transfers[(t*r.belts.length+r.belts.indexOf(id))*4+channel];
+          for (const [k,title] of ['黄轮转速','蓝轮转速','传递扭矩','正在打滑'].entries()) {
+            add('带 '+(i+1)+' · '+title,k<2?' rad/s':'',read(a,i,k),read(b,j,k),'belt',null,[i,j]);
+          }
+        }
+        continue;
+      }
       if (l.kind==='shock') {
         const amount=(r,k)=>t=>Math.max(0,r.design.links[k].travel-r.lengths[t*r.design.links.length+k]);
         add('弹簧轨 '+(i+1)+' · 压缩量',' 格',amount(a,i),amount(b,j),'compression',null,[i,j]);

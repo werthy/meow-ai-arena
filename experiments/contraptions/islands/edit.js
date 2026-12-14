@@ -114,6 +114,7 @@
       }
       const view=drag?plan.view:fit?{...I.planFrame(d,top),zoom}:null;
       plan=I.plan(canvas,d,active,top,view);
+      if (!top) I.beltArt.sketch(canvas,d,active,plan);
     }
     function select(type,i) {
       active=[type,i];$('settings').scrollTop=0;refresh();
@@ -294,7 +295,25 @@
       if (o.q) point('挂点 B',o,'q');
       const k=o.kind;
       if (k==='pin') {
-        number('转速',o,'speed',-6,6,0.1);
+        if (can('belt')||o.belt) {
+          const others=d.links.filter(l=>l!==o&&l.kind==='pin'&&l.a===o.a);
+          if (others.length||o.belt) {
+            const entries=[['','独立转轴'],...others.map(l=>[l.b,'由 '+l.b+' 带动',!can('belt')])];
+            menu('传动带',entries,o.belt?.from||'',v=>{
+              if (!v) {delete o.belt;return}
+              o.belt={ratio:1,torque:4,...o.belt,from:v};
+              o.speed=0;delete o.control;
+            });
+          } else note('在「'+o.a+'」上再接另一根转轴，就能用传动带把它们连起来。');
+          if (o.belt) {
+            const b=o.belt;
+            menu('绕法',[['1','平行 · 同向'],['-1','交叉 · 反向']],Math.sign(b.ratio),v=>{b.ratio=+v*Math.abs(b.ratio)});
+            values('转速倍数',[Math.abs(b.ratio)],(_,v)=>{b.ratio=v*Math.sign(b.ratio)},{min:0.25,max:4,step:0.05});
+            number('扭矩上限',b,'torque',0.05,32,0.05);
+            note('黄轮带蓝轮，倍数按蓝轮相对黄轮的转速算。卡住一头会牵住另一头。扭矩上限小，带子容易打滑。断电后仍能双向传力。');
+          }
+        }
+        if (!o.belt) number('转速',o,'speed',-6,6,0.1);
         sw('限制摆动角度',!!o.limits,on=>{o.limits=on?[-1.57,1.57]:null});
         if (o.limits) values('范围 rad',o.limits,(j,v)=>{o.limits[j]=v},
           {min:-3.12,max:3.12,step:0.01,names:['最小','最大']});
@@ -313,7 +332,7 @@
         number('阻尼',o,'damping',0,40,0.1);
         note('初始推力 '+format(o.stiffness*o.travel)+'，储能 '+format(I.stored(o))+'。刚度越高越难压，阻尼越大越难快速伸缩。行程翻倍，储能会变成四倍。');
       }
-      if (['pin','winch','slider','release'].includes(k)) controller(o,k==='release');
+      if (!o.belt&&['pin','winch','slider','release'].includes(k)) controller(o,k==='release');
     }
     function fillSettings() {
       const [type,i]=active,b=chosen();

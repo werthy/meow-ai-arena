@@ -94,3 +94,16 @@ test('copying, clipping, renaming, splitting or removing a belt source preserves
   D.convert(b,0,'bolt',I.kit());
   assert.equal(I.inspect(b).belts,0);
 });
+
+test('two editable arms share a single motor, with velocity and torque traces in the notebook',async()=>{
+  const {d}=I.combine.combine(I.desk.blank(),I.pieces.belt.d);
+  assert.equal(I.inspect(d).belts,1);
+  assert.equal(I.inspect(d).motors,1);
+  const a=await I.run(d,'rig'),b=await I.run(d,'rig',{powered:false});
+  const trace=I.dual.data(a,b).tracks.filter(s=>s.kind==='belt');
+  assert.equal(trace.length,4);
+  for (const [i,s] of trace.entries()) for (const tick of [0,1,120,a.ticks]) {
+    assert.equal(s.left(tick),a.transfers[tick*4+i]);
+    assert.equal(s.right(tick),b.transfers[tick*4+i]);
+  }
+});

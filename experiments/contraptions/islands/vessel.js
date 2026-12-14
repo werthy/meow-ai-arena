@@ -119,6 +119,7 @@
       }
     }
     const links=I.models({...k,plank},run,poses,lane);
+    I.beltArt.mount(k,run,poses,update);
     function line(p,a,b) {
       temp.subVectors(b,a);
       p.position.lerpVectors(a,b,0.5);

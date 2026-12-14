@@ -62,8 +62,9 @@
     function sketch() {
       if (!preview||!src.isConnected||!$('sheet').open) return;
       for (const [i,c] of canvas.entries()) {
-        I.plan(c,preview,['parts',output?.index??preview.parts.findIndex(p=>p.id===stem.value)],
-          !!i,I.planFrame(preview,!!i));
+        const active=['parts',output?.index??preview.parts.findIndex(p=>p.id===stem.value)];
+        const plan=I.plan(c,preview,active,!!i,I.planFrame(preview,!!i));
+        if (!i) I.beltArt.sketch(c,preview,active,plan);
       }
     }
     function render() {

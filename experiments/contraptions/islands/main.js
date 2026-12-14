@@ -140,6 +140,14 @@
       const effect=r.events.find(o=>o.link===i);
       return t=>{
         const x=r.loads[t*r.design.links.length+i];
+        if (l.belt) {
+          const k=(t*r.belts.length+r.belts.indexOf(i))*4;
+          const hit=!!r.transfers[k+3];
+          ui.row.classList.toggle('hot',hit);
+          ui.value.textContent=(hit?'打滑 · ':'')+'黄 '+r.transfers[k].toFixed(2)+' → 蓝 '+r.transfers[k+1].toFixed(2)+
+            ' rad/s　扭矩 '+Math.abs(r.transfers[k+2]).toFixed(2)+' / '+l.belt.torque;
+          return;
+        }
         ui.row.classList.toggle('broken',x<0);
         ui.row.classList.toggle('hot',x>0.8);
         ui.value.textContent=x<0?(effect?.type==='release'?'已脱扣':'已断开'):

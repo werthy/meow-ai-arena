@@ -63,6 +63,13 @@
     single('弹簧腿',1.6,0.21,1.1,'pine',0.355),single('脚底板',1.7,0.24,1.15,'cork')
   ],[{a:'脚底板',b:'弹簧腿',kind:'shock',p:[0,0.25,0],travel:1,stiffness:56,damping:1}]);
 
+  offer('belt',2,'黄轮带蓝轮反向转。选中第二根转轴，把交叉传动带改成平行，或调转速倍数。',[
+    single('双轴皮带架',3,0.54,0.6,'beech'),part('黄轮臂',[-0.87,0.28,0.42],[1.42,0.23,0.24],'pine'),
+    part('蓝轮臂',[0.87,0.28,0.42],[1.18,0.23,0.24],'pine')
+  ],[
+    {a:'双轴皮带架',b:'黄轮臂',kind:'pin',p:[-0.87,0.28,0.3],speed:2,limits:null},
+    {a:'双轴皮带架',b:'蓝轮臂',kind:'pin',p:[0.87,0.28,0.3],speed:0,limits:null,belt:{from:'黄轮臂',ratio:-1.5,torque:4}}
+  ]);
   I.pieces=pieces;
   if (typeof module!=='undefined') module.exports=I;
 })();
