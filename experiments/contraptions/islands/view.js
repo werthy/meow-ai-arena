@@ -66,14 +66,14 @@
     function load(next,reset=true) {
       clear();
       run=next;
-      sites=I.sites[run.course];
+      sites=run.scene||I.sites[run.course];
       if (reset) orient('wide');
       poses=run.shapes.map(()=>new T.Object3D());
       focus=run.shapes.find(o=>o.style!=='stack'&&['package','orb','glass','courier'].includes(o.kind))?.id??0;
       if (run.course==='relay'&&run.design) focus=run.shapes.filter(o=>o.kind==='beam')
         .reduce((best,o)=>o.at[0]>best.at[0]?o:best).id;
       ship=I.vessel(kit,run,poses,lane);
-      set=I.scenery(kit,run,poses);
+      set=run.preview?I.worktop.floor(kit):I.scenery(kit,run,poses);
       for (const g of groups.values()) {
         const mesh=g.mesh=new T.InstancedMesh(g.geometry,finish[g.style],g.entries.length);
         mesh.frustumCulled=false;
@@ -107,6 +107,7 @@
     }
     function orient(view) {
       mode=view;scale=1;
+      if (run.preview) {yaw=0.57;pitch=0.43;return}
       yaw=view==='top'||view==='side'?0:run.course==='rings'?-0.5:sites.region==='sky'?0.29:0.145;
       pitch=view==='top'?pi/2-0.004:view==='side'?0.027:sites.angle??(run.water?0.166:0.247);
     }
@@ -115,6 +116,15 @@
       const [cx,cy,span]=sites.view;
       let x=cx,y=cy,z=sites.focusZ||0,w=span,h=span*0.48;
       if (sites.height) h=sites.height;
+      if (run.preview) {
+        const [dx,dy,dz]=run.preview.readings.span;
+        const a=Math.abs(Math.sin(yaw)),b=Math.abs(Math.cos(yaw));
+        const depth=dx*a+dz*b;
+        w=Math.max(3.4,dx*b+dz*a+0.92+depth*0.24);
+        h=Math.max(2.45,dy*Math.cos(pitch)+depth*Math.abs(Math.sin(pitch))+0.92+depth*0.21);
+        // Lift the machine off the inspection mat when looking up at it.
+        for (const g of groups.values()) if (g.fixed) g.mesh.visible=pitch>=0;
+      }
       if (['hover','well','lift','marble','tide','bounce','float','strain','slide','dive'].includes(run.course)) {
         h=({hover:9.7,well:7.4,lift:8.1,marble:10.7,tide:8.7,bounce:5.5,float:8.6,strain:3.7,slide:4.1,dive:12.1})[run.course];
       }
@@ -216,9 +226,14 @@
         ctx.fillText(sign>0?'+':sign<0?'−':'铁',x,y+0.6);
       }
     }
+    let targets=[];
     function hud() {
       ctx.clearRect(0,0,width,height);
       ctx.lineJoin='round';ctx.lineCap='round';
+      if (run.preview) {
+        targets=I.worktop.paint(run,ship,{ctx,width,height,target,project,tag,circle,line,arrow});
+        return;
+      }
       const {course,water,meters}=run;
       if (run.wind) {
         const speed=run.wind[0],t=(tick*0.025*speed)%7;
@@ -394,12 +409,22 @@
     });
     canvas.addEventListener('pointermove',e=>{
       if (!grab||e.pointerId!==grab.id) return;
-      yaw=clamp(grab.yaw-(e.clientX-grab.x)*0.0065,-1.38,1.38);
-      pitch=clamp(grab.pitch+(e.clientY-grab.y)*0.0065,0.02,pi/2-0.003);
+      const angle=grab.yaw-(e.clientX-grab.x)*0.0065;
+      yaw=run.preview?angle:clamp(angle,-1.38,1.38);
+      pitch=clamp(grab.pitch+(e.clientY-grab.y)*0.0065,run.preview?-pi/2+0.003:0.02,pi/2-0.003);
       if (mode!=='follow') mode='wide';
       changed(mode);draw();
     });
     canvas.addEventListener('pointerup',e=>{
+      if (run?.preview&&grab&&Math.hypot(e.clientX-grab.x,e.clientY-grab.y)<5) {
+        const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+        const badge=targets.findLast(mark=>Math.hypot(x-mark.x,y-mark.y)<=12);
+        const ray=new T.Vector3(2*x/width-1,1-2*y/height,0).unproject(camera).sub(camera.position).normalize();
+        const hit=badge||I.fixture.pick(run.shapes,camera.position.toArray(),ray.toArray());
+        grab=null;
+        if (hit) changed('pick',hit);
+        return;
+      }
       if (grab&&Math.hypot(e.clientX-grab.x,e.clientY-grab.y)<5&&inspect) {
         const rect=canvas.getBoundingClientRect();
         const hit=knots.find(k=>Math.hypot(e.clientX-rect.left-k.x,e.clientY-rect.top-k.y)<14);
@@ -410,7 +435,7 @@
     canvas.addEventListener('lostpointercapture',()=>{grab=null});
     canvas.addEventListener('wheel',e=>{
       if (!run) return;
-      e.preventDefault();scale=clamp(scale*Math.exp(e.deltaY*0.001),0.41,1.75);changed(mode);draw();
+      e.preventDefault();scale=clamp(scale*Math.exp(e.deltaY*0.001),0.41,run.preview?3:1.75);changed(mode);draw();
     },{passive:false});
     new ResizeObserver(()=>draw()).observe(canvas);
     return {load,draw,orient,clear,mode:()=>mode,get tick(){return tick},

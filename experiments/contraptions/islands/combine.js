@@ -60,11 +60,16 @@
       }
     }
   }
-  function raise(d) {
-    const bottom=Math.min(...d.parts.map(p=>p.at[1]-p.size[1]/2),...d.axles.map(a=>a.at[1]-a.radius));
-    if (bottom>=-1e-6) return 0;
-    const h=round(0.01-bottom);
-    transform(d,[0,0,0],[0,h,0],1,1);
+  const bottom=d=>Math.min(...d.parts.map(p=>p.at[1]-p.size[1]/2),...d.axles.map(a=>a.at[1]-a.radius));
+  function settle(d) {
+    const h=round(0.01-bottom(d));
+    if (!h) return 0;
+    const translate=v=>v.map((n,k)=>k===1?round(n+h):n);
+    for (const o of [...d.parts,...d.axles]) o.at=translate(o.at);
+    for (const o of [...d.links,...(d.fans||[])]) {
+      o.p=translate(o.p);
+      if (o.q) o.q=translate(o.q);
+    }
     return h;
   }
   function combine(host,source,{anchor=0,root=0,face=2,kind='bolt',offset=[0,0],picks=null,
@@ -95,10 +100,10 @@
     d.links.push(attach(a,stem,kind,rule),...extra.links);
     d.axles.push(...extra.axles);
     (d.fans??=[]).push(...extra.fans);
-    const raised=lift?raise(d):0;
+    const raised=lift&&bottom(d)<-1e-6?settle(d):0;
     const info=I.inspect(d);
     return {d,index,raised,info,warnings:I.violations(info,rule),names};
   }
-  I.combine={clip,combine,axes,faces};
+  I.combine={clip,combine,axes,faces,bottom,settle};
   if (typeof module!=='undefined') module.exports=I;
 })();

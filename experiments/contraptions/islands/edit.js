@@ -18,12 +18,17 @@
       '<button id="undo" data-i="undo" title="撤销 Ctrl+Z">撤销</button><button id="redo" data-i="redo" title="重做 Ctrl+Y">重做</button>'+
       '<button id="json" data-i="note">图纸文件</button><button id="quit" class="circle" data-i="close" title="放弃未应用的改装" aria-label="关闭装配台"></button></div>',
     area:'<div id="deskArea"><div class="artboard">'+
-      '<div class="row drawNav"><div class="variants row"><button id="sideView">侧视</button><button id="overView">俯视</button></div>'+
+      '<div class="row drawNav"><div class="variants row"><button id="sideView">侧视</button><button id="overView">俯视</button><button id="solidView">立体</button></div>'+
       '<button id="fit" aria-pressed="true" title="滚轮缩放，点击切换聚焦或完整装配区">聚焦机器</button>'+
-      '<label><input id="stick" type="checkbox" checked>贴面移动</label>'+
-      '<span class="filler"></span><label>网格 <select id="snap"><option>0.05</option><option>0.1</option><option>0.25</option><option>0.01</option></select></label></div>'+
+      '<label class="flatOnly"><input id="stick" type="checkbox" checked>贴面移动</label>'+
+      '<span class="filler"></span><label class="flatOnly">网格 <select id="snap"><option>0.05</option><option>0.1</option><option>0.25</option><option>0.01</option></select></label>'+
+      '<label class="solidOnly"><input id="centre3d" type="checkbox">重心</label>'+
+      '<label class="solidOnly"><input id="eyes3d" type="checkbox">挂点</label>'+
+      '<button id="reset3d" class="solidOnly">复位镜头</button></div>'+
       '<div class="paper"><canvas id="sketch" aria-label="装配草图，可拖动梁板、轮轴、接头或风扇"></canvas></div>'+
-      '<div class="drawHelp">拖动零件或编号挂点。重复点选切换重叠件。X 向右，Y 向上，Z 向近侧。</div>'+
+      '<div class="drawHelp flatOnly">拖动零件或编号挂点。重复点选切换重叠件。X 向右，Y 向上，Z 向近侧。</div>'+
+      '<div class="drawHelp solidOnly" id="reading3d"></div>'+
+      '<small class="drawHelp" id="readingHint" hidden>按整机水平下落、未加载货物估算。水中余量按完全浸没，竖直余量按气囊和全部风扇同时正转。单位为质量。</small>'+
       '<div class="addTray" id="children"></div></div>'+
       '<div class="settings" id="settings"><div class="tabs"><div id="typeTabs" class="row"></div>'+
       '<select id="pick" aria-label="选择零件"></select></div><div id="props"></div></div></div>',
@@ -32,7 +37,7 @@
       '<button id="export" data-i="send">下载 JSON</button><input id="upload" type="file" accept=".json,application/json" hidden></div>'+
       '<textarea id="raw" aria-label="图纸 JSON" spellcheck="false"></textarea><small>使用完整的图纸 JSON。坐标按右、上、近排列。载入后先做结构和本关限件检查。</small></div>',
     footer:'<div id="deskBase"><div><div id="deskBudget"></div><div id="edStatus" role="status"></div></div>'+
-      '<div class="row"><button id="restart">清空重建</button><button id="commit" class="teal" data-i="play">应用并试跑</button></div></div>'
+      '<div class="row"><button id="settle">整机贴地</button><button id="restart">清空重建</button><button id="commit" class="teal" data-i="play">应用并试跑</button></div></div>'
   };
   function edit(app,fresh,done) {
     const root=$('editor'),stock=app.kit,can=k=>stock.allow.includes(k);
@@ -40,7 +45,7 @@
     let d=fresh?D.blank(stock):D.clone(app.d);
     const newState=()=>({d:D.clone(d),active:active.slice()});
     let active=['parts',0],top=false,drag=null,plan=null,inText=false,fit=true,zoom=1;
-    let history=[],redo=[],lastHit=null;
+    let history=[],redo=[],lastHit=null,solid=false;
     const tray={face:2,style:'pole',join:available[0]||'',other:'',tie:available.find(k=>I.ties.includes(k))||available[0]};
     root.innerHTML=text.head+text.area+text.files+text.footer;
     root.setAttribute('aria-labelledby','deskTitle');
@@ -75,6 +80,11 @@
     function validate() {
       $('undo').disabled=!history.length||inText;$('redo').disabled=!redo.length||inText;
       $('restart').disabled=inText;
+      const bottom=I.combine.bottom(d);
+      $('settle').hidden=inText;
+      $('settle').disabled=Math.abs(bottom-0.01)<1e-7;
+      $('settle').title='把整机'+(bottom>0.01?'下移':'上移')+format(Math.abs(0.01-bottom))+' 格，最低处离地 0.01 格';
+      $('settle').classList.toggle('lift',bottom<-1e-6);
       const status=$('edStatus'),budget=$('deskBudget');
       const fmt=n=>format(n);
       try {
@@ -94,8 +104,13 @@
         notes(err.message);
       }
     }
-    function draw() {
+    function draw(reset=false) {
       if (inText||!root.open) return;
+      $('readingHint').hidden=!solid||!$('centre3d').checked;
+      if (solid) {
+        I.worktop.update(d,active,tray.face,{mass:$('centre3d').checked,eyes:$('eyes3d').checked},reset===true);
+        return;
+      }
       const view=drag?plan.view:fit?{...I.planFrame(d,top),zoom}:null;
       plan=I.plan(canvas,d,active,top,view);
     }
@@ -118,7 +133,7 @@
       const group=el('div','numberSet');
       group.append(el('span','',title));
       series.forEach((value,i)=>{
-        const input=el('input');input.type='number';input.step=step;input.value=value;
+        const input=el('input');input.type='number';input.step=step;input.value=+value.toFixed(8);
         input.setAttribute('aria-label',title+(names[i]?' '+names[i]:''));
         input.min=min;input.max=max;
         input.onchange=()=>{
@@ -335,7 +350,7 @@
       join.title=available.length?'从机构箱、自己的图纸或当前草图取出一组零件':'本关没有接头';
       main.append(join,axle,fan);
       drop(add,'',[[2,'上面'],[-2,'下面'],[1,'右端'],[-1,'左端'],[3,'近侧'],[-3,'远侧']],
-        tray.face,n=>{tray.face=+n},'加装位置');
+        tray.face,n=>{tray.face=+n;if (solid) draw()},'加装位置');
       drop(add,'',labels(D.kindNames).filter(([k])=>k!=='slope'||can('wedge')),
         tray.style,k=>{tray.style=k},'新梁形状');
       const items=available.map(k=>[k,I.tools[k]]);
@@ -423,9 +438,24 @@
     pick.onchange=()=>select(active[0],+pick.value);
     $('drawingName').onchange=()=>alter(()=>{d.name=$('drawingName').value.trim()});
     const chooseView=v=>{
-      top=v;lastHit=null;pressed($('sideView'),!top);pressed($('overView'),top);draw();
+      const init=!solid&&v==='solid';
+      solid=v==='solid';lastHit=null;
+      if (!solid) top=v;
+      $('deskArea').classList.toggle('solid',solid);
+      if (solid) {
+        I.worktop.open(canvas.parentElement,hit=>{
+          if (hit.face) tray.face=hit.face;
+          select(hit.type,hit.i);
+        });
+      } else I.worktop.close();
+      pressed($('sideView'),!solid&&!top);pressed($('overView'),!solid&&top);
+      pressed($('solidView'),solid);draw(init);
     };
     $('sideView').onclick=()=>chooseView(false);$('overView').onclick=()=>chooseView(true);
+    $('solidView').onclick=()=>chooseView('solid');
+    $('centre3d').onchange=$('eyes3d').onchange=()=>draw();
+    $('reset3d').onclick=()=>draw(true);
+    $('settle').onclick=()=>alter(()=>I.combine.settle(d));
     $('restart').onclick=()=>alter(()=>{d=D.blank(stock);return ['parts',0]});
     $('undo').onclick=()=>travel(history,redo);
     $('redo').onclick=()=>travel(redo,history);
@@ -465,7 +495,7 @@
       }
     };
     const observer=new ResizeObserver(draw);
-    root.onclose=()=>{observer.disconnect();root.onkeydown=null};
+    root.onclose=()=>{observer.disconnect();root.onkeydown=null;I.worktop.close()};
     root.showModal();
     chooseView(false);refresh();observer.observe(canvas);
   }

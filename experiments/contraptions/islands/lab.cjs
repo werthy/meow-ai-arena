@@ -20,6 +20,7 @@ require('./porters.js');
 require('./difference.js');
 require('./notebook.js');
 require('./parts-bin.js');
+require('./fixture.js');
 require('./yard.js');
 require('./patterns.js');
 module.exports=I;

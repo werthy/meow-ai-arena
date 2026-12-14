@@ -6,7 +6,7 @@
 #deskArea{display:grid;grid-template-columns:minmax(0,1fr) clamp(345px,32vw,412px);flex:1;min-height:0}
 .artboard{display:flex;flex-direction:column;background:#edf4f2;min-height:0;padding:12px 16px;gap:8px}
 .drawNav{flex-wrap:wrap;font-size:13px}
-.drawNav .variants{background:#d9e6e3;min-width:138px}
+.drawNav .variants{background:#d9e6e3;min-width:166px}
 .drawNav select{font-size:13px;min-height:29px}
 #fit{padding:4px 7px;min-height:32px;font-size:13px}
 .drawNav label{display:flex;align-items:center;gap:6px}
@@ -14,6 +14,16 @@
 .paper{flex:1;min-height:0;position:relative;overflow:hidden}
 #sketch{width:100%;height:100%;display:block;position:absolute;cursor:grab;touch-action:none;user-select:none}
 #sketch:active{cursor:grabbing}
+#deskArea:not(.solid) .solidOnly,#deskArea.solid :is(.flatOnly,#fit,#sketch){display:none}
+.worktop{position:absolute;inset:0;overflow:hidden;border-radius:14px;background:radial-gradient(ellipse at 41% 28%,#fafff5 0%,#d2ebe9 75%,#c5e2e2 100%);border:1px solid #b7d2cc}
+.worktop canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none}
+#prototype{cursor:grab}
+#prototype:active{cursor:grabbing}
+#labels3d{pointer-events:none}
+#reset3d{min-height:32px;font-size:13px;padding:4px 9px}
+#reading3d{color:#245467;font-weight:600}
+#reading3d.offBalance{color:#99401a}
+#readingHint{margin-top:-3px}
 .settings{overflow-y:auto;min-width:0;border-left:1px solid var(--line);overscroll-behavior:contain}
 .tabs{position:sticky;top:0;z-index:1;padding:15px 16px 12px;border-bottom:1px solid #dde5e4;background:var(--paper)}
 #typeTabs{gap:5px}
@@ -51,6 +61,8 @@
 .addTray button .ico{width:15px}
 .addTray button:disabled{color:#677378;background:#eee}
 #deskBase{display:flex;justify-content:space-between;align-items:center;padding:13px 20px 16px;gap:15px;border-top:1px solid #c9dad9}
+#deskBase .row{flex-shrink:0}
+#settle.lift{background:#fff2c9;border-color:#c87e2a;color:#823d09}
 #deskBudget{font-size:13px;color:var(--muted);margin-bottom:4px}
 #edStatus{font-size:14px;font-weight:700;overflow-wrap:anywhere}
 #edStatus.error{color:var(--red)}
@@ -70,7 +82,7 @@
   #props{max-width:580px;margin:auto}
   .settings{overflow:visible;border-left:0}.tabs{position:static}
   #deskBase{position:sticky;bottom:0;z-index:2;flex-wrap:wrap;gap:5px;background:var(--paper);padding:9px 12px}
-  #deskBase .row{margin-left:auto}
+  #deskBase .row{margin-left:auto;max-width:100%;gap:5px;flex-wrap:wrap;justify-content:flex-end}
   #deskBase button{font-size:13px;min-height:33px}
   #edStatus,#deskBudget{font-size:12px}
   #sourceArea{height:70vh;padding:10px}
@@ -83,9 +95,10 @@
   #deskTitle{font-size:15px}
   .drawNav{gap:6px;font-size:12px}
   .drawNav .filler{display:none}
-  .drawNav .variants{min-width:103px}
+  .drawNav .variants{min-width:136px}
   #fit{font-size:12px}
   .artboard{padding:7px}
+  #deskBase button{padding:5px 7px}
   .addTray{padding:7px 6px}.addTray select{font-size:12px}
   .addTray button{padding:4px;font-size:12px}
   .addTray button .ico{display:none}
