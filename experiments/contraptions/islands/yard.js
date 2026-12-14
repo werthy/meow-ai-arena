@@ -19,6 +19,7 @@
     swing:field('单摆门','both','门板质量',0.5,15,2,'门板上缘铰接，受推会摆起来，也会落下来。'),
     buoy:field('偏置窄门','both','门心 Z',-3.4,3.4,-1.8,'绕开门柱即可。正数偏近侧，负数偏远侧。'),
     wind:field('侧风','both','侧向风力',-5,5,1.4,'段内自由物体按侧面积受力，正数吹向近侧。'),
+    magnet:field('磁柱','both','磁极档位',-24,24,-20,'段首向右 0.5 格摆一对磁柱。正数是红极，负数是蓝极，0 关磁。两色都吸铸铁。'),
     bell:field('必碰铃','both','铃心高度',0.45,6,1.5,'任何自造零件都能碰响它。所有黄铃都要点亮。'),
     ring:field('必穿环','both','圆心高度',1.5,7,3.5,'星标要从左到右穿过。环内半径 1.35 格。'),
     sluice:field('水闸','water','入水深度',0.5,3.4,1.5,'星标要从水下穿过这一段，绕路和飞跃无效。'),
@@ -91,6 +92,7 @@
     const line=I.round(x+2.1),water=spec.surface==='water',gated=segments.some(s=>s.type==='gate');
     const conditions=segments.filter(s=>['bell','ring','sluice'].includes(s.type));
     const tasks=[];
+    if (segments.some(s=>s.type==='magnet'&&s.value)) tasks.push('磁柱同色相斥、异色相吸，铸铁会被吸引');
     if (conditions.length) tasks.push(conditions.map(s=>
       (s.type==='bell'?'碰响':s.type==='ring'?'穿过':'潜过')+'第 '+(s.id+1)+' 段的'+
       ({bell:'黄铃',ring:'圆环',sluice:'水闸'})[s.type]).join('、'));
@@ -124,6 +126,11 @@
         return item;
       };
       switch (type) {
+        case 'magnet':
+          for (const z of [-2.12,2.12]) {
+            e.item('magnet',[start+0.5,0.125,z],[1,0.5,1],{fixed:true,pole:m});
+          }
+          break;
         case 'step':board('step',0,m/2,0.55,m,12,{fixed:true});break;
         case 'beam':board('bar',0,m+0.27,0.59,0.54,12,{fixed:true});break;
         case 'gate':{

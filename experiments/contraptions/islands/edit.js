@@ -179,7 +179,7 @@
           });
         if (c.pattern) {
           number(c.pattern==='turn'?'换向前秒数':'每拍秒数',c,'beat',0.2,12,0.05);
-          note('第一拍按原方向运行。运行秒数包括正反转和停歇时间。反转会放绳、收回滑轨或让风扇反推。');
+          note('第一拍按原方向运行。运行秒数包括正反转和停歇时间。反转会放绳、收回滑轨、让风扇反推或使磁片换色。');
         }
       }
       note(release?'触发后分离一次。如果接头先超载，也会提前断开。':
@@ -232,6 +232,21 @@
       star.disabled=!i;
       row(split,mirror,star);
       note('对开梁会保留两边的附件，接法取自加装区。镜像会复制一侧的梁、子件和风扇。');
+      if (can('coil')||p.coil) {
+        section('磁片');
+        menu('磁极',[['none','不安装'],['red','红极 ＋',!can('coil')],['blue','蓝极 −',!can('coil')]],
+          p.coil?p.coil.pole>0?'red':'blue':'none',v=>{
+            if (v==='none') delete p.coil;
+            else p.coil={...p.coil,pole:(v==='red'?1:-1)*Math.abs(p.coil?.pole??10)};
+          });
+        note('同色推开，异色吸引。两种颜色都吸铸铁。只在中心距 5 格以内起作用，隔着玻璃也有效。');
+        if (p.coil) {
+          values('磁力档位',[Math.abs(p.coil.pole)],(_,n)=>{p.coil.pole=Math.sign(p.coil.pole)*n},
+            {min:0.1,max:24,step:0.1});
+          note('磁片装在梁心，占用一个动力件。反转会切换颜色，断电后铸铁本身仍能被吸引。');
+          controller(p.coil);
+        }
+      }
     }
     function axleForm(o) {
       note('一对轮子装在同一块梁两侧。正转向右，速度单位为弧度每秒。轮速填 0 为随动轮。');

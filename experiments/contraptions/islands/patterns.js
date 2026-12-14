@@ -7,6 +7,7 @@
     require('./boats.js');require('./fliers.js');require('./rigs.js');require('./rovers.js');
     require('./signal.js');require('./automata.js');
     require('./breeze.js');require('./kites.js');
+    require('./magnetic.js');require('./coils.js');
   }
   const {tile:t,newTrack:course}=I.yard;
   // Templates have course data only. The drawing catalogue and optional
@@ -24,11 +25,12 @@
       t('wind',4.5,2),t('buoy',3,0.5),t('step',3,0.14)
     ],{kit:I.sites.glass.kit}),
     park:()=>course('断崖落脚点','road','park',[t('gap',6)],{kit:I.sites.land.kit}),
-    harbor:()=>course('风帆推桥','water','reach',[t('beam',3,1.7),t('pier',3)],{breeze:4,kit:I.sites.sail.kit})
+    harbor:()=>course('风帆推桥','water','reach',[t('beam',3,1.7),t('pier',3)],{breeze:4,kit:I.sites.sail.kit}),
+    loop:()=>course('蓝红慢车','road','reach',[-24,24,-24].map(n=>t('magnet',5.5,n)),{kit:I.sites.tram.kit})
   };
   const demos={
     blank:['ferry',0.4],bay:['raft',1],lock:['plate',0.4],dive:['dive',2],bell:['rings',0.48],
-    sorting:['drop',13],post:['glass',9],park:['land',0.47],harbor:['sail',1.1]
+    sorting:['drop',13],post:['glass',9],park:['land',0.47],harbor:['sail',1.1],loop:['tram',2]
   };
   function catalog() {
     return I.levels.flatMap(site=>I.presets[site.id].map((o,i)=>({

@@ -78,6 +78,10 @@
       const x=X(at),left=X(start),right=X(end),width=right-left;
       if (!water&&!['seesaw','lift','gap'].includes(type)) land(left,right);
       switch(type) {
+        case 'magnet':
+          rect(left,base-15,scale,15,v===0?ink:v>0?'#db4b35':'#2867b3',ink,1);
+          text(left+scale/2,base-8,v>0?'+':v<0?'−':'○',white,14);
+          break;
         case 'step':rect(x-8,H(v),16,v*unit,'#d89d60',ink);break;
         case 'gap':text(x,base+10,'↔',blue,20);break;
         case 'seesaw':

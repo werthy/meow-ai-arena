@@ -118,6 +118,41 @@
       if (o.own) continue;
       const p=poses[o.id],[w,h,d]=o.size;
       switch(o.kind) {
+        case 'sheet':{
+          box(p,0x55d9e9,0,0,0,w,h,d,0,0,0,'pane');
+          const flat=w>h;
+          for (const s of [-1,1]) {
+            box(p,ink,0,0,s*d/2,flat?w:w*1.12,flat?0.085:h,0.085);
+            box(p,0x66d5df,0,h/2+0.01,s*(d/2-0.045),w,0.039,0.067);
+          }
+          if (flat) {
+            for (let j=0;j<=w;j++) {
+              box(p,cream,j-w/2,0,d/2+0.01,0.086,0.09,0.085);
+              box(p,0x55bbc6,j-w/2,0,0,0.025,h,d);
+            }
+          } else box(p,0x38687c,0,h/2,0,w,0.095,d);
+          break;
+        }
+        case 'magnet':case 'cart':{
+          const c=!o.pole?stone:o.pole>0?0xe8442d:0x2464c2;
+          const pad=o.style==='base',lift=pad?0.08:0;
+          box(p,ink,0,lift-0.035,0,w,h-0.07,d);
+          box(p,c,0,lift+h*0.18,0,w+0.02,h*0.64,d+0.02);
+          if (!o.pole) break;
+          for (const side of [-1,1]) {
+            box(p,cream,0,lift+h*0.17,side*(d/2+0.02),w*0.58,0.072,0.025);
+            if (o.pole>0) box(p,cream,0,lift+h*0.17,side*(d/2+0.022),0.073,h*0.49,0.025);
+          }
+          paint(p,cream,0,lift+h/2+0.012,0,w*0.63,0.02,0.1);
+          if (o.pole>0) paint(p,cream,0,lift+h/2+0.014,0,0.1,0.02,d*0.64);
+          if (o.kind==='cart') {
+            for (const s of [-1,1]) for(const t of [-1,1]) {
+              disc(p,ink,s*0.22,-0.3,t*d/2,0.25,0.125);
+              disc(p,stone,s*0.22,-0.3,t*(d/2+0.07),0.12,0.03);
+            }
+          }
+          break;
+        }
         case 'land':case 'pad':case 'plate':case 'bridge':wharf(p,o); break;
         case 'gate':gate(p,o); break;
         case 'pivot':
@@ -167,7 +202,15 @@
           }
           break;
         }
-        case 'package':case 'glass':cargo(p,o);break;
+        case 'package':case 'glass':
+          if (o.style!=='steel') {cargo(p,o);break}
+          box(p,stone,0,0,0,w,h,d);
+          for (const s of [-1,1]) {
+            box(p,ink,s*w*0.34,0,0,w*0.1,h+0.015,d+0.015);
+            box(p,gold,s*w*0.34,0,0,w*0.047,h+0.025,d+0.024);
+            disc(p,ink,0,0,s*d/2,h*0.35,0.045);
+          }
+          break;
         case 'orb':
           put(p,ball,0xffab0c,0,0,0,w,h,d);
           disc(p,0xffda3d,0,0,0,w*1.018,w*0.16);
@@ -189,6 +232,13 @@
     }
     for (const mark of markers) {
       const {kind,at:[x,y,z],size:[w,h,d]}=mark;
+      if (kind==='rail') {
+        const start=z>0?mark.to:x-w/2,end=z>0?x+w/2:mark.to;
+        paint(null,z>0?0xff9271:0x6dbbf3,(start+end)/2,0.017,z,end-start,0.032,d+0.35);
+        paint(null,cream,mark.to,0.048,z,0.08,0.022,d+0.36);
+        for (let i=0;i<16;i++) box(null,wood,x-w/2+w*(i+0.5)/16,0.021,z,0.107,0.035,0.81);
+        for (const sign of [-1,1]) box(null,ink,x,0.049,z+sign*0.29,w,0.055,0.061);
+      }
       if (kind==='limit') {
         for (let n=0;n<18;n++) {
           box(null,n%2?red:cream,x,y,z+((n+0.5)/18-0.5)*d,w,h,d/18);

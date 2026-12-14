@@ -14,10 +14,10 @@
   const tools={
     axle:'轮对',steer:'差速轮',bolt:'栓接',pin:'转轴',spring:'弹簧',strut:'撑杆',rope:'绳索',
     winch:'卷扬',slider:'伸缩轨',release:'脱扣',fan:'风扇',wedge:'斜面',timer:'定时器',switch:'触发器',rhythm:'节拍器',
-    sail:'风帆',gas:'气囊'
+    sail:'风帆',gas:'气囊',coil:'磁片'
   };
   const limitLabels={boards:'梁板',wheels:'轮对',fans:'风扇',thrust:'总推力',mass:'总质量',motors:'动力件',
-    height:'初始高度',cloth:'帆面积',lift:'气囊浮力'};
+    height:'初始高度',cloth:'帆面积',lift:'气囊浮力',flux:'总磁力档位'};
   const materialKeys=Object.keys(materials),toolKeys=Object.keys(tools);
   const fanMass=0.12,eps=1e-6;
   const fail=s=>{throw Error(s)};
@@ -64,7 +64,7 @@
     if (!Array.isArray(parts)||!Array.isArray(links)||!Array.isArray(axles)||!Array.isArray(fans)||
         parts.length>24||links.length>42||axles.length>6||fans.length>6) fail('上限为 24 块梁、42 个接头、6 对轮、6 台风扇');
     const byId=new Map(),used=new Set(),stock=new Set();
-    let motors=0,thrust=0,cloth=0,lift=0;
+    let motors=0,thrust=0,cloth=0,lift=0,flux=0;
     function trigger(c) {
       if (c===undefined) return;
       fields(c,['type','sensor','delay','duration','pattern','beat']);
@@ -85,7 +85,7 @@
     }
 
     const projection=parts.map(a=>{
-      fields(a,['id','at','size','material','shape','rig']);
+      fields(a,['id','at','size','material','shape','rig','coil']);
       if (typeof a.material!=='string'||!Object.hasOwn(materials,a.material)) fail('请选择工坊提供的材料');
       if (a.shape!==undefined&&!['box','rise','fall'].includes(a.shape)) fail('梁形只能是方梁、右高坡或左高坡');
       if (shapeOf(a)!=='box') used.add('wedge');
@@ -137,6 +137,14 @@
     });
     base.validate({name:d.name,parts:projection,links:joints,axles:ax});
     for (const a of parts) {
+      if (a.coil!==undefined) {
+        fields(a.coil,['pole','control']);
+        const {pole,control}=a.coil;
+        if (!finite(pole,-24,24)||Math.abs(pole)<0.1) fail('磁片档位绝对值为 0.1 至 24');
+        trigger(control);
+        used.add('coil');motors++;
+        flux+=Math.abs(pole);
+      }
       if (a.rig==='sail') cloth+=face(a).area;
       if (a.rig==='gas') lift+=liftOf(a);
     }
@@ -161,7 +169,7 @@
       axles.reduce((n,a)=>n+2*base.wheelMass(a.radius),0)+fans.length*fanMass;
     const height=Math.max(...parts.map(p=>p.at[1]+p.size[1]/2),...axles.map(a=>a.at[1]+a.radius));
     return {used:[...used],stock:[...stock],boards:parts.length,wheels:axles.length,
-      fans:fans.length,mass,motors,thrust,height,cloth,lift};
+      fans:fans.length,mass,motors,thrust,height,cloth,lift,flux};
   }
 
   function kit({allow=toolKeys,materials:stock=materialKeys,limits={}}={}) {

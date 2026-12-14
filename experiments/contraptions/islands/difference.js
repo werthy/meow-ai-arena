@@ -12,6 +12,10 @@
     }
     const objects=[{name:'星标',a:0,b:0}];
     const cargo=r=>r.shapes.find(o=>o.style!=='stack'&&['orb','package','glass'].includes(o.kind));
+    for (const sign of [1,-1]) {
+      const car=r=>r.shapes.find(o=>o.kind==='cart'&&o.pole*sign>0);
+      if (car(a)&&car(b)) objects.push({name:sign===1?'红车':'蓝车',a:car(a).id,b:car(b).id});
+    }
     if (cargo(a)&&cargo(b)) objects.push({name:cargo(a).kind==='orb'?'金球':'货箱',a:cargo(a).id,b:cargo(b).id});
     a.design.parts.forEach((p,i)=>{
       const j=b.design.parts.findIndex(q=>q.id===p.id);
@@ -45,6 +49,14 @@
       if (j>=0) add('接头 '+(i+1)+' · '+l.a+' / '+l.b,'%',load(a,i),load(b,j),'load');
     }
     const count=(r,t)=>r.result.breaks.reduce((n,s)=>n+(s!==null&&s<=t*r.rate/r.fps?1:0),0);
+    const force=(r,i,k)=>t=>r.fields[(t*r.poles.length+i)*4+k];
+    for (const o of objects) {
+      const i=a.poles.indexOf(o.a),j=b.poles.indexOf(o.b);
+      if (i<0||j<0) continue;
+      for (const [k,key] of ['磁极档位','磁力 X','磁力 Y','磁力 Z'].entries()) {
+        add(o.name+' · '+key,'',force(a,i,k),force(b,j,k),'field');
+      }
+    }
     add('断开或脱扣',' 处',t=>count(a,t),t=>count(b,t),'count');
     function extrema(series,end=a.ticks) {
       let min=0,max=series.kind==='load'?100:1;

@@ -8,7 +8,7 @@
   const zero=1e-6;
   const plus=(a,b)=>a.map((x,i)=>tidy(x+b[i]));
   const edge=(a,k,s)=>a.at[k]+s*a.size[k]/2;
-  const links=d=>[...d.links,...d.axles,...(d.fans||[])];
+  const links=d=>[...d.links,...d.axles,...(d.fans||[]),...d.parts.map(p=>p.coil).filter(Boolean)];
   const kindNames={bar:'横梁',pole:'立柱',deck:'平板',cube:'方块',slope:'斜坡',pod:'浮筒'};
   const shapes={box:'方梁',rise:'右高坡',fall:'左高坡'};
   function blank(rule=I.kit()) {
@@ -246,6 +246,9 @@
       ids.set(name,n.id);d.parts.push(n);
     }
     const rename=k=>ids.get(k)||k;
+    for (const p of d.parts.slice(start)) {
+      if (p.coil?.control?.sensor) p.coil.control.sensor=rename(p.coil.control.sensor);
+    }
     for (const type of ['links','fans','axles']) for (const item of (d[type]||[]).slice()) {
       if (!ids.has(item.on)&&!ids.has(item.a)&&!ids.has(item.b)) continue;
       const copy=clone(item);

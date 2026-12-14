@@ -150,7 +150,8 @@
         const signal=r.signals[t*r.drives.length+i];
         ui.row.classList.toggle('on',!!signal);
         ui.row.classList.toggle('reverse',signal<0);
-        ui.value.textContent=signal<0?'反转':signal?'开':'关';
+        ui.value.textContent=signal&&o.type==='coil'?(signal*app.d.parts[o.index].coil.pole>0?'红极 ＋':'蓝极 −'):
+          signal<0?'反转':signal?'开':'关';
       };
     });
     const lift=r.rigs.map((id,i)=>{
@@ -161,7 +162,16 @@
         ui.row.classList.toggle('on',r.pressure[a+1]>I.boardMass(p)*9.81);
       };
     });
-    cards=[...joints,...powered,...lift];
+    const magnetic=r.poles.map((id,i)=>{
+      const o=r.shapes[id],role=o.part?.id||({cart:o.pole>0?'红车':'蓝车',package:'铁箱',magnet:'磁柱 '+(i+1)})[o.kind];
+      const ui=card('磁力 · '+role,null);
+      return t=>{
+        const a=(t*r.poles.length+i)*4+1;
+        ui.value.textContent='X '+r.fields[a].toFixed(2)+' · Y '+r.fields[a+1].toFixed(2)+' · Z '+r.fields[a+2].toFixed(2);
+        ui.row.classList.toggle('on',!!r.fields[a-1]);
+      };
+    });
+    cards=[...joints,...powered,...lift,...magnetic];
     if (!cards.length) $('channels').append(el('small','','单块梁没有接头和动力件。虚线显示最近 3 秒的运动轨迹。'));
   }
   function inspect(t) {
@@ -246,7 +256,8 @@
     choice($('machine'),samples,custom?-1:index);
     const info=I.inspect(d);
     $('minidata').textContent=info.boards+' 块梁　'+info.motors+' 个动力件　总质量 '+info.mass.toFixed(2)+
-      (info.cloth?'　帆面积 '+format(info.cloth):'')+(info.lift?'　气囊可托 '+format(info.lift):'');
+      (info.cloth?'　帆面积 '+format(info.cloth):'')+(info.lift?'　气囊可托 '+format(info.lift):'')+
+      (info.flux?'　总磁力档位 '+format(info.flux):'');
     $('quick').hidden=custom;
     if (!custom) {
       const k=$('knob');

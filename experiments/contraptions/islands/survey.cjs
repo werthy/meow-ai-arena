@@ -9,7 +9,8 @@ const out=path.join(__dirname,'MEASUREMENTS.md');
 const fixed=x=>x.toFixed(2);
 const pct=x=>Math.round(x*100)+'%';
 const options={record:false};
-const probeIds=['dive','rings','plate','marble','ferry','feet','glass','split','relay','sail','canopy','airpost'];
+const probeIds=['dive','rings','plate','marble','ferry','feet','glass','split','relay','sail','canopy','airpost',
+  'balance','sort','tram','haul'];
 
 function display(page,n) {
   const p=I.presets[page.id][page.index];

@@ -7,7 +7,7 @@
   const round=x=>Math.round(x*1e9)/1e9;
   const faces=[[2,'上面'],[-2,'下面'],[1,'右端'],[-1,'左端'],[3,'近侧'],[-3,'远侧']];
   const axes=face=>[0,1,2].filter(k=>k!==Math.abs(face)-1);
-  const controls=d=>[...d.links,...d.axles,...(d.fans||[])];
+  const controls=d=>[...d.links,...d.axles,...(d.fans||[]),...d.parts.map(p=>p.coil).filter(Boolean)];
   const mount=(d,root=0)=>Number.isInteger(root)?d.parts[root]:d.parts.find(p=>p.id===root);
 
   function clip(source,root=0,picks=null) {

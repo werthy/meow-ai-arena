@@ -97,7 +97,20 @@
         cube(0x8ac265,3,-1.82,-14,55,1.65,11.4);
         for (let j=-10;j<=18;j++) tree(j*1.45,-1,-10-2*Math.cos(j*7),0.76+0.5*(1+Math.cos(4*j)),j+10);
         for (const x of [-12,-4,5,11,21]) islet(x,-15,-0.72+Math.cos(x),4,4.5);
-        if (region==='signal') {
+        if (region==='magnet') {
+          for (const x of [-6,6.5,19]) {
+            cube(0xf6d4a0,x,0,-11,4.7,2.5,2.7);
+            cube(0x3a7480,x,1.35,-11,5.1,0.38,3.12);
+            for (const i of [-1,0,1]) cube(ink,x+1.46*i,0.37,-9.62,0.88,0.96,0.08);
+            const magnet=new T.Object3D();
+            box(magnet,ink,0,-0.82,0,2.25,0.47,0.46);
+            for (const s of [-1,1]) {
+              box(magnet,s===1?red:0x2a66cd,s*0.885,0,0,0.48,1.66,0.46);
+              box(magnet,0xf7ecd5,s*0.885,0.91,0,0.48,0.26,0.46);
+            }
+            ticks.push(t=>{magnet.position.set(x,2.52,-11);magnet.rotation.y=Math.cos(t/73+x)*0.57});
+          }
+        } else if (region==='signal') {
           for (const x of [-7,7]) {
             cube(0xfbe4bb,x,0.35,-10,2.9,2.7,2.35);
             cube(0x5f4e8a,x,1.84,-10,3.33,0.36,2.79);

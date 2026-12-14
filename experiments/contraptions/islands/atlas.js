@@ -7,7 +7,8 @@
     mill:{title:'钟表镇',theme:'机关作坊',color:'#bd610e',map:'压板、绞盘和伸缩'},
     road:{title:'风车谷',theme:'奇形赛道',color:'#aa4873',map:'转向、摆渡和行走'},
     signal:{title:'双子站',theme:'联动机关',color:'#6550a5',map:'换向、分离和接力'},
-    breeze:{title:'风筝岬',theme:'无桨飞行',color:'#9a501c',map:'系留、张帆与滑翔'}
+    breeze:{title:'风筝岬',theme:'无桨飞行',color:'#9a501c',map:'系留、张帆与滑翔'},
+    magnet:{title:'磁石坞',theme:'隔空操作',color:'#a43532',map:'悬浮、吸附与换极'}
   };
   const levels=[];
   const basic=['bolt','pin','spring','strut','wedge','rope'];

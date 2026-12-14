@@ -1,7 +1,7 @@
 // Expedition engine. The seven-second workshop and the B01 referee stay frozen.
 (function () {
   'use strict';
-  const I=typeof module!=='undefined'?require('./forces.js'):Workshop;
+  const I=typeof module!=='undefined'?require('./fields.js'):Workshop;
   const rate=180,fps=60,dt=1/rate;
   const v=(x,y,z)=>({x,y,z});
   function bearing(a,o,joint) {
@@ -57,7 +57,7 @@
       },
       mark(kind,at,size,extra={}) {markers.push({kind,at,size,...extra})},
       item(kind,at,size,{fixed=false,kinematic=false,own=false,part=null,angle=0,
-                         density=1,mass,friction=0.62,rebound=0,style,axis=[0,0,1]}={}) {
+                         density=1,mass,friction=0.62,rebound=0,style,axis=[0,0,1],pole=0,metal=false}={}) {
         const desc=(fixed?R.RigidBodyDesc.fixed():kinematic?R.RigidBodyDesc.kinematicPositionBased():R.RigidBodyDesc.dynamic())
           .setTranslation(...at).setCanSleep(false);
         if (angle) {
@@ -73,6 +73,7 @@
         if (part&&part.material==='wax') shape.setFrictionCombineRule(R.CoefficientCombineRule.Min);
         const c=w.createCollider(shape,b);
         const item={id:all.length,kind,at,size,own,part,b,c,fixed,kinematic,angle,wet:0,style};
+        item.pole=pole;item.metal=metal||part?.material==='iron';
         all.push(item);
         byCollider.set(c.handle,item);
         if (part) {
@@ -93,6 +94,12 @@
         const q={x:0,y:0,z:0,w:1};
         const fixed=R.JointData.fixed(origin(at,a),q,origin(at,b),q);
         return w.createImpulseJoint(fixed,a.b,b.b,true);
+      },
+      rail(base,cart,lo,hi) {
+        const slide=R.JointData.prismatic(origin(cart.at,base),v(0,0,0),v(1,0,0));
+        const joint=w.createImpulseJoint(slide,base.b,cart.b,true);
+        joint.setContactsEnabled(false);joint.setLimits(lo,hi);
+        return joint;
       },
       mount(wheel,partId){mounts.set(wheel.c.handle,partId)},
       connectedTo(item){return connected.has(mounts.get(item.c.handle))},
@@ -159,7 +166,8 @@
         if (signal!==this.active) {
           this.active=signal;
           if (control&&type!=='release') {
-            const note=signal<0?' 反转':signal?control.pattern?' 正转':' 开启':' 停止';
+            const note=type==='coil'?(signal?signal*E.design.parts[index].coil.pole>0?' 红极':' 蓝极':' 断电'):
+              signal<0?' 反转':signal?control.pattern?' 正转':' 开启':' 停止';
             E.event('power',name+note,{typeId:type,index,signal});
           }
           start?.(signal);
@@ -265,6 +273,9 @@
       fans.forEach((f,i)=>{
         if (f.power) motor('fans',i,'风扇 '+(i+1),f.control,null,I.fanDrive(parts.get(f.on),f,dt));
       });
+      d.parts.forEach((p,i)=>{
+        if (p.coil) motor('coil',i,p.id+' 磁片',p.coil.control,on=>{parts.get(p.id).pole=on*p.coil.pole});
+      });
       connect();
     }
     const hooks={
@@ -305,10 +316,12 @@
       const water=E.water?moving.map(o=>I.buoyancy(o,E.water,dt)):[];
       const rigs=moving.filter(o=>o.part?.rig);
       const air=rigs.map(o=>I.airLoad(o,E,dt));
+      const magnets=I.fields.field(E.all,dt);
       const ticks=E.seconds*fps,stride=E.all.length*7,n=d?.links.length||0,k=mech.drives.length;
       const samples=(stride,C=Float32Array)=>record?new C((ticks+1)*stride):null;
       const frames=samples(stride),loads=samples(n),lengths=samples(n),signals=samples(k,Int8Array);
       const pressure=rigs.length?samples(rigs.length*3):null;
+      const fields=magnets?samples(magnets.ids.length*4):null;
       const meters=[],main=E.main?.b;
       let far=-Infinity,high=-Infinity,wet=0,lean=0;
       function snap(tick) {
@@ -326,6 +339,7 @@
         }
         mech.drives.forEach((o,i)=>{signals[tick*k+i]=+o.active});
         rigs.forEach((o,i)=>o.aero.toArray(pressure,(tick*rigs.length+i)*3));
+        magnets?.record(fields,tick);
         const reading=judge.meter?.()||{};
         if (E.water) reading.sea=E.water.y;
         meters.push(reading);
@@ -337,6 +351,7 @@
         for (const apply of water) apply();
         for (const apply of air) apply();
         mech.update();
+        magnets?.apply();
         if (mech.hooks) w.step(q,mech.hooks);
         else w.step();
         if (main) {
@@ -354,6 +369,7 @@
       const shapes=E.all.map(({b,c,aero,...o})=>o);
       return {design:d,course:id,rate,fps,ticks,stride,frames,loads,lengths,signals,meters,shapes,
         rigs:rigs.map(o=>o.id),pressure,
+        poles:magnets?.ids||[],fields,
         markers:E.markers,water:E.water,wind:E.wind,level,events:E.events,mass:round(mass),result,track:site.spec,
         drives:mech.drives.map(({type,index,name})=>({type,index,name})),
         practice:!!site.practice||free||!!rule||!powered||unbreakable};

@@ -13,6 +13,8 @@ require('./signal.js');
 require('./automata.js');
 require('./breeze.js');
 require('./kites.js');
+require('./magnetic.js');
+require('./coils.js');
 require('./difference.js');
 require('./notebook.js');
 require('./parts-bin.js');
