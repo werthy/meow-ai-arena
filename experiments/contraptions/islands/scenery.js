@@ -48,7 +48,7 @@
         }
         ticks.push(t=>{
           light.position.set(o.at[0],0.033,0);
-          light.scale.setScalar(run.meters[t].down?1:0);
+          light.scale.setScalar((o.style?run.meters[t].lamps?.[o.style]:run.meters[t].down)?1:0);
         });
       }
       if (lift&&o.style!=='seesaw') {
@@ -189,6 +189,33 @@
     }
     for (const mark of markers) {
       const {kind,at:[x,y,z],size:[w,h,d]}=mark;
+      if (kind==='limit') {
+        for (let n=0;n<18;n++) {
+          box(null,n%2?red:cream,x,y,z+((n+0.5)/18-0.5)*d,w,h,d/18);
+        }
+        for (const s of [-1,1]) {
+          put(null,cyl,ink,x,y+0.65,s*d/2,0.087,1.3,0.087);
+          disc(null,red,x,y+1.36,s*d/2,0.53,0.08);
+          box(null,cream,x,y+1.36,s*d/2,0.34,0.086,0.1);
+        }
+      }
+      if (kind==='beamLight') {
+        const light=new T.Object3D();
+        for (const sign of [-1,1]) {
+          const edge=x+w/2*sign;
+          put(null,cyl,ink,edge,y/2,-d/2,0.083,y,0.083);
+          box(null,ink,edge,y,-d/2,0.36,0.36,0.21);
+          disc(null,gold,edge,y,-d/2+0.13,0.26,0.08);
+          disc(light,mint,edge,y,-d/2+0.21,0.32,0.09);
+        }
+        for (let n=0;n<17;n++) {
+          const u=x+w*((n+0.5)/17-0.5);
+          box(null,gold,u,y,-d/2,0.195,0.038,0.038);
+          paint(light,0x6ffff2,u,y,-d/2+0.05,0.22,0.06,0.036);
+        }
+        box(null,0x86eadb,x,y,z,w,0.026,d,0,0,0,'ghost');
+        ticks.push(t=>light.scale.setScalar(run.meters[t].lamps[mark.name]?1:0));
+      }
       if (kind==='finish'||kind==='line') {
         const wide=w>d,count=Math.round(Math.max(w,d)/0.26);
         for (let i=0;i<count;i++) {

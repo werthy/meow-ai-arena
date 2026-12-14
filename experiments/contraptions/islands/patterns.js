@@ -5,6 +5,7 @@
   if (node) {
     require('./water.js');require('./mill.js');require('./road.js');
     require('./boats.js');require('./fliers.js');require('./rigs.js');require('./rovers.js');
+    require('./signal.js');require('./automata.js');
   }
   const {tile:t,newTrack:course}=I.yard;
   // Templates have course data only. The drawing catalogue and optional

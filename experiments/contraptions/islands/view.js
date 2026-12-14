@@ -64,6 +64,8 @@
       if (reset) orient('wide');
       poses=run.shapes.map(()=>new T.Object3D());
       focus=run.shapes.find(o=>o.style!=='stack'&&['package','orb','glass'].includes(o.kind))?.id??0;
+      if (run.course==='relay') focus=run.shapes.filter(o=>o.kind==='beam')
+        .reduce((best,o)=>o.at[0]>best.at[0]?o:best).id;
       ship=I.vessel(kit,run,poses,lane);
       set=I.scenery(kit,run,poses);
       for (const g of groups.values()) {
@@ -183,6 +185,11 @@
       }
       for (const m of run.markers) {
         const [x,y,z]=m.at,[w,h,d]=m.size;
+        if (m.kind==='signal'&&!(mode==='top'&&course==='pulse')) {
+          const [px,py]=target(x,y,z),lit=meters[tick].lamps?.[m.name];
+          const lost=(course==='home'&&meters[tick].miss);
+          tag(px,py-6,lost&&m.name==='outbound'?'冲过头':m.text+(lit?' ✓':''),lost?'#9c3d24':lit?teal:ink);
+        }
         if (m.kind==='gust') {
           for (let i=0;i<3;i++) {
             const u=x+w*(i-1)*0.26,v=Math.sign(m.force),s=(tick/45+i*1.28)%4-2;
@@ -231,7 +238,7 @@
         line([px,py+2],[px,py+10],ink,1.6);
         tag(px,py+21,x+'',ink);
       }
-      if (course==='plate'||run.shapes.some(o=>o.kind==='plate')) {
+      if (course==='plate'||run.track&&run.shapes.some(o=>o.kind==='plate')) {
         const [px,py]=target(-2.55,0.4,0);
         tag(px,py-37,meters[tick].down?'已压住':'压板',meters[tick].down?teal:'#af4c20');
       }

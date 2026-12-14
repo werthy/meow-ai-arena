@@ -186,7 +186,7 @@
         }
         if (l.speed) {
           joint.configureMotorModel(R.MotorModel.ForceBased);
-          motor('links',i,l.b+' '+I.tools[l.kind],l.control,
+          motor('links',i,l.b+' '+I.tools[l.kind]+' '+(i+1),l.control,
             on=>motorize(joint,l.speed,on,l.kind==='pin'?8:90));
         }
         return;
@@ -194,7 +194,7 @@
       if (l.kind==='rope'||l.kind==='winch') {
         const j=I.cord(a,b,l,dt);
         j.index=i;
-        if (l.kind==='winch') motor('links',i,l.b+' 卷扬',l.control,on=>{j.reel=on},null,()=>!j.broken);
+        if (l.kind==='winch') motor('links',i,l.b+' 卷扬 '+(i+1),l.control,on=>{j.reel=on},null,()=>!j.broken);
         mounts.push(j);cords.push(j);
         return;
       }

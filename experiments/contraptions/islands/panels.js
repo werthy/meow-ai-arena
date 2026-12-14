@@ -27,12 +27,13 @@
     // Four small vector postcards for the chart. All paths and colours here
     // are fixed artwork and do not contain any user-supplied drawing names.
     const pictures={
+      signal:'<path fill="#faf0cd" d="M18 45h28v28H18Zm46 0h28v28H64Z"/><path fill="#614581" d="M14 46v-5h36v5Zm46 0v-5h36v5Z"/><path stroke="#253e56" stroke-width="3" d="M32 40V14m46 26V14"/><g fill="#de5433"><path d="m17 27 30-10 2 6-30 10zm44-4 2-6 30 10-2 6Z"/></g><path stroke="#308084" stroke-width="6" d="M26 52v11m12-11v11m34-11v11m12-11v11"/>',
       sea:'<path fill="#fffbdf" d="M56 20h14l4 47H51Z"/><path stroke="#df5136" stroke-width="7" d="M54 37h18m-19 16h20"/><path fill="#24485d" d="M51 22h24v4H51zM57 13h12v9H57z"/><path fill="#e4583f" d="m51 14 12-9 12 9Z"/><rect x="60" y="15" width="6" height="6" fill="#ffd454"/><path fill="#1ca3b2" d="M0 68q12-8 24 0t24 0 24 0 24 0 24 0v20H0Z"/><path fill="#f9f7d5" d="M28 43v16H16Zm3 4v12h8Z"/><path fill="#325a75" d="M13 61h29l-4 5H17Z"/>',
       sky:'<path fill="#518aa1" d="M0 73l23-33 17 20 11-9 12 16 20-34 32 34v22H0Z"/><path fill="#f4fcff" d="m13 54 10-14 9 11-9-3zm61-6 9-15 11 14-12-6Z"/><ellipse fill="#e75737" cx="52" cy="27" rx="18" ry="21"/><ellipse fill="#fff1cd" cx="52" cy="27" rx="8" ry="21"/><path fill="#724f37" d="M46 49h12l-2 8h-8Z"/><path fill="#fff" d="M5 82a10 10 0 0 1 12-10q9-15 20-3 11 0 11 13h-43Z"/>',
       mill:'<path fill="#ffedbe" d="m43 38 20-9 13 42H36Z"/><path fill="#d75035" d="M35 39 55 14l22 25Z"/><path fill="#2a5266" d="M52 58h9v14h-9z"/><g transform="rotate(-31 55 34)" fill="#fff9ef" stroke="#9e5638" stroke-width="2"><path d="M55 34v-30h7v22h-7M55 34v30h-7V42h7M55 34h30v7H63v-7M55 34H25v-7h22v7"/></g><circle cx="55" cy="34" r="4" fill="#ab4829"/>',
       road:'<path fill="#f8e3bf" d="M16 85q55-16 29-26Q19 48 65 43 33 52 57 58q27 14-11 27Z"/><path stroke="#254553" stroke-width="3" d="M66 63V14"/><path fill="#fff" d="M68 15h30v20H68Z"/><path fill="#224459" d="M68 15h10v10H68Zm20 0h10v10H88ZM78 25h10v10H78Z"/><path fill="#197963" d="m16 57 10-26 10 26Zm58 15 12-27 13 27Z"/>'
     };
-    const colors={sea:'#9de2f4',sky:'#9bcef6',mill:'#ffdb97',road:'#bcddcd'};
+    const colors={sea:'#9de2f4',sky:'#9bcef6',mill:'#ffdb97',road:'#bcddcd',signal:'#d6cbff'};
     const tag=el('div','postcard');
     tag.innerHTML='<svg viewBox="0 0 110 84" aria-hidden="true"><rect width="110" height="84" fill="'+colors[region]+'"/><circle cx="20" cy="18" r="11" fill="#fff0a3"/><path fill="#96c468" d="M0 57q28-10 55 0t55-5v32H0Z"/><path fill="#69a876" d="M0 75q31-16 58-4t55-6v20H0Z"/>'+pictures[region]+'</svg>';
     return tag;
@@ -241,7 +242,7 @@
     const {body,foot,close}=sheet('第一次出发');
     say(body,'每关的起步样机都有一处可以先调。试跑前先猜猜它会在哪里出问题。看过一遍，再试另一种做法。','guide');
     for (const [title,note] of [
-      ['地图与图纸','地图里有 16 关，每关 3 档。切换条件会保留当前机器。每个亮点代表这一档在原规则下达标过，参考做法也可以点亮它。'],
+      ['地图与图纸','地图里有 '+I.levels.length+' 关，每关 3 档。切换条件会保留当前机器。每个亮点代表这一档在原规则下达标过，参考做法也可以点亮它。'],
       ['自己造关','从陆地或水面出发，可以拼接六段，选择终点任务并限定零件。点开底图就能试用配套机器。自制关只练习，下载的关卡文件只含题目，图纸要单独保存。'],
       ['金星在哪里','第一块梁带有星标。按题面判断星标、货物或金球的位置。散架不扣分，主动脱扣和超载断裂都会恢复两块梁之间的碰撞。'],
       ['观察受力','打开「看受力」，虚线追踪星标或货物最近 3 秒的轨迹。点编号查看接头。100% 是平滑后的超载阈值，转轴、轮轴和伸缩轨没有这个阈值。'],

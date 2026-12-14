@@ -145,7 +145,7 @@ canvas:active{cursor:grabbing}
 #logPanel,#telemetry{margin-top:16px;padding:13px 19px;gap:19px;border-radius:15px}
 #logPanel{min-height:69px;align-items:flex-start}
 #logPanel h3{display:flex;align-items:center;gap:7px;font-size:15px;white-space:nowrap;margin-top:9px}
-#events{display:flex;flex-wrap:wrap;gap:7px;align-items:center;min-height:39px;min-width:0;color:var(--muted);font-size:14px}
+#events{display:flex;flex-wrap:wrap;gap:7px;align-items:center;min-height:39px;min-width:0;max-height:188px;overflow:auto;padding:2px 4px;color:var(--muted);font-size:14px}
 #events button{font-size:13px;white-space:normal;text-align:left;overflow-wrap:anywhere;min-height:31px;background:#f2f6f0;border-color:#d6e0d7;padding:6px 10px;max-width:100%}
 #events button:hover{border-color:var(--teal);background:#daf2e7}
 #events b{font:700 13px/1.3 Consolas,monospace;color:var(--teal)}
@@ -258,6 +258,10 @@ dialog::backdrop{background:#0a293e94;backdrop-filter:blur(3px)}
 
 .atlas{width:min(920px,96vw)}
 .chart{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(min-width:1080px){
+  .atlas{width:min(1210px,96vw)}
+  .chart{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 .island{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff}
 .intro{display:flex;align-items:center;gap:15px;background:color-mix(in srgb,var(--color) 9%,white)}
 .postcard{display:flex;width:92px}

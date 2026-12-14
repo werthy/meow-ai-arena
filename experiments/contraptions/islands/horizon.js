@@ -97,7 +97,22 @@
         cube(0x8ac265,3,-1.82,-14,55,1.65,11.4);
         for (let j=-10;j<=18;j++) tree(j*1.45,-1,-10-2*Math.cos(j*7),0.76+0.5*(1+Math.cos(4*j)),j+10);
         for (const x of [-12,-4,5,11,21]) islet(x,-15,-0.72+Math.cos(x),4,4.5);
-        if (mill) {
+        if (region==='signal') {
+          for (const x of [-7,7]) {
+            cube(0xfbe4bb,x,0.35,-10,2.9,2.7,2.35);
+            cube(0x5f4e8a,x,1.84,-10,3.33,0.36,2.79);
+            cube(0x875eb1,x,2.16,-10,2.37,0.36,2.21);
+            cube(ink,x,2.93,-10,0.14,2.1,0.14);
+            for (const s of [-1,0,1]) cube(navy,x+s*0.87,0.57,-8.81,0.53,1.02,0.055);
+            put(null,ball,honey,x,3.93,-10,0.35,0.35,0.35);
+            const hand=new T.Object3D();
+            box(hand,ink,0,0,0,2.19,0.09,0.12);
+            for (const s of [-1,1]) box(hand,s===1?honey:red,s*0.83,0,0,0.8,0.33,0.14);
+            ticks.push(t=>{hand.position.set(x,3.27,-9.88);hand.rotation.z=Math.sin(t/43+x)*0.63});
+          }
+          house(0,-0.66,-14,1.14);
+          balloon(13.8,5.6,-13,1.48);
+        } else if (mill) {
           windmill(6.1,-0.59,-9.4);
           house(-5,-0.5,-10,1.34);
           house(9.6,-0.72,-10,1.43);
