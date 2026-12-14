@@ -64,7 +64,7 @@
       if (reset) orient('wide');
       poses=run.shapes.map(()=>new T.Object3D());
       focus=run.shapes.find(o=>o.style!=='stack'&&['package','orb','glass'].includes(o.kind))?.id??0;
-      if (run.course==='relay') focus=run.shapes.filter(o=>o.kind==='beam')
+      if (run.course==='relay'&&run.design) focus=run.shapes.filter(o=>o.kind==='beam')
         .reduce((best,o)=>o.at[0]>best.at[0]?o:best).id;
       ship=I.vessel(kit,run,poses,lane);
       set=I.scenery(kit,run,poses);
@@ -337,10 +337,12 @@
     canvas.addEventListener('lostpointercapture',()=>{grab=null});
     canvas.addEventListener('wheel',e=>{
       if (!run) return;
-      e.preventDefault();scale=clamp(scale*Math.exp(e.deltaY*0.001),0.41,1.75);draw();
+      e.preventDefault();scale=clamp(scale*Math.exp(e.deltaY*0.001),0.41,1.75);changed(mode);draw();
     },{passive:false});
     new ResizeObserver(()=>draw()).observe(canvas);
     return {load,draw,orient,clear,mode:()=>mode,get tick(){return tick},
+      camera:()=>({mode,yaw,pitch,scale}),
+      sync:state=>{({mode,yaw,pitch,scale}=state);draw()},
       stats:()=>({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles})};
   }
   I.view=view;

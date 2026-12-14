@@ -1,0 +1,70 @@
+// Only compare saved observations. No trial earns a stamp from this panel.
+(function () {
+  'use strict';
+  const I=typeof module!=='undefined'?require('./kit.js'):Workshop;
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const scene=(a,b)=>a.id===b.id&&a.level===b.level&&
+    (a.id!=='studio'||same(a.track,b.track));
+  const different=(a,b)=>a.off!==b.off||a.safe!==b.safe||!same(a.d,b.d);
+  function data(a,b) {
+    if (a.course!==b.course||a.level!==b.level||!same(a.track,b.track)||a.fps!==b.fps||a.ticks!==b.ticks) {
+      throw Error('需在同一张地图、同一档条件下对照');
+    }
+    const objects=[{name:'星标',a:0,b:0}];
+    const cargo=r=>r.shapes.find(o=>o.style!=='stack'&&['orb','package','glass'].includes(o.kind));
+    if (cargo(a)&&cargo(b)) objects.push({name:cargo(a).kind==='orb'?'金球':'货箱',a:cargo(a).id,b:cargo(b).id});
+    a.design.parts.forEach((p,i)=>{
+      const j=b.design.parts.findIndex(q=>q.id===p.id);
+      if (j>=0&&(i||j)) objects.push({name:p.id,a:i,b:j});
+    });
+    const pos=(r,i,t,k=0)=>r.frames[r.stride*t+i*7+k];
+    const tracks=[],delta=(o,t)=>Math.hypot(...[0,1,2].map(k=>pos(a,o.a,t,k)-pos(b,o.b,t,k)));
+    let split=null;
+    for (let t=0;t<=a.ticks&&!split;t++) {
+      for (const o of objects) {
+        if (delta(o,t)>=0.1) {split={tick:t,name:o.name,owner:o};break}
+      }
+    }
+    const add=(name,unit,left,right,kind,owner)=>tracks.push({name,unit,left,right,kind,owner});
+    for (const o of objects) {
+      for (const [k,dim] of ['X 位置','Y 高度','Z 侧移'].entries()) {
+        add(o.name+' · '+dim,' 格',t=>pos(a,o.a,t,k),t=>pos(b,o.b,t,k),'position',o);
+      }
+    }
+    const load=(r,i)=>t=>{
+      const v=r.loads[t*r.design.links.length+i];
+      return v<0?null:v*100;
+    };
+    const name=l=>JSON.stringify([l.kind,l.a,l.b]);
+    for (const [i,l] of a.design.links.entries()) {
+      if (l.kind==='pin'||l.kind==='slider') continue;
+      // Parallel ropes or struts can share the same two endpoints.
+      const j=b.design.links.findIndex((q,index)=>name(q)===name(l)&&
+        b.design.links.slice(0,index).filter(p=>name(q)===name(p)).length===
+        a.design.links.slice(0,i).filter(p=>name(l)===name(p)).length);
+      if (j>=0) add('接头 '+(i+1)+' · '+l.a+' / '+l.b,'%',load(a,i),load(b,j),'load');
+    }
+    const count=(r,t)=>r.result.breaks.reduce((n,s)=>n+(s!==null&&s<=t*r.rate/r.fps?1:0),0);
+    add('断开或脱扣',' 处',t=>count(a,t),t=>count(b,t),'count');
+    function extrema(series,end=a.ticks) {
+      let min=0,max=series.kind==='load'?100:1;
+      for (let t=0;t<=end;t++) {
+        for (const value of [series.left(t),series.right(t)]) if (value!==null) {
+          min=Math.min(min,value);max=Math.max(max,value);
+        }
+      }
+      return {min,max};
+    }
+    function strongest(owner) {
+      if (!split) return tracks.find(t=>t.kind==='load')||tracks[0];
+      return tracks.filter(t=>t.owner&&(!owner||t.owner===owner)).map(t=>{
+        let diff=0;
+        for (let i=0;i<=a.ticks;i++) diff=Math.max(diff,Math.abs(t.left(i)-t.right(i)));
+        return {t,diff};
+      }).sort((x,y)=>y.diff-x.diff)[0].t;
+    }
+    return {tracks,split,best:strongest(),early:strongest(split?.owner),extrema};
+  }
+  I.dual={data,scene,different};
+  if (typeof module!=='undefined') module.exports=I;
+})();

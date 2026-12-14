@@ -35,7 +35,7 @@
   });
   const sound=I.audio($('audio'));
   const check=(id,b)=>{$(id).disabled=b};
-  let scroll=0,stamp=0,stopAt=0,attempt=null,lines=[],cards=[],last=-1;
+  let scroll=0,stamp=0,stopAt=0,highlight=0,attempt=null,lines=[],cards=[],last=-1;
   function activeLens(mode) {
     for (const b of $('camera').children) pressed(b,b.dataset.mode===mode);
   }
@@ -53,7 +53,9 @@
   function playText() {
     if (!app.run) return;
     const playing=app.playing,end=app.tick>=stopAt;
-    label($('play'),playing?'pause':end?'replay':'play',playing?'暂停':end?'重放':app.tick?'继续':'试跑');
+    const lead=app.tick===highlight&&highlight<stopAt;
+    label($('play'),playing?'pause':end?'replay':'play',playing?'暂停':end?'重放':lead?'续播':app.tick?'继续':'试跑');
+    $('play').title=lead?'已在达标后暂停，点击看剩余时间':'';
   }
   function pause() {
     stop();playText();
@@ -95,18 +97,23 @@
   function events() {
     const r=app.run;
     const visible=r.events.filter(e=>e.tick<=app.seen);
+    if (!visible.length&&app.seen>=r.ticks) last=-1;
     if (visible.length!==last) {
-      $('marks').replaceChildren();$('events').replaceChildren();
+      if (last<=0) {$('marks').replaceChildren();$('events').replaceChildren();lines=[]}
+      const edge=$('events').scrollTop+$('events').clientHeight>=$('events').scrollHeight-25;
+      const start=lines.length;
       last=visible.length;
       if (!last) $('events').textContent=app.seen>=r.ticks?'这次没有触发机关。试着改动一个参数再跑。':'试跑后，点选发生过的事件，回到那一刻的前半秒。';
-      lines=visible.map(e=>{
+      for (let i=start;i<visible.length;i++) {
+        const e=visible[i];
         const dot=el('i');dot.style.left=100*e.tick/r.ticks+'%';dot.dataset.type=e.type;
         $('marks').append(dot);
         const b=button(e.title,()=>{pause();seek(e.tick-30)},e.type);
         b.prepend(el('b','',(e.step/r.rate).toFixed(2)+'s'));
         $('events').append(b);
-        return {b,t:e.tick};
-      });
+        lines.push({b,t:e.tick});
+      }
+      if (edge) $('events').scrollTop=$('events').scrollHeight;
     }
     let current=null;
     for (const {b,t} of lines) b.classList.toggle('near',app.tick>=t&&app.tick<t+15);
@@ -183,9 +190,10 @@
     if (elapsed>=1) {
       const skip=Math.floor(elapsed);
       stamp+=(now-stamp)*skip/elapsed;
-      const t=Math.min(app.tick+skip,stopAt);
+      const target=app.tick<highlight?highlight:stopAt;
+      const t=Math.min(app.tick+skip,target);
       draw(t,true);
-      if (t===stopAt) {pause();return}
+      if (t===target) {pause();return}
     }
     scroll=requestAnimationFrame(animate);
   }
@@ -250,7 +258,7 @@
     $('events').replaceChildren();$('marks').replaceChildren();$('live').hidden=true;
     $('status').dataset.tone='wait';$('status').textContent='准备中';
     label($('play'),'play','试跑');
-    for (const key of ['play','home','seek','frame']) check(key,true);
+    for (const key of ['play','home','seek','frame','compare']) check(key,true);
     controls();
     try {
       await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
@@ -260,9 +268,10 @@
       if (epoch!==app.epoch) return;
       app.run=r;
       stopAt=r.ticks;
+      highlight=r.result.ok?Math.min(stopAt,Math.ceil(r.result.step*r.fps/r.rate)+r.fps):stopAt;
       $('seek').max=r.ticks;$('total').textContent=' / '+(r.ticks/r.fps).toFixed(0)+'s';
       view.load(r,reset);activeLens(view.mode());channels();
-      for (const key of ['play','home','seek','frame']) check(key,false);
+      for (const key of ['play','home','seek','frame','compare']) check(key,false);
       draw(0);
       if (autoplay) play();
     } catch (err) {
@@ -359,6 +368,7 @@
     $(id).onclick=()=>{pause();I.panels[id](app)};
   }
   $('studio').onclick=()=>{pause();I.designer.open(app)};
+  $('compare').onclick=()=>{pause();I.compare(app)};
   $('example').onclick=()=>{pause();app.site.custom?I.designer.open(app):I.panels.example(app)};
   $('mapName').onclick=()=>app.site.custom?$('studio').click():$('atlas').click();
   window.addEventListener('keydown',e=>{

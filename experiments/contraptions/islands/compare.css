@@ -1,0 +1,103 @@
+#study{width:min(1450px,96vw)}
+#study .dialogTop{padding-block:11px}
+#study .dialogBody{padding-block:12px}
+#study .dialogBody p{margin:0}
+#studySite{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#studyOptions{gap:10px;flex-wrap:wrap;padding-bottom:12px;font-weight:700;font-size:14px}
+#studyOptions label{min-width:0;white-space:nowrap}
+#pairKind{min-width:0;max-width:clamp(220px,25vw,395px)}
+#changeStock select{max-width:185px}
+#twinCameras{gap:2px;background:#e7efec;padding:3px;border-radius:11px}
+#twinCameras button{padding:3px 10px;font-size:13px;min-height:30px;background:transparent;border-color:transparent}
+#twinCameras button[aria-pressed=true]{background:var(--ink);color:white}
+#twinField{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.recordPane{border-radius:14px;border:1px solid #b2cfcb;overflow:hidden;background:white;--lane:#007665}
+.recordPane+.recordPane{--lane:#be4926;border-color:#dfc2ab}
+.recordPane>.row,.trialFoot{padding:8px 13px}
+.recordPane>.row{background:color-mix(in srgb,var(--lane) 9%,white);font-size:14px}
+.recordPane strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recordTag{font-size:13px;padding:2px 9px;background:var(--lane);border-radius:6px;color:white;white-space:nowrap}
+.trialState{white-space:nowrap;margin-left:auto;color:var(--red)}
+.trialState.lit{color:var(--teal)}
+.recordPane .benchField{height:clamp(216px,35vh,465px)}
+.trialFoot{font-size:14px}
+.trialFoot b{color:var(--lane)}
+.trialFoot .row{justify-content:space-between;flex-wrap:wrap;gap:5px}
+.trialFoot span,.trialFoot p{color:var(--muted);font-size:13px}
+.trialFoot p{margin-top:3px!important}
+#study .benchControls{padding-inline:0;gap:13px;min-height:67px}
+#twinTime{min-width:65px;font:700 15px Consolas,monospace}
+#twinPlay{min-width:126px}
+#curves{background:#f3f7f3;border:1px solid var(--line);padding:7px 13px;border-radius:13px;font-size:14px}
+#curves .row{gap:15px;flex-wrap:wrap}
+#pairMetric{min-height:31px;max-width:min(320px,100%)}
+#curveValue0{color:#007665}
+#curveValue1{color:#b4411d}
+#pairPlot{display:block;cursor:crosshair;width:100%;height:clamp(66px,10vh,148px)}
+#pairFocus{padding-block:9px 4px}
+#pairInfo{font-size:14px}
+#trialTools[inert]{opacity:0.23}
+#studyBusy{position:absolute;top:38%;left:50%;transform:translateX(-50%);background:var(--paper);padding:11px 22px;font-weight:700;border-radius:13px;border:1px solid var(--line)}
+@media(min-width:750px) and (max-height:810px){
+  #study .dialogTop{padding-block:7px}#study .dialogBody{padding:10px 15px}
+  .recordPane>.row,.trialFoot{padding:5px 10px}
+  .recordPane .benchField{height:clamp(185px,30vh,240px)}
+  #study .benchControls{min-height:58px}
+  #studyOptions{padding-bottom:8px}
+  #curves{padding:5px 9px}#pairPlot{height:65px}
+  #pairFocus{padding:6px 0 0}
+  #compareRule{font-size:12px}
+}
+@media(max-width:800px){
+  #study .dialogBody{padding:9px}
+  #studyOptions{gap:6px}
+  #twinField{gap:6px}
+  #study .benchControls{gap:6px}
+  #changeStock select{max-width:165px}
+  .trialFoot{font-size:12px;padding:6px}
+  .trialFoot span,.trialFoot p{font-size:12px}
+  .recordPane>.row{padding:7px 6px;gap:5px;font-size:12px;flex-wrap:wrap}
+  .recordPane strong{order:3;flex-basis:100%}
+  .recordTag{font-size:12px;padding:1px 6px}
+  #twinPlay{min-width:0;font-size:14px;padding:4px 8px}
+  #twinCameras button{padding:3px 7px}
+  #curves .row{gap:6px 10px;font-size:12px}
+  #pairInfo{font-size:13px}
+}
+@media(max-width:620px){
+  #twinField{display:flex;flex-direction:column}
+  .recordPane .benchField{height:clamp(140px,20vh,235px)}
+  .recordPane>.row{flex-wrap:nowrap}
+  .recordPane strong{flex-basis:auto;order:0}
+  .trialFoot{display:flex;justify-content:space-between;gap:7px;align-items:center}
+  .trialFoot span{display:none}
+  .trialFoot p{margin-top:0!important;text-align:right}
+  #study .benchControls{min-height:54px}
+  #study select,#study button{min-height:30px;font-size:12px;padding:4px 6px}
+  #study .benchControls .circle{display:none}
+  #study #twinPlay{min-height:34px;min-width:65px;flex:none}
+  #twinTime{font-size:12px;min-width:48px}
+  #studyOptions .filler{display:none}
+  #studyOptions{justify-content:space-between}
+  #studyOptions label{width:100%}
+  #pairKind{max-width:100%;flex:1}
+  #twinCameras button{padding:3px 8px;min-height:25px}
+  #changeStock{width:100%}
+  #changeStock select{min-width:0;max-width:50%}
+  #curves .row{display:grid;grid-template-columns:1fr 1fr}
+  #pairMetric{order:-2;width:100%}#curves label{order:-1}
+  #curves .filler{display:none}
+  #curves{padding:6px}
+  #pairPlot{height:73px}
+  .testbar.row{gap:6px}
+  .testbar button .ico{display:none}
+  .testbar button#full .ico{display:block}
+}
+@media(max-width:395px){
+  .testbar.row{gap:4px;flex-wrap:wrap}
+  .testbar button{padding-inline:4px}
+  #study .benchControls button .ico{display:none}
+  #study .dialogTop{padding:8px}
+  #study .dialogTop h2{white-space:nowrap}
+  #study .dialogTop #studySite{font-size:11px}
+}

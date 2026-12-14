@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="islands.css">
 <link rel="stylesheet" href="edit.css">
 <link rel="stylesheet" href="designer.css">
+<link rel="stylesheet" href="compare.css">
 
 </head>
 <body>
@@ -73,6 +74,7 @@
         <label title="动力件断电，转轴仍可自由转动"><input type="checkbox" id="off">断电</label>
         <label title="忽略接头超载，已经设定的主动脱扣仍会执行"><input type="checkbox" id="safe">防断</label>
         <span class="filler"></span>
+        <button id="compare" data-i="copy" title="同一时间看两次试跑" disabled>对照</button>
         <button id="recall" data-i="clock" title="查看或重放之前的试车记录">试车记录</button>
         <button id="full" data-i="expand" title="放大画面" aria-label="放大画面" aria-pressed="false"></button>
       </div>
@@ -141,6 +143,7 @@
 <dialog id="editor"></dialog>
 <dialog id="materials" class="modal"></dialog>
 <dialog id="designer" aria-labelledby="yardHeading"></dialog>
+<dialog id="study" aria-labelledby="studyTitle"></dialog>
 <script src="../../demolition/street3d/kit.min.js"></script>
 <script src="../workshop/joints.js"></script>
 <script src="../workshop/blueprint.js"></script>
@@ -181,6 +184,8 @@
 <script src="edit.js"></script>
 <script src="map-sketch.js"></script>
 <script src="designer.js"></script>
+<script src="difference.js"></script>
+<script src="compare.js"></script>
 <script src="main.js"></script>
 </body>
 </html>
