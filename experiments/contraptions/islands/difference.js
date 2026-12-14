@@ -59,6 +59,12 @@
         add(o.name+' · '+dim,' 格',t=>pos(a,o.a,t,k),t=>pos(b,o.b,t,k),'position',o);
       }
     }
+    if (a.course==='range') {
+      for (const [k,name,unit,m] of [['angle','倾斜角','°',1],['speed','速度',' 格/秒',1],['wet','浸水','%',100]]) {
+        if (k==='wet'&&!a.water&&!b.water) continue;
+        add('星标 · '+name,unit,t=>a.meters[t][k]*m,t=>b.meters[t][k]*m,'range');
+      }
+    }
     if (a.course==='brake'||a.course==='pillow') {
       add((a.course==='brake'?'邮车':'玻璃箱')+' · 冲击峰值','',t=>a.meters[t].shock,t=>b.meters[t].shock,'shock');
     }

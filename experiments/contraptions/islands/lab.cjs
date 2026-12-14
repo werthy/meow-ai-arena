@@ -28,6 +28,8 @@ require('./fixture.js');
 require('./yard.js');
 require('./patterns.js');
 require('./catalogue.js');
+require('./range.js');
+require('./range-cases.js');
 require('./circuit.js');
 require('./sets.js');
 module.exports=I;
