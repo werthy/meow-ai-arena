@@ -84,6 +84,15 @@
     if (!Number.isFinite(arm)||arm<0.6||arm>2.1) throw Error('铁臂长度范围为 0.6 至 2.1 格');
     return I.run(benches[id].sample(material,arm),id,options);
   }
-  Object.assign(I,{basin,benches,bench});
+  function benchReading(id,r) {
+    if (id==='float') return {text:Math.round(r.immersed*100)+'%'+(r.height< -0.3?' · 沉底':' · 浮起'),fill:r.immersed};
+    if (id==='strain') {
+      const broken=r.breaks[0]!=null;
+      return {text:Math.round(r.peaks[0]*100)+'% · '+(broken?'断开':'保持'),fill:Math.min(1,r.peaks[0]),broken};
+    }
+    if (id==='slide') return {text:r.far.toFixed(2)+' 格'+(r.stopped?'':' · 仍在滑'),fill:Math.min(1,r.far/20)};
+    return {text:r.bounce.toFixed(2)+' 格',fill:Math.min(1,r.bounce/3.2)};
+  }
+  Object.assign(I,{basin,benches,bench,benchReading});
   if (typeof module!=='undefined') module.exports=I;
 })();

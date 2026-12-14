@@ -400,3 +400,29 @@ button.danger{color:#af3215;background:#fff0de}
 @media(min-width:1080px) and (max-width:1250px){
   .chart .island:last-child:nth-child(3n + 1) .challenge small{display:none}
 }
+
+.labSelect{margin-left:auto;gap:14px;font-size:13px}
+.labSelect button,#showSix{min-height:31px;padding:5px 10px;font-size:13px}
+#labRound{justify-content:space-between;margin:0 0 6px}
+#labDelta{font-size:14px;color:var(--blue)}
+#labPending{font-size:13px;color:var(--muted);margin-bottom:3px}
+#tableArea .measuredValue{color:#005849;font-weight:700;background:linear-gradient(to right,#c5f0db var(--size),#f2f5f0 var(--size));border-bottom:2px solid var(--paper);min-width:123px}
+#tableArea .measuredValue.broken{color:#912c16;background:linear-gradient(to right,#ffe1c9 var(--size),#faf0e0 var(--size))}
+@media(max-width:800px){
+  #labTitle{white-space:nowrap}
+  .labSelect{gap:5px;font-size:12px;justify-content:end;flex-wrap:wrap}
+  #labDelta{font-size:12px}
+  #labRound{gap:5px}
+  #tableArea .measured tr>:nth-child(n+4):nth-child(-n+7){display:none}
+  #tableArea .measured{font-size:12px}
+  #tableArea .measured :is(th,td){padding:5px 3px}
+}
+@media(max-width:450px){
+  #labTitle{font-size:17px}
+  .labSelect label{gap:4px}
+  .labSelect button,#showSix{padding:3px 5px;font-size:12px}
+  #materials .dialogTop{padding:10px;gap:6px}
+  #tableArea .measured tr>:nth-child(3){display:none}
+  #tableArea .measured td button{padding:4px 8px}
+  #tableArea .measuredValue{min-width:0}
+}
