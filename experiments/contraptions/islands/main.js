@@ -14,7 +14,7 @@
   const app=I.app={
     id:'dive',level:0,index:0,n:0,d:null,custom:false,reference:false,rule:null,inspect:false,epoch:0,
     run:null,playing:false,tick:0,seen:0,records:[],solved:read('solved',{}),shelf:read('shelf',[]),
-    lastTrack:read('lastTrack',{}),tracks:read('tracks',[]),
+    lastTrack:read('lastTrack',{}),tracks:read('tracks',[]),sets:read('sets',[]),
     get site(){return I.sites[this.id]},
     get kit(){return this.rule||this.site.kit},
     get preset(){return I.presets[this.id][this.index]},
@@ -396,6 +396,7 @@
   $('studio').onclick=()=>{pause();I.designer.open(app)};
   $('compare').onclick=()=>{pause();I.compare(app)};
   $('notebook').onclick=()=>{pause();I.openBook(app)};
+  $('seriesOpen').onclick=()=>{pause();I.trials.open(app)};
   $('example').onclick=()=>{pause();app.site.custom?I.designer.open(app):I.panels.example(app)};
   $('mapName').onclick=()=>app.site.custom?$('studio').click():$('atlas').click();
   window.addEventListener('keydown',e=>{
@@ -411,6 +412,15 @@
   });
   function route(first=false) {
     const hash=location.hash.slice(1);
+    const set=hash.match(/^set\/([a-z]+)$/);
+    if (set&&Object.hasOwn(I.circuit.sets,set[1])) {
+      if ($('study').open) $('study').close();
+      const key=set[1],open=()=>I.trials.open(app,key);
+      if (app.d) {pause();open()}
+      else load(I.circuit.sets[key].build().tasks[0].id).then(open);
+      return;
+    }
+    if ($('series').open) $('series').close();
     const template=hash.match(/^(map|pair)\/([a-z]+)$/);
     if (template&&Object.hasOwn(I.yard.patterns,template[2])) {
       const preview=template[2],pair=template[1]==='pair';

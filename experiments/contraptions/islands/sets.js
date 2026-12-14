@@ -20,39 +20,47 @@
     d.links.push({...bolt('主梁','亭顶',[0,y,0]),kind:'release',control:sensor?when('touch','门帘'):time(3.91)});
     return d;
   }
+  function dial(id,index,initial,solution) {
+    const {min,max,step,label,unit,choices}=I.presets[id][index];
+    return {min,max,step,label,unit,choices,initial,solution,drawing:n=>I.sample(id,index,n)};
+  }
   const sets={
     post:{
       build:()=>make('六班邮车',[...all('ride'),...['ridge','express','order'].map(template)],
         {allow:['bolt','pin','release','timer','switch'],limits:{motors:0,boards:8}}),
-      start:()=>ticket(false),example:()=>ticket(true),
+      dial:{min:0,max:1,step:1,initial:0,solution:1,label:'放票方式',choices:['定时 3.91 秒','碰到门帘'],drawing:n=>ticket(!!n)},
       clue:'机器没有电机。亭子下挂着一张票和一小片门帘。只改脱扣的启动条件，能让它赶上不同车速吗？'
     },
     net:{
       build:()=>make('不许预存弹力',all('pillow'),{limits:{energy:0}}),
-      start:()=>I.sample('pillow',1,1.28),example:()=>I.sample('pillow',1,1.27),
+      dial:dial('pillow',1,1.28,1.27),
       clue:'同一张弹簧床，接住三种高度落下的玻璃箱。限制初始储能，仍可让普通弹簧在接触后变形。'
     },
     crab:{
       build:()=>make('压砖兼推车',[{id:'split',level:0},template('boost')],{limits:{boards:5,motors:4}}),
-      start:()=>I.sample('split',1,1.6),example:()=>I.sample('split',1,2.45),
+      dial:dial('split',1,1.6,2.45),
       clue:'同一副伸缩臂，既要压住两块砖，还得把停着的邮车推上坡。星标要不要动？'
     },
     sea:{
       build:()=>make('三闸与漂木',[...all('dive'),template('dive')],{limits:{boards:2}}),
-      start:()=>I.sample('dive',0,1.9),example:()=>I.sample('dive',0,2),
+      dial:dial('dive',0,1.9,2),
       clue:'只带两块梁，穿过三档海闸和漂木港。看压铁什么时候离开船底。'
     },
     walls:{
       build:()=>make('三口井',all('brace'),{limits:{boards:3}}),
-      start:()=>I.sample('brace',0,2),example:()=>I.sample('brace',0,5),
+      dial:dial('brace',0,2,5),
       clue:'井变宽，脚垫够得着墙，还能一直挂住吗？'
     },
     arch:{
       build:()=>make('三次低头',all('bow'),{limits:{boards:2,motors:2}}),
-      start:()=>I.sample('bow',0,20),example:()=>I.sample('bow',0,17),
+      dial:dial('bow',0,20,17),
       clue:'同一辆敲钟车，依次遇到三道更低的门。观察它钻门后抬头的速度。'
     }
   };
+  for (const s of Object.values(sets)) {
+    s.start=()=>s.dial.drawing(s.dial.initial);
+    s.example=()=>s.dial.drawing(s.dial.solution);
+  }
   Object.assign(C,{sets,ticket});
   if (typeof module!=='undefined') module.exports=I;
 })();

@@ -87,10 +87,11 @@
       a.select(a.index,n,true,true);
     },'teal','play'));
   }
-  function limits(a,onApply) {
+  function limits(a,onApply,target='关卡') {
     const {body,foot,close}=sheet('零件表 · '+a.site.title,'limits');
     say(body,'勾选本次能用的零件，数字留空表示只受装配区和引擎上限约束。'+
-      (onApply?'这些限制会写进关卡文件。点「全部开放」可以清空配额。':'应用自定规则会进入练习，图纸导入和试跑都会检查这些限制。'));
+      (target==='题单'?'这些附加限制对整份题单生效。点「全部开放」后仍须遵守各题原有规则。':
+        onApply?'这些限制会写进关卡文件。点「全部开放」可以清空配额。':'应用自定规则会进入练习，图纸导入和试跑都会检查这些限制。'));
     const material=el('div','choices'),tools=el('div','choices'),budgets=el('div','budgets');
     const error=el('p','alert'),rule={allow:{},materials:{},limits:{}};
     const info=I.inspect(a.d);
@@ -123,7 +124,7 @@
       }
       return I.kit({allow:selected('allow'),materials:selected('materials'),limits});
     };
-    const apply=button(onApply?'写入关卡':'应用到练习',()=>{
+    const apply=button(onApply?'写入'+target:'应用到练习',()=>{
       const kit=readKit();
       close();
       if (onApply) onApply(kit);

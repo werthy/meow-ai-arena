@@ -44,6 +44,11 @@ test('each set accepts one unchanged machine across all its tasks, with no penal
   const previous=I.sites.studio;
   for (const [name,s] of Object.entries(C.sets)) await t.test(name,async()=>{
     const spec=s.build(),before=structuredClone(spec);
+    const {kit}=C.inspect(spec);
+    const {dial}=s;
+    for (let j=0;j<=Math.round((dial.max-dial.min)/dial.step);j++) {
+      I.validate(dial.drawing(+(dial.min+j*dial.step).toFixed(5)),kit);
+    }
     const base=await C.run(s.start(),spec);
     assert.equal(base.passed,first[name]);
     const d=s.example(),reference=structuredClone(d);

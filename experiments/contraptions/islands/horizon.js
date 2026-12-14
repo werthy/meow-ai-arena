@@ -4,7 +4,7 @@
   const ink=0x35495b,fog=0xfff4d7,red=0xef5537,navy=0x1f5171,honey=0xffbf48;
   function horizon(k,run) {
     const {put,box,poly,ball,cyl,cone,bell,disc}=k;
-    const site=I.sites[run.course],region=site.region||(run.water?'sea':'mill');
+    const site=run.scene||I.sites[run.course],region=site.region||(run.water?'sea':'mill');
     const sea=region==='sea'||!!run.water,sky=region==='sky'||region==='breeze',mill=region==='mill';
     const ticks=[];
     const level=sea?-0.2:sky?-5.6:-1.3;

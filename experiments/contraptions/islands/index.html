@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="join.css">
 <link rel="stylesheet" href="designer.css">
 <link rel="stylesheet" href="compare.css">
+<link rel="stylesheet" href="series.css">
 
 </head>
 <body>
@@ -28,6 +29,7 @@
       <button id="studio" data-i="cubes">造关</button>
       <button id="lab" data-i="lab">材料台</button>
       <button id="notebook" data-i="note">试验册</button>
+      <button id="seriesOpen" data-i="flag">联试</button>
       <button id="archive" data-i="shelf">图纸柜</button>
     </nav>
     <div class="options">
@@ -146,6 +148,90 @@
 <dialog id="materials" class="modal"></dialog>
 <dialog id="designer" aria-labelledby="yardHeading"></dialog>
 <dialog id="study" aria-labelledby="studyTitle"></dialog>
+<dialog id="series" aria-labelledby="seriesTitle">
+  <div class="dialogTop">
+    <h2 id="seriesTitle">联试</h2>
+    <select id="seriesPick" aria-label="选择联试题单"></select>
+    <button id="seriesMake" data-i="edit">编题</button>
+    <span class="filler"></span>
+    <span class="seriesNote">同一张图逐题重建 · 只看目标 · 练习不盖章</span>
+    <button class="circle" data-i="close" data-dismiss aria-label="退出联试"></button>
+  </div>
+  <div class="seriesGrid">
+    <section class="seriesSide">
+      <div class="row seriesScore">
+        <h3 id="seriesName"></h3><output id="seriesScore" aria-live="polite"></output>
+      </div>
+      <p id="seriesClue"></p>
+      <div id="seriesRows" aria-label="选一道题看回放"></div>
+      <details id="seriesRules">
+        <summary id="commonSummary"></summary>
+        <div id="seriesKit"></div>
+        <button id="seriesRemove" class="bare" hidden>从本地移除这份题单</button>
+      </details>
+      <div class="row seriesFiles">
+        <button id="seriesLimit" data-i="kit">加限制</button>
+        <button id="seriesSave" data-i="save">存题单</button>
+        <button id="seriesExport" title="仅下载考题，不带图纸" aria-label="下载题单" data-i="send"></button>
+        <button id="seriesImport" title="导入题单" aria-label="导入题单" data-i="open"></button>
+        <input id="seriesUpload" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p id="seriesMessage" role="status" hidden></p>
+    </section>
+    <section class="seriesBoard">
+      <div class="row seriesPlans">
+        <select id="seriesDesign" aria-label="联试图纸"></select>
+        <button id="seriesEdit" class="teal" data-i="tool">改装</button>
+        <button id="seriesBlank" data-i="plus">从头造</button>
+        <button id="seriesKeep" title="存入图纸柜" aria-label="存入图纸柜" data-i="save"></button>
+      </div>
+      <div id="seriesTune" class="row">
+        <label id="seriesKnobName" for="seriesKnob"></label>
+        <button id="seriesLess" class="circle" data-i="minus" aria-label="减少一档"></button>
+        <input type="range" id="seriesKnob">
+        <button id="seriesMore" class="circle" data-i="plus" aria-label="增加一档"></button>
+        <output id="seriesAmount" for="seriesKnob"></output>
+      </div>
+      <div class="seriesTarget">
+        <h3 id="seriesTask"></h3><p id="seriesGoal"></p>
+      </div>
+      <div id="seriesField" class="benchField">
+        <canvas id="seriesWorld" aria-label="联试回放，拖动旋转镜头，滚轮缩放"></canvas>
+        <canvas id="seriesLabels" aria-hidden="true"></canvas>
+        <div id="seriesEmpty" role="status"></div>
+        <div id="seriesHUD" hidden>
+          <div class="heads">
+            <b id="seriesMark"></b><button id="seriesInspect" aria-pressed="false">看受力</button>
+          </div>
+          <div class="hudBottom"><div id="seriesValue"></div><div id="seriesEvent"></div></div>
+        </div>
+      </div>
+      <div id="seriesControls" hidden>
+        <div class="row">
+          <button id="seriesPlay" class="teal"></button>
+          <button id="seriesStart" data-i="reset" title="从头看" aria-label="从头看"></button>
+          <input type="range" min="0" value="0" step="1" id="seriesSeek" aria-label="联试回放进度">
+          <output id="seriesTime"></output>
+          <select id="seriesRate" aria-label="回放速度">
+            <option value="0.25">¼ 倍</option><option value="0.5">半速</option>
+            <option value="1" selected>正常</option><option value="2">2 倍</option>
+          </select>
+        </div>
+        <div class="row seriesMarkers">
+          <select id="seriesJump" aria-label="跳到事件前半秒"></select>
+          <select id="seriesLens" aria-label="联试镜头">
+            <option value="wide">全景</option><option value="side">正侧</option>
+            <option value="top">俯视</option><option value="follow">跟拍</option>
+          </select>
+        </div>
+      </div>
+      <div class="row seriesFoot">
+        <div><b id="seriesMachine"></b><p id="seriesReason"></p></div>
+        <button id="seriesRun" data-i="flag">开始联试</button>
+      </div>
+    </section>
+  </div>
+</dialog>
 <script src="../../demolition/street3d/kit.min.js"></script>
 <script src="../workshop/joints.js"></script>
 <script src="../workshop/blueprint.js"></script>
@@ -206,6 +292,9 @@
 <script src="difference.js"></script>
 <script src="notebook.js"></script>
 <script src="compare.js"></script>
+<script src="series-replay.js"></script>
+<script src="set-builder.js"></script>
+<script src="series.js"></script>
 <script src="main.js"></script>
 </body>
 </html>
