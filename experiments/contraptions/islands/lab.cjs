@@ -15,6 +15,8 @@ require('./breeze.js');
 require('./kites.js');
 require('./magnetic.js');
 require('./coils.js');
+require('./station.js');
+require('./porters.js');
 require('./difference.js');
 require('./notebook.js');
 require('./parts-bin.js');

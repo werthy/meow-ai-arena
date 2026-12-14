@@ -275,6 +275,15 @@ dialog::backdrop{background:#0a293e94;backdrop-filter:blur(3px)}
 .stamps{display:flex;gap:5px;margin-left:auto}
 .stamps i{width:9px;height:9px;display:block;border-radius:50%;background:#dde6e4;border:1px solid #cad6d3}
 .stamps i.done{background:#ffbc33;border-color:#cc8320}
+@media(min-width:1220px){
+  .atlas{width:min(1420px,96vw)}
+  .chart{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .challenge{gap:9px;padding-inline:12px}
+}
+@media(min-width:1220px) and (max-width:1360px){
+  .challenge{font-size:14px;padding-inline:9px}
+  .stamps{gap:3px}
+}
 .limits{width:min(795px,95vw)}
 .choices,.budgets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .budgets{grid-template-columns:repeat(3,1fr)}

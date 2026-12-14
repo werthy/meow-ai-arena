@@ -163,7 +163,7 @@
       };
     });
     const magnetic=r.poles.map((id,i)=>{
-      const o=r.shapes[id],role=o.part?.id||({cart:o.pole>0?'红车':'蓝车',package:'铁箱',magnet:'磁柱 '+(i+1)})[o.kind];
+      const o=r.shapes[id],role=o.part?.id||({cart:o.pole>0?'红车':'蓝车',package:'铁箱',courier:'邮车',magnet:'磁柱 '+(i+1)})[o.kind];
       const ui=card('磁力 · '+role,null);
       return t=>{
         const a=(t*r.poles.length+i)*4+1;

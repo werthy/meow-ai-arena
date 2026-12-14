@@ -10,7 +10,7 @@ const fixed=x=>x.toFixed(2);
 const pct=x=>Math.round(x*100)+'%';
 const options={record:false};
 const probeIds=['dive','rings','plate','marble','ferry','feet','glass','split','relay','sail','canopy','airpost',
-  'balance','sort','tram','haul'];
+  'balance','sort','tram','haul','viaduct','brake','ride','tow'];
 
 function display(page,n) {
   const p=I.presets[page.id][page.index];
@@ -81,7 +81,7 @@ async function report() {
   lines.push('## 保持图纸不变，单独打开防断','',
     '防断忽略接头超载。主动脱扣和电机仍按原图运行。防断只用于诊断。','');
   const controls=[];
-  for (const [id,n] of [['dive',2],['land',0.47],['marble',0.55],['feet',0],['relay',3],['plate',1.4]]) {
+  for (const [id,n] of [['dive',2],['land',0.47],['marble',0.55],['feet',0],['relay',3],['plate',1.4],['brake',4]]) {
     const page=pages[id],normal=await measure(page,n),safe=await measure(page,n,{unbreakable:true});
     const status=r=>r.result.ok?fixed(r.result.step/r.rate)+' 秒':'未达标';
     const count=r=>r.broken.length+' / '+r.released.length;

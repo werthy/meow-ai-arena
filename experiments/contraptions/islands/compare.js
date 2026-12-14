@@ -146,6 +146,7 @@
     }
     if (shown.min<0&&shown.max>0) line(inset,Y(0),w-13,Y(0),'#85a6a8');
     if (series.kind==='load') line(inset,Y(100),w-13,Y(100),'#bb5b3d');
+    if (series.kind==='shock') line(inset,Y(2.4),w-13,Y(2.4),'#bb5b3d');
     line(X(tick),3,X(tick),h-4,'#294458');
     for (const [i,read] of [series.left,series.right].entries()) {
       c.beginPath();c.lineWidth=2.4;c.strokeStyle=colors[i];
@@ -220,7 +221,9 @@
       }
       camera(lanes[0].view.mode());
       pair=I.dual.data(leftRun,fresh);
-      const pick=pair.tracks.indexOf(pair.best);
+      const suggested={brake:'邮车 · 冲击峰值',viaduct:'邮车 · Y 高度',tow:'邮车 · X 位置',ride:'星标 · Y 高度'};
+      const track=page&&pair.tracks.find(t=>t.name===suggested[page.id]);
+      const pick=pair.tracks.indexOf(track||pair.best);
       choice($('pairMetric'),pair.tracks.map((s,i)=>[i,s.name]),pick);
       metricChanged(pick);
       $('findSplit').disabled=false;

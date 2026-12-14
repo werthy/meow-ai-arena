@@ -69,7 +69,7 @@
       sites=I.sites[run.course];
       if (reset) orient('wide');
       poses=run.shapes.map(()=>new T.Object3D());
-      focus=run.shapes.find(o=>o.style!=='stack'&&['package','orb','glass'].includes(o.kind))?.id??0;
+      focus=run.shapes.find(o=>o.style!=='stack'&&['package','orb','glass','courier'].includes(o.kind))?.id??0;
       if (run.course==='relay'&&run.design) focus=run.shapes.filter(o=>o.kind==='beam')
         .reduce((best,o)=>o.at[0]>best.at[0]?o:best).id;
       ship=I.vessel(kit,run,poses,lane);
@@ -283,6 +283,10 @@
         if (m.kind==='zone'&&course==='haul') {
           const [px,py]=target(x,y,z);
           tag(px,py+24,'仓心 '+x+' 格');
+        }
+        if (m.kind==='zone'&&course==='brake') {
+          const [px,py]=target(x,y,z+d*0.5);
+          tag(px,py+21,'停车区 ±0.85 格');
         }
         if (m.kind==='zone'&&course==='tide'&&mode!=='top') {
           line(target(x-w/2,y,0),target(x+w/2,y,0),'#fff094',3,[5,4]);

@@ -8,6 +8,7 @@
     require('./signal.js');require('./automata.js');
     require('./breeze.js');require('./kites.js');
     require('./magnetic.js');require('./coils.js');
+    require('./station.js');require('./porters.js');
   }
   const {tile:t,newTrack:course}=I.yard;
   // Templates have course data only. The drawing catalogue and optional

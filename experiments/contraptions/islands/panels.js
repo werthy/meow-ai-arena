@@ -27,6 +27,7 @@
     // Small vector postcards for the chart. All paths and colours here
     // are fixed artwork and do not contain any user-supplied drawing names.
     const pictures={
+      station:'<path fill="#946241" d="M0 65h110v6H0Z"/><g transform="rotate(-8 59 45)"><rect x="28" y="14" width="53" height="36" rx="4" fill="#fff9de" stroke="#cb7435" stroke-width="2.6"/><path stroke="#cb7435" stroke-width="3" fill="none" d="m29 17 26 20 25-20"/><path fill="#ffb420" stroke="#94522a" stroke-width="2" d="M15 43h82v13H15Z"/><path stroke="#da5826" stroke-width="4" d="M25 50h49"/><g stroke="#20334e" fill="#fff3c5" stroke-width="7"><circle cx="31" cy="56" r="7"/><circle cx="80" cy="56" r="7"/></g></g>',
       magnet:'<g transform="translate(57,43) rotate(24)"><path fill="none" stroke="#29425c" stroke-width="16" d="M-21 -16V8a21 21 0 0 0 42 0V-16"/><path d="M-29 -21h16V6h-16Z" fill="#d94829"/><path d="M13 -21h16V6H13Z" fill="#245cb6"/><path fill="#fffbea" d="M-29 -29h16v8h-16Zm42 0h16v8H13Z"/><path fill="none" stroke="white" stroke-width="2.8" d="M-26 -8h10m-5 -5v10M16 -8h10"/></g><path fill="#ffb834" d="m65 4-13 20h9l-4 13 17-21h-9l8-12z"/>',
       breeze:'<path fill="#fffbea" d="M47 21 75 9l14 18-35 14Z"/><path fill="#dd5a38" d="m47 21 22 2-15 18ZM75 9l14 18-20-4Z"/><path stroke="#464263" stroke-width="1.7" fill="none" d="M47 21l42 6m-35 14L75 9M54 41C48 67 14 49 11 82"/><path fill="#177e86" d="m45 50 9-1-5 9Zm-24 7 8 7-11 4Z"/>',
       signal:'<path fill="#faf0cd" d="M18 45h28v28H18Zm46 0h28v28H64Z"/><path fill="#614581" d="M14 46v-5h36v5Zm46 0v-5h36v5Z"/><path stroke="#253e56" stroke-width="3" d="M32 40V14m46 26V14"/><g fill="#de5433"><path d="m17 27 30-10 2 6-30 10zm44-4 2-6 30 10-2 6Z"/></g><path stroke="#308084" stroke-width="6" d="M26 52v11m12-11v11m34-11v11m12-11v11"/>',
@@ -35,7 +36,7 @@
       mill:'<path fill="#ffedbe" d="m43 38 20-9 13 42H36Z"/><path fill="#d75035" d="M35 39 55 14l22 25Z"/><path fill="#2a5266" d="M52 58h9v14h-9z"/><g transform="rotate(-31 55 34)" fill="#fff9ef" stroke="#9e5638" stroke-width="2"><path d="M55 34v-30h7v22h-7M55 34v30h-7V42h7M55 34h30v7H63v-7M55 34H25v-7h22v7"/></g><circle cx="55" cy="34" r="4" fill="#ab4829"/>',
       road:'<path fill="#f8e3bf" d="M16 85q55-16 29-26Q19 48 65 43 33 52 57 58q27 14-11 27Z"/><path stroke="#254553" stroke-width="3" d="M66 63V14"/><path fill="#fff" d="M68 15h30v20H68Z"/><path fill="#224459" d="M68 15h10v10H68Zm20 0h10v10H88ZM78 25h10v10H78Z"/><path fill="#197963" d="m16 57 10-26 10 26Zm58 15 12-27 13 27Z"/>'
     };
-    const colors={sea:'#9de2f4',sky:'#9bcef6',mill:'#ffdb97',road:'#bcddcd',signal:'#d6cbff',breeze:'#a8dadd',magnet:'#ffd8b7'};
+    const colors={sea:'#9de2f4',sky:'#9bcef6',mill:'#ffdb97',road:'#bcddcd',signal:'#d6cbff',breeze:'#a8dadd',magnet:'#ffd8b7',station:'#aadbe8'};
     const tag=el('div','postcard');
     tag.innerHTML='<svg viewBox="0 0 110 84" aria-hidden="true"><rect width="110" height="84" fill="'+colors[region]+'"/><circle cx="20" cy="18" r="11" fill="#fff0a3"/><path fill="#96c468" d="M0 57q28-10 55 0t55-5v32H0Z"/><path fill="#69a876" d="M0 75q31-16 58-4t55-6v20H0Z"/>'+pictures[region]+'</svg>';
     return tag;
@@ -263,6 +264,7 @@
       ['节拍器','触发一次后开始计时，可以换向一次，交替正反转，或转一拍停一拍。滑轨会回缩，卷扬可以放绳，风扇也能反推。已经脱离的动力件会继续工作。'],
       ['风帆和气囊','在梁板上选迎风附件。风帆受相对气流垂直于帆面的推力。气囊每立方格能托 0.60 质量，先扣去骨架，再算载荷。两者不耗电，失去连接后仍起作用。风向箭头表示场地风，打开受力会显示每一件的合力。'],
       ['磁片','在梁板属性最下方选红极或蓝极。实心表示通电，空心表示断电，正负符号区分两种颜色。同色推开，异色吸引，都能吸铸铁。看受力时黄箭头表示合力方向，虚线连接五格内的磁性物体。'],
+      ['邮车','黄色邮车属于场地，断电只影响你造的机器。跟随视角会跟邮车走。直立着地要求有车轮接触路面，车板倾角不超过 27°，车心离道路中线不超过 2.1 格。'],
       ['这是一套玩具物理','每次用新世界，每秒固定 180 步，回放每秒采样 60 帧。水按局部排水量施力。风扇随安装梁转向。布面按四点估算压力，帆之间互不挡风。气囊碰撞仍按方盒算。装饰、风扇叶片和绳子本身没有碰撞体。'],
       ['本地存档','图纸柜和达标小点保存在当前浏览器。部分浏览器会隔离不同离线文件的存档。重要图纸记得下载 JSON。试车记录和未保存的改装只在本页有效。']
     ]) {

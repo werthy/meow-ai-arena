@@ -118,6 +118,31 @@
       if (o.own) continue;
       const p=poses[o.id],[w,h,d]=o.size;
       switch(o.kind) {
+        case 'courier':{
+          box(p,ink,0,-0.055,0,w,h-0.11,d);
+          box(p,gold,0,0.025,0,w+0.01,h-0.065,d+0.025);
+          for (const s of [-1,1]) {
+            box(p,red,0,0,s*(d/2+0.02),w,0.07,0.02);
+            box(p,cream,0,0.025,s*(d/2+0.034),0.46,0.25,0.018);
+            for (const m of [-1,1]) {
+              box(p,red,m*0.108,0.07,s*(d/2+0.048),0.25,0.025,0.018,m*0.55);
+              box(p,ink,s*(w/2-0.02),-0.01,m*0.44,0.08,0.17,0.19);
+              paint(p,s>0?cream:red,s*(w/2+0.027),-0.01,m*0.44,0.016,0.11,0.13);
+            }
+            box(p,ink,0,h/2,s*0.494,w*0.89,0.008,0.062);
+          }
+          for (let j=-4;j<=4;j++) box(p,0xf5981f,j*0.25,h/2,0,0.1,0.008,0.82);
+          break;
+        }
+        case 'wheel':
+          disc(p,ink,0,0,0,w,d);
+          for (const s of [-1,1]) {
+            disc(p,gold,0,0,s*d/2,w*0.69,0.025);
+            disc(p,red,0,0,s*(d/2+0.017),w*0.51,0.03);
+            for (let i=0;i<3;i++) box(p,cream,0,0,s*(d/2+0.036),w*0.54,w*0.064,0.026,i*Math.PI/3);
+            disc(p,ink,0,0,s*(d/2+0.057),w*0.24,0.036);
+          }
+          break;
         case 'sheet':{
           box(p,0x55d9e9,0,0,0,w,h,d,0,0,0,'pane');
           const flat=w>h;

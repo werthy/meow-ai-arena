@@ -1,0 +1,60 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const I=require('./islands/lab.cjs');
+const quick={record:false};
+test('the postal van has four guest wheels and can drive with the player unpowered',async()=>{
+  const r=await I.run(I.example('viaduct'),'viaduct',{powered:false});
+  assert.ok(r.result.ok&&r.practice);
+  assert.equal(r.shapes.filter(o=>o.kind==='wheel'&&o.style==='guest'&&!o.own).length,4);
+  assert.equal(I.inspect(r.design).wheels,0);
+  const van=r.shapes.find(o=>o.kind==='courier');
+  assert.ok(!van.own&&van.metal);
+  assert.ok(r.frames[Math.ceil(r.result.step/3)*r.stride+van.id*7]>=5);
+  assert.ok(r.result.far<0.1,'star need not go across');
+  const small=await I.run(I.sample('viaduct',0,3.7),'viaduct');
+  assert.ok(!small.result.ok&&small.result.touched);
+  assert.ok(small.events.some(o=>o.type==='miss'));
+  // Guest shapes need to match even when the two bridges have different part counts.
+  const ramp=await I.run(I.example('viaduct',0,1),'viaduct');
+  const vanX=I.dual.data(small,ramp).tracks.find(o=>o.name==='邮车 · X 位置');
+  assert.ok(vanX.left(0)===vanX.right(0)&&vanX.left(0)<-7&&vanX.right(ramp.ticks)>5);
+});
+test('a lighter first contact cuts shock, a broken layer changes the parking position',async()=>{
+  const track={level:1},d=I.example('brake',1);
+  const whole=await I.run(I.sample('brake'),'brake',track);
+  const layers=await I.run(d,'brake',track);
+  const safe=await I.run(d,'brake',{...track,unbreakable:true});
+  assert.equal(whole.mass,layers.mass);
+  assert.ok(!whole.result.ok&&whole.result.shock>2.4);
+  assert.ok(layers.result.ok&&layers.result.held>=0.7&&layers.result.shock<1.6);
+  assert.ok(layers.result.breaks[0]>0&&layers.result.breaks[0]<layers.result.step);
+  assert.ok(!safe.result.ok&&safe.result.vanX>0.85);
+  assert.equal(safe.result.shock,layers.result.shock);
+  const shock=I.dual.data(whole,layers).tracks.find(o=>o.kind==='shock');
+  assert.ok(shock.left(0)===0&&shock.left(layers.ticks)>shock.right(layers.ticks));
+  assert.deepEqual(layers.result,(await I.run(d,'brake',{...quick,...track})).result);
+});
+test('a dropped passenger and a jumping passenger can both make a real transfer',async()=>{
+  const d=I.example('ride'),a=await I.run(d,'ride');
+  assert.ok(a.events.find(e=>e.type==='release').step<a.result.boarded);
+  assert.ok(a.result.boarded<a.result.step);
+  assert.ok(!(await I.run(d,'ride',{powered:false,...quick})).result.ok);
+  const jump=await I.run(I.sample('ride',1,3.05),'ride');
+  const early=await I.run(I.sample('ride',1,3),'ride');
+  assert.ok(jump.result.ok&&jump.result.high>0.99&&jump.result.high<1.02);
+  assert.ok(!early.result.ok&&early.result.touched&&early.result.boarded===null);
+  assert.equal(early.result.high,jump.result.high);
+  assert.equal(jump.design.links.length,0);
+});
+test('an iron deck can be towed without contact but can be left behind at full thrust',async()=>{
+  const play=power=>I.run(I.sample('tow',1,power),'tow',{level:1});
+  const a=await play(11.5),b=await play(12);
+  assert.ok(!a.result.touched&&!b.result.touched);
+  assert.ok(a.result.ok&&a.result.lowest<=-3&&!b.result.ok&&b.result.lowest>-3);
+  const d=structuredClone(a.design);
+  delete d.parts[0].coil;
+  assert.ok(!(await I.run(d,'tow',{level:1,...quick})).result.ok);
+  const track=I.dual.data(a,b).tracks.find(t=>t.name==='邮车 · 磁力 X');
+  assert.ok(track.left(5)<0);
+});

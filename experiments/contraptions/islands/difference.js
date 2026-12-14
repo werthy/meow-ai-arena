@@ -12,6 +12,8 @@
     }
     const objects=[{name:'星标',a:0,b:0}];
     const cargo=r=>r.shapes.find(o=>o.style!=='stack'&&['orb','package','glass'].includes(o.kind));
+    const van=r=>r.shapes.find(o=>o.kind==='courier');
+    if (van(a)&&van(b)) objects.push({name:'邮车',a:van(a).id,b:van(b).id});
     for (const sign of [1,-1]) {
       const car=r=>r.shapes.find(o=>o.kind==='cart'&&o.pole*sign>0);
       if (car(a)&&car(b)) objects.push({name:sign===1?'红车':'蓝车',a:car(a).id,b:car(b).id});
@@ -34,6 +36,9 @@
       for (const [k,dim] of ['X 位置','Y 高度','Z 侧移'].entries()) {
         add(o.name+' · '+dim,' 格',t=>pos(a,o.a,t,k),t=>pos(b,o.b,t,k),'position',o);
       }
+    }
+    if (a.course==='brake') {
+      add('邮车 · 冲击峰值','',t=>a.meters[t].shock,t=>b.meters[t].shock,'shock');
     }
     const load=(r,i)=>t=>{
       const v=r.loads[t*r.design.links.length+i];
@@ -59,7 +64,7 @@
     }
     add('断开或脱扣',' 处',t=>count(a,t),t=>count(b,t),'count');
     function extrema(series,end=a.ticks) {
-      let min=0,max=series.kind==='load'?100:1;
+      let min=0,max=series.kind==='load'?100:series.kind==='shock'?2.4:1;
       for (let t=0;t<=end;t++) {
         for (const value of [series.left(t),series.right(t)]) if (value!==null) {
           min=Math.min(min,value);max=Math.max(max,value);
