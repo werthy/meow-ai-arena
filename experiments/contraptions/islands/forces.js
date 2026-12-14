@@ -12,10 +12,10 @@
   }
   function fanDrive(o,f,dt) {
     const r=eye(o,f.p),axis=nozzle(f),q=new Q(),at=new V(),push=new V();
-    return ()=>{
+    return (direction=1)=>{
       q.copy(o.b.rotation());
       at.copy(r).applyQuaternion(q).add(o.b.translation());
-      push.copy(axis).applyQuaternion(q).multiplyScalar(f.power*dt);
+      push.copy(axis).applyQuaternion(q).multiplyScalar(f.power*dt*direction);
       o.b.applyImpulseAtPoint(push,at,true);
     };
   }
@@ -36,7 +36,7 @@
     return {
       link:l,start,rest:start,force:0,torque:0,load:0,peak:0,broken:false,
       solve(reel) {
-        if (reel) this.rest=Math.max(start-l.travel,this.rest-l.speed*dt);
+        if (reel) this.rest=Math.min(start,Math.max(start-l.travel,this.rest-l.speed*dt*reel));
         pa.copy(ra).applyQuaternion(q.copy(a.b.rotation())).add(a.b.translation());
         pb.copy(rb).applyQuaternion(q.copy(b.b.rotation())).add(b.b.translation());
         n.copy(pb).sub(pa);
@@ -122,6 +122,21 @@
       return trigger!==null&&index>=trigger+wait&&index<trigger+wait+span;
     };
   }
-  Object.assign(I,{fanDrive,nozzle,cord,buoyancy,clock});
+  // The gate starts once. All phase boundaries use integer simulation steps.
+  // Negative drive reverses the command, never the recorded velocity or pose.
+  function command(control,rate) {
+    const gate=clock(control,rate),pattern=control?.pattern;
+    const beat=pattern?Math.round(control.beat*rate):0;
+    let origin;
+    return (step,test)=>{
+      if (!gate(step,test)) return 0;
+      if (!pattern) return 1;
+      if (origin===undefined) origin=step;
+      const phase=Math.floor((step-origin)/beat);
+      if (pattern==='turn') return phase===0?1:-1;
+      return phase%2===0?1:pattern==='cycle'?-1:0;
+    };
+  }
+  Object.assign(I,{fanDrive,nozzle,cord,buoyancy,clock,command});
   if (typeof module!=='undefined') module.exports=I;
 })();

@@ -157,6 +157,7 @@ canvas:active{cursor:grabbing}
 #channels>div.hot{background:#fff0d1}
 #channels>div.broken{background:#ffe7d9;color:var(--red)}
 #channels>div.on{background:#cdf4e6;color:#035747}
+#channels>div.reverse{background:#e5e4fc;color:#473994}
 #channels>div.picked{outline:2px solid var(--teal)}
 #channels b{font-weight:700;overflow-wrap:anywhere}
 #channels output{white-space:nowrap;font-weight:650;margin-left:auto}

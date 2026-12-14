@@ -151,13 +151,17 @@
     function controller(o,release=false) {
       section(release?'脱扣条件':'动力控制');
       const c=o.control,items=[['off','立即启动，持续运行'],['start','从开局计时',!can('timer')],
-        ['touch','首次接触场地或货物',!can('switch')],['water','首次入水',!can('switch')]];
+        ['touch','首次接触场地或货物',!can('switch')],['water','首次入水',!can('switch')],
+        ['loose','首次脱离星标',!can('switch')]];
       if (release) items.shift();
       const type=c?.type||'off';
       if (!c&&!can('switch')&&!can('timer')) {note('本关动力件从开局持续运行。');return}
       menu('启动条件',items,type,next=>{
         if (next==='off') delete o.control;
-        else o.control=D.trigger(next,c?.sensor||o.on||o.b||d.parts[0].id,c?.delay??0,c?.duration??0);
+        else {
+          o.control=D.trigger(next,c?.sensor||o.on||o.b||d.parts[0].id,c?.delay??0,c?.duration??0);
+          if (c?.pattern) Object.assign(o.control,{pattern:c.pattern,beat:c.beat});
+        }
       });
       if (!c) return;
       if (type!=='start') menu('感应梁',names(),c.sensor,v=>{c.sensor=v});
@@ -165,8 +169,21 @@
         number('延迟秒数',c,'delay',0,12,0.05);
         if (!release) number('运行秒数',c,'duration',0,12,0.05);
       }
+      if (type==='loose') note(c.sensor===d.parts[0].id?'星标无法脱离自身，请换一块感应梁。':
+        '最后一条通往星标的连接断开或脱扣，下一步触发。绳子也算连接。');
+      if (!release&&(can('rhythm')||c.pattern)) {
+        menu('节拍器',[['none','不变向'],['turn','换向一次'],['cycle','正反往复'],['pulse','转一拍停一拍']],
+          c.pattern||'none',pattern=>{
+            if (pattern==='none') {delete c.pattern;delete c.beat}
+            else {c.pattern=pattern;c.beat=c.beat??1}
+          });
+        if (c.pattern) {
+          number(c.pattern==='turn'?'换向前秒数':'每拍秒数',c,'beat',0.2,12,0.05);
+          note('第一拍按原方向运行。运行秒数包括正反转和停歇时间。反转会放绳、收回滑轨或让风扇反推。');
+        }
+      }
       note(release?'触发后分离一次。如果接头先超载，也会提前断开。':
-        '每个开关只触发一次。运行 0 秒表示持续到本次试跑结束。感应梁不会检测自身机器。');
+        '开关只触发一次。运行 0 秒表示持续到本次试跑结束。碰触检测会忽略本机所有零件。');
     }
     function partForm(p,i) {
       const title=el('label','property'),input=el('input');input.value=p.id;input.maxLength=18;

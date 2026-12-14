@@ -13,7 +13,7 @@
   };
   const tools={
     axle:'轮对',steer:'差速轮',bolt:'栓接',pin:'转轴',spring:'弹簧',strut:'撑杆',rope:'绳索',
-    winch:'卷扬',slider:'伸缩轨',release:'脱扣',fan:'风扇',wedge:'斜面',timer:'定时器',switch:'触发器'
+    winch:'卷扬',slider:'伸缩轨',release:'脱扣',fan:'风扇',wedge:'斜面',timer:'定时器',switch:'触发器',rhythm:'节拍器'
   };
   const limitLabels={boards:'梁板',wheels:'轮对',fans:'风扇',thrust:'总推力',mass:'总质量',motors:'动力件',height:'初始高度'};
   const materialKeys=Object.keys(materials),toolKeys=Object.keys(tools);
@@ -51,8 +51,8 @@
     let motors=0,thrust=0;
     function trigger(c) {
       if (c===undefined) return;
-      fields(c,['type','sensor','delay','duration']);
-      if (!['start','touch','water'].includes(c.type)||!finite(c.delay,0,12)||!finite(c.duration,0,12)) {
+      fields(c,['type','sensor','delay','duration','pattern','beat']);
+      if (!['start','touch','water','loose'].includes(c.type)||!finite(c.delay,0,12)||!finite(c.duration,0,12)) {
         fail('触发条件不正确，延时和运行时长须在 0 至 12 秒');
       }
       if (c.type!=='start') {
@@ -60,6 +60,12 @@
         if (!byId.has(c.sensor)) fail('触发器需指定一块梁');
       } else if (c.sensor!==undefined) fail('启动定时器无需感应梁');
       if (c.type==='start'||c.delay||c.duration) used.add('timer');
+      if (c.pattern!==undefined||c.beat!==undefined) {
+        if (!['turn','cycle','pulse'].includes(c.pattern)||!finite(c.beat,0.2,12)) {
+          fail('节拍器需指定换向、往复或间歇，每拍 0.2 至 12 秒');
+        }
+        used.add('rhythm');
+      }
     }
 
     const projection=parts.map(a=>{
@@ -94,7 +100,9 @@
       };
       fields(l,['a','b','kind','p',...extra[kind]]);
       trigger(l.control);
-      if (kind==='release'&&(!l.control||l.control.duration!==0)) fail('脱扣要设置一次性触发，时长填 0');
+      if (kind==='release'&&(!l.control||l.control.duration!==0||l.control.pattern)) {
+        fail('脱扣要设置一次性触发，时长填 0，不用节拍器');
+      }
       if (kind==='slider'&&(!finite(speed,0,6)||!finite(l.travel,0.05,4))) fail('伸缩轨行程 0.05 至 4 格，速度 0 至 6');
       if (kind==='rope'||kind==='winch') {
         if (!finite(l.slack,0,4)||!vec(p)||!vec(q)) fail('绳子两端需要挂点，余量 0 至 4 格');

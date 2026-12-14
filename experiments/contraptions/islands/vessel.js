@@ -146,9 +146,9 @@
       const motor=new T.Object3D(),rotor=new T.Object3D(),mist=new T.Object3D();
       const state={id,at:new V(),dir:new V(),active:false,power:f.power};
       const drive=drives.findIndex(o=>o.type==='fans'&&o.index===i);
-      const on=tick=>drive>=0&&!!signals[tick*drives.length+drive];
+      const on=tick=>drive>=0?signals[tick*drives.length+drive]:0;
       const turns=[0];
-      for (let t=1;t<=run.ticks;t++) turns.push(turns[t-1]+(on(t)?0.32:0));
+      for (let t=1;t<=run.ticks;t++) turns.push(turns[t-1]+0.32*on(t));
       const size=0.28+0.16*Math.sqrt(f.power/20);
       const spin=new Q(),rot=new Q().setFromUnitVectors(origin,axis);
       const out=new V(...r.toArray());
@@ -171,14 +171,16 @@
       for (let j=-1;j<=1;j++) box(mist,j?0x74efef:0xffed9d,j*size*0.44,j?-0.48:-0.6,0,
         0.043,j?0.38:0.64,0.04,0,0,0,'glow');
       update.push(tick=>{
-        state.active=on(tick);
+        const direction=on(tick);
+        state.active=!!direction;
         state.at.copy(r).applyQuaternion(p.quaternion).add(p.position);
-        state.dir.copy(axis).applyQuaternion(p.quaternion);
+        state.dir.copy(axis).applyQuaternion(p.quaternion).multiplyScalar(direction||1);
         v.copy(out).applyQuaternion(p.quaternion).add(p.position);
         q.multiplyQuaternions(p.quaternion,rot);
         for (const obj of [rotor,motor,mist]) {obj.position.copy(v);obj.quaternion.copy(q)}
         rotor.quaternion.multiply(spin.setFromAxisAngle(origin,turns[tick]));
         mist.scale.setScalar(state.active?0.93+0.16*Math.cos(tick*0.8):0);
+        if (direction<0) mist.scale.y*=-1;
       });
       return state;
     });

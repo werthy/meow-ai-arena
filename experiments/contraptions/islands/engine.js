@@ -4,6 +4,19 @@
   const I=typeof module!=='undefined'?require('./forces.js'):Workshop;
   const rate=180,fps=60,dt=1/rate;
   const v=(x,y,z)=>({x,y,z});
+  function bearing(a,o,joint) {
+    // Free cylinders on a flat deck can accumulate a tiny tangential solver
+    // bias. Model dry friction at the bearing. Damping drops with spin speed
+    // so a rolling cart can coast and an external force can still push it.
+    const {Quaternion,Vector3}=StreetKit,q=new Quaternion(),axis=new Vector3(),dv=new Vector3();
+    const resistance=2.5/o.size[0];
+    return {joint,driven:false,coast(){
+      if (this.driven) return;
+      axis.set(0,0,1).applyQuaternion(q.copy(a.b.rotation()));
+      const speed=Math.abs(dv.copy(o.b.angvel()).sub(a.b.angvel()).dot(axis));
+      joint.configureMotorVelocity(0,Math.min(330,resistance/Math.max(speed,1e-6)));
+    }};
+  }
   const origin=(at,item)=>v(...I.sub(at,item.at));
   const round=n=>Math.round(n*10000)/10000;
   function touching(world,left,right) {
@@ -109,7 +122,7 @@
     return E;
   }
   function machine(w,R,E,powered,unbreakable) {
-    const d=E.design,nodes=[],springs=[],cords=[],mounts=[],drives=[],barriers=new Map();
+    const d=E.design,nodes=[],springs=[],cords=[],mounts=[],drives=[],wheels=[],barriers=new Map();
     const parts=E.parts,broken=Array(d?.links.length||0).fill(null);
     const names=d?.parts.map(p=>p.id)||[];
     function connect() {
@@ -130,24 +143,32 @@
       E.event(release?'release':'break',j.link.a+' · '+j.link.b+(release?' 脱扣':' 断开'),
         {link:j.index,load:round(j.load*(j.factor??1))});
     }
+    // A release earlier in the same row of the drawing must not start another
+    // motor one solver step sooner. Sample connectivity before dispatch.
+    const sense=new Map();
     function motor(type,index,name,control,start,each,available=()=>true) {
-      const clock=I.clock(control,rate);
-      drives.push({type,index,name,active:false,update(){
-        if (!powered||!available()) {this.active=false;return}
+      const clock=I.command(control,rate);
+      if (control?.type==='loose') sense.set(control.sensor,false);
+      drives.push({type,index,name,active:0,update(){
+        if (!powered||!available()) {this.active=0;return}
         const signal=clock(E.index-1,(event,id)=>{
+          if (event==='loose') return sense.get(id);
           const sensor=parts.get(id);
           return event==='water'?sensor.wet>0.02:E.contacts(sensor,o=>!o.own);
         });
         if (signal!==this.active) {
           this.active=signal;
-          if (control&&type!=='release') E.event('power',name+(signal?' 开启':' 停止'),{typeId:type,index});
+          if (control&&type!=='release') {
+            const note=signal<0?' 反转':signal?control.pattern?' 正转':' 开启':' 停止';
+            E.event('power',name+note,{typeId:type,index,signal});
+          }
           start?.(signal);
         }
-        if (signal) each?.();
+        if (signal) each?.(signal);
       }});
     }
     function motorize(j,speed,active,torque=10) {
-      j.configureMotorVelocity(active?speed:0,active?torque:0);
+      j.configureMotorVelocity(active?speed*active:0,active?torque:0);
     }
     function robotLink(l,i) {
       const a=parts.get(l.a),b=parts.get(l.b);
@@ -229,10 +250,16 @@
           const joint=E.pin(a,o,at);
           joint.setContactsEnabled(false);
           E.mount(o,ax.on);
-          return {joint,speed:k?ax.speed:ax.far??ax.speed};
+          const pair=bearing(a,o,joint);
+          pair.speed=k?ax.speed:ax.far??ax.speed;
+          wheels.push(pair);
+          return pair;
         });
         if (ax.speed||ax.far) motor('axles',i,'轮对 '+(i+1),ax.control,on=>{
-          for (const {joint,speed} of pairs) if (speed) motorize(joint,-speed,on);
+          for (const pair of pairs) if (pair.speed) {
+            pair.driven=!!on;
+            if (on) motorize(pair.joint,-pair.speed,on);
+          }
         });
       });
       fans.forEach((f,i)=>{
@@ -250,7 +277,9 @@
     return {
       mounts,drives,broken,hooks:barriers.size?hooks:null,
       update() {
+        for (const id of sense.keys()) sense.set(id,!E.connected.has(id));
         for (const drive of drives) drive.update();
+        for (const pair of wheels) pair.coast();
         for (const j of cords) if (!j.broken) j.solve(j.reel);
         if (springs.length) I.solve(nodes,springs);
         if (!unbreakable) for (const j of mounts) if (!j.broken&&j.load*(j.factor??1)>=1) detach(j);
@@ -276,7 +305,7 @@
       const water=E.water?moving.map(o=>I.buoyancy(o,E.water,dt)):[];
       const ticks=E.seconds*fps,stride=E.all.length*7,n=d?.links.length||0,k=mech.drives.length;
       const samples=(stride,C=Float32Array)=>record?new C((ticks+1)*stride):null;
-      const frames=samples(stride),loads=samples(n),lengths=samples(n),signals=samples(k,Uint8Array);
+      const frames=samples(stride),loads=samples(n),lengths=samples(n),signals=samples(k,Int8Array);
       const meters=[],main=E.main?.b;
       let far=-Infinity,high=-Infinity,wet=0,lean=0;
       function snap(tick) {

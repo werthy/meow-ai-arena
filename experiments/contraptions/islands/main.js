@@ -140,8 +140,10 @@
     const powered=r.drives.map((o,i)=>{
       const ui=card('动力 · '+o.name,null);
       return t=>{
-        const on=!!r.signals[t*r.drives.length+i];
-        ui.row.classList.toggle('on',on);ui.value.textContent=on?'开':'关';
+        const signal=r.signals[t*r.drives.length+i];
+        ui.row.classList.toggle('on',!!signal);
+        ui.row.classList.toggle('reverse',signal<0);
+        ui.value.textContent=signal<0?'反转':signal?'开':'关';
       };
     });
     cards=[...joints,...powered];
