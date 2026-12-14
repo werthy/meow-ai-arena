@@ -1,7 +1,9 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const W=require('./workshop/fixtures.js');
+const W=require('./workshop/assembly.js');
+const A=W.assembly;
+const {trial}=require('./workshop/trial.cjs');
 
 test('a horizontal cantilever carries its weight and the moment about its support',async()=>{
   const R=StreetKit.freshPhysics();
@@ -141,4 +143,50 @@ test('one strut helps the offset lamp but hinders the car under the bell',async(
       assert.equal((await W.run(W.arch({brace:tied}),'bell',options)).result.ok,!tied);
     }
   }
+});
+
+test('the visual building operations can reproduce the bell car from an empty beam',async()=>{
+  const d=A.blank();
+  A.newAxle(d,0);
+  A.newAxle(d,0);
+  A.newPart(d,0,2);
+  A.resize(d,1,1,2.4);
+  d.parts[1].material='beech';
+  A.slide(d,1,[0.65,0.2,0]);
+  assert.deepEqual(d.parts[1].at,[0.65,1.92,0]);
+  assert.deepEqual(d.links[0].p,[0.65,0.72,0]);
+  const rebuilt=await W.run(W.parse(JSON.stringify(d)),'bell');
+  const fixture=await W.run(W.arch(),'bell');
+  assert.deepEqual(rebuilt.frames,fixture.frames);
+  assert.deepEqual(rebuilt.result,fixture.result);
+});
+
+test('moving an attachment keeps wheel centres and spring eyes on the correct beams',()=>{
+  const d=W.reed();
+  A.slide(d,1,[-0.25,0.4,0]);
+  assert.deepEqual(d.links[1].q,[0.4,1.1,0]);
+  assert.deepEqual(d.links[0].p,[0.24,0.72,0]);
+  A.moveEye(d,1,'q',[0.4,8,0]);
+  assert.deepEqual(d.links[1].q,[0.4,3.12,0]);
+  A.slide(d,0,[0.5,0.1,0]);
+  assert.deepEqual(d.links[1].q,[0.9,3.22,0]);
+  assert.deepEqual(d.axles[0].at,[-0.44,0.53]);
+  W.validate(d);
+  A.kind(d,0,'bolt');
+  A.kind(d,1,'strut');
+  W.validate(d);
+  A.erase(d,'parts',1);
+  assert.equal(d.links.length,0);
+  W.validate(d);
+  assert.throws(()=>A.erase(d,'parts',0));
+});
+
+test('CLI evaluates data only and agrees with replay event steps',async()=>{
+  const d=W.post();
+  const {scores}=await trial(JSON.stringify(d),'mail');
+  const displayed=await W.run(d,'mail');
+  assert.deepEqual(scores[0].events,displayed.events);
+  assert.deepEqual(scores[0].result,displayed.result);
+  await assert.rejects(trial('{"program":"start"}','all'));
+  await assert.rejects(trial(JSON.stringify(d),'toString'));
 });

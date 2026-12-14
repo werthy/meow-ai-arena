@@ -1,0 +1,54 @@
+#editor{width:min(96%,1070px);padding:0}
+.edTop,.edBase,.edFlex,.edTools,.edAdd>div,#properties label,.inputs{display:flex;align-items:center;gap:8px}
+.edTop,.edBase{padding:14px 19px;background:#faf9f4}
+.edTop{border-bottom:1px solid var(--line)}
+.edTop h2{font-size:20px}
+#editor #edName{flex:1;max-width:330px;font-size:16px;font-weight:700;margin-right:auto}
+#quit{font-size:20px;line-height:1}
+.edFlex{align-items:stretch;gap:0}
+.board{width:60%;align-self:stretch;display:flex;flex-direction:column;gap:10px;padding:16px}
+#sketch{height:clamp(295px,52vh,484px);width:100%;touch-action:none;background-color:#e1edf4;border:1px solid #b4c9d4;border-radius:13px}
+.edTools{gap:7px;flex-wrap:wrap}
+.edTools label{font-size:13px}
+#json{margin-left:auto}
+#editor small{color:var(--muted);line-height:1.65}
+.inspector{width:40%;border-left:1px solid var(--line);padding:16px}
+#kinds{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:12px}
+#pick{width:100%;font-size:15px;background:#eef3f4;border-color:#bdd1d6}
+#properties{margin-block:14px;display:grid;gap:12px}
+#properties>label,.inputs{font-size:13px;font-weight:700}
+#properties label select{margin-left:auto;flex:1;max-width:75%}
+#properties .inputs input{flex:1;width:56px;padding:6px 4px 6px 9px;font:600 14px/1.55 Consolas,monospace}
+.inputs span{width:65px;flex:none}
+.edAdd{border-top:1px dashed #c5ccce;display:grid;gap:9px;margin-top:14px;padding-top:13px}
+.edAdd h3{font-size:14px}
+.edAdd select{flex:1}
+.edAdd button{background:#ecf8fa;color:var(--a);border-color:#b2d3dd;padding-inline:10px}
+.edAdd button:hover{background:#ceeff3}
+#remove{margin-top:12px;color:#a02b0f}
+#source{padding:15px 19px}
+#data{display:block;width:100%;height:50vh;resize:vertical;margin-block:10px;cursor:text;font:14px/1.6 Consolas,monospace;background:#f3f8f8}
+.edBase{justify-content:space-between;border-top:1px solid var(--line);position:sticky;bottom:0}
+#feedback{font-size:14px;color:#066353;font-weight:700;overflow-wrap:anywhere}
+#feedback.invalid{color:#ad300a}
+#edApply{flex-shrink:0}
+@media(max-width:890px){
+  .board,.inspector{width:50%;padding:10px}
+  #sketch{height:354px}
+  .edTools button,.edAdd button,.edAdd select{font-size:13px;padding-inline:7px}
+}
+@media(max-width:710px){
+  .edTop,.edBase{padding:10px;flex-wrap:wrap}
+  .edTop h2{font-size:16px}
+  #editor #edName{max-width:none;min-width:102px;font-size:14px;width:112px}
+  #editor button,#editor select{font-size:12px;padding:6px 8px}
+  #editor #quit{order:0;font-size:19px}
+  .edFlex{display:block}
+  .board,.inspector{width:100%;border:0}
+  #sketch{height:clamp(220px,34vh,320px)}
+  .edBase #feedback{flex:1;font-size:12px}
+  #editor #edApply{font-size:14px}
+  .edTools label,#editor small{font-size:12px}
+  .edTop #undo,.edTop #blank{order:2}
+  .edTop #undo{margin-left:auto}
+}

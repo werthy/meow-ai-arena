@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>奇械工坊 · AI 奇械大赛</title>
+  <link rel="stylesheet" href="workshop.css">
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div class="brand">
+      <svg viewBox="0 0 64 56" width="55" height="49" aria-hidden="true">
+        <path d="M10 37V6l13 8q9-3 18 0L54 6v31q0 10-22 10T10 37" fill="#ffc649" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+        <rect x="16" y="21" width="32" height="15" fill="currentColor" rx="7"/>
+        <path d="M25 26v5m14-5v5" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="17" cy="45" r="8" fill="currentColor"/><circle cx="47" cy="45" r="8" fill="currentColor"/>
+        <path d="M14 45h6m24 0h6" stroke="white" stroke-width="3"/>
+      </svg>
+      <div><h1>奇械工坊</h1><small>MEOW MACHINE CLUB</small></div>
+    </div>
+    <nav aria-label="选择关卡">
+      <button data-course="bell"><svg viewBox="0 0 24 24"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20a2.4 2.4 0 0 0 4 0M12 1v2"/></svg>鸣铃出关</button>
+      <button data-course="mail"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm0 20V12L3 7m9 5 9-5M7.5 4.5l9 5v4"/></svg>跷板快递</button>
+      <button data-course="stairs"><svg viewBox="0 0 24 24"><path d="M2 20h20V5h-7v5H9v5H2zM4 9l6-6M5 3h5v5"/></svg>石阶巡游</button>
+      <button data-course="lantern"><svg viewBox="0 0 24 24"><path d="M7 4h10c6 4 6 9 0 13H7C1 13 1 8 7 4ZM12 1v3m0 13v5M9 20h6M10 4q-5 7 0 13m4-13q5 7 0 13"/></svg>高架点灯</button>
+    </nav>
+    <div class="topTools">
+      <button id="sound" aria-pressed="false" title="切换鸣铃、断裂和通过音效">音效关</button>
+      <button id="how">玩法说明</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div><h2 id="goal"></h2><p id="prompt"></p></div>
+    <div class="tabs" id="episodes" role="group" aria-label="本关对照试验"></div>
+  </div>
+  <div id="error" role="alert" hidden></div>
+  <section class="stage" aria-label="双屏物理回放">
+    <div id="duel">
+      <template id="lane">
+        <article>
+          <div class="titlebar">
+            <b class="badge"></b>
+            <select class="design"></select>
+            <button class="edit"><svg viewBox="0 0 24 24"><path d="M13 5a6 6 0 0 0-7.5 7L2 16l6 6 4-4a6 6 0 0 0 7-7l-4 4-5-5z" transform="rotate(180 12 12)"/><path d="M4 20l4-4"/></svg>改装</button>
+            <select class="mode">
+              <option value="normal">正常</option><option value="locked">禁断</option><option value="off">断电</option>
+            </select>
+            <span class="status"></span>
+          </div>
+          <div class="field"><canvas class="scene"></canvas><canvas class="overlay" aria-hidden="true"></canvas></div>
+          <div class="stats">
+            <span class="stat"></span>
+            <button class="load" aria-pressed="false" title="逐一查看连接与负载"></button>
+          </div>
+          <section class="details" hidden><div class="joints"></div></section>
+        </article>
+      </template>
+    </div>
+    <div class="controls">
+      <div class="transport">
+        <button id="play" class="primary" disabled>准备中</button>
+        <button id="home" title="从头看">回起点</button>
+        <select id="speed" aria-label="回放速度">
+          <option value="0.125">⅛ 慢放</option><option value="0.25">¼ 慢放</option>
+          <option value="0.5">½ 慢放</option><option value="1" selected>原速</option><option value="2">2 倍速</option>
+        </select>
+      </div>
+      <div class="scrub">
+        <input id="time" type="range" min="0" max="420" value="0" step="1" aria-label="回放进度">
+        <span id="timecode">0.00 / 7 s</span>
+      </div>
+      <div class="cameras">
+        <button id="inspect" aria-pressed="false" title="显示栓接、支撑和转轴">看接头</button>
+        <button id="follow" aria-pressed="false">跟拍</button>
+        <button id="camera">复位镜头</button>
+      </div>
+    </div>
+    <div id="film" hidden>
+      <h3>回看现场</h3>
+      <div id="marks"></div>
+      <small>点事件慢放</small>
+    </div>
+  </section>
+  <section class="bench">
+    <div class="adjust">
+      <b>试改一处</b>
+      <label for="knob" id="knobName"></label>
+      <input id="knob" type="range" step="1">
+      <output id="setting" for="knob"></output>
+    </div>
+    <div class="switches">
+      <label><span id="shiftCaption"></span> <select id="shift" aria-label="调整场地"></select></label>
+      <button id="copy">复制 A 到 B</button>
+      <button id="reset">恢复本组</button>
+    </div>
+  </section>
+  <div class="foot">
+    <label><input type="checkbox" id="keep"> 换关时保留这两台机器</label>
+    <span>拖动旋转 · 滚轮缩放 · 空格播放 · 方向键逐帧</span>
+    <span>手工样机与程序选型　180 步/秒</span>
+  </div>
+</main>
+<dialog id="help">
+  <div class="guide">
+    <button class="dismiss" aria-label="关闭说明">×</button>
+    <h2>开场前，先猜一下</h2>
+    <p>四道任务都只有七秒。两边独立试跑，车轮和动力轴同时通电。挑两台作品，或在「改装」里重新搭。场地和样机可以自由搭配。</p>
+    <h3>看什么</h3>
+    <p>星标跟着第一块主梁。看看木杆会倒向哪边，包裹会不会比车走得更远。你可以暂停，拖回第一处异常，或点击下方已发生的事件慢放。</p>
+    <h3>接头能扛多久</h3>
+    <p>「看接头」用虚线表示近侧车轮，露出后面的梁。编号圈从绿到红表示负载增加，「正常」模式满圈会断开。蓝色圆点是转轴。断掉的梁仍会碰撞，轮子也能继续转。点编号可在下方定位。</p>
+    <p>选「禁断」可保留原有弹性并禁止断裂。「断电」只关电机，重力照常。斜撑、弹簧只传力，自身没有碰撞体。转轴、轮轴和单块梁本身不会折断。数值是玩具参数。</p>
+    <h3>怎样算通过</h3>
+    <p id="fineprint"></p>
+    <button class="primary dismiss">继续试车</button>
+  </div>
+</dialog>
+<dialog id="editor"></dialog>
+<script src="../../demolition/street3d/kit.min.js"></script>
+<script src="joints.js"></script>
+<script src="blueprint.js"></script>
+<script src="sim.js"></script>
+<script src="courses.js"></script>
+<script src="fixtures.js"></script>
+<script src="scenery.js"></script>
+<script src="models.js"></script>
+<script src="view.js"></script>
+<script src="assembly.js"></script>
+<script src="drawing.js"></script>
+<script src="editor.js"></script>
+<script src="sounds.js"></script>
+<script src="stage.js"></script>
+</body>
+</html>

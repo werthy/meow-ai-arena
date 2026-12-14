@@ -7,17 +7,20 @@ const vendor='../demolition/street3d/';
 const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
 const licenses=['../../LICENSE',vendor+'THREE-LICENSE',vendor+'APACHE-2.0'];
 
-function standalone() {
-  const text=read('index.html')
-    .replace('<link rel="stylesheet" href="stage.css">',()=>'<style>'+read('stage.css')+'</style>')
+function offline(directory) {
+  const local=name=>read(path.join(directory,name));
+  const text=local('index.html')
+    .replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,file)=>'<style>'+local(file)+'</style>')
     .replace(/<script src="([^"]+)"><\/script>/g,(_,file)=>{
-      const source=read(file);
+      const source=local(file);
       if (/<\/script/i.test(source)) throw Error('Unsafe inline script boundary in '+file);
       return '<script>'+source+'</script>';
     });
   const notes=licenses.map(read).join('\n').replaceAll('&','&amp;').replaceAll('<','&lt;');
   return text.replace('</body>',()=>'<template id="licenses">'+notes+'</template>\n</body>');
 }
+const standalone=()=>offline('.');
+const workshop=()=>offline('workshop');
 
 // Separate the solution-free CLI from the spectator edition. Build only
 // from an explicit file list, never a directory containing local submissions.
@@ -30,6 +33,7 @@ function pack() {
   fs.mkdirSync(local,{recursive:true});
   const out=fs.mkdtempSync(path.join(local,'kit-'));
   fs.writeFileSync(path.join(out,'arena.html'),standalone());
+  fs.writeFileSync(path.join(out,'workshop.html'),workshop());
   const player=path.join(out,'player');
   const hashes=[];
   for (const file of playerFiles()) {
@@ -43,5 +47,5 @@ function pack() {
   fs.mkdirSync(path.join(player,'experiments','contraptions','.local'));
   return out;
 }
-module.exports={pack,standalone,playerFiles};
+module.exports={pack,standalone,workshop,playerFiles};
 if (require.main===module) console.log(pack());
