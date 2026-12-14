@@ -25,4 +25,6 @@ require('./parts-bin.js');
 require('./fixture.js');
 require('./yard.js');
 require('./patterns.js');
+require('./circuit.js');
+require('./sets.js');
 module.exports=I;
