@@ -1,0 +1,170 @@
+// The islands have their own rules. Never mutate the frozen B01 validator,
+// its material table or its course list, even when both games run in Node.
+(function () {
+  'use strict';
+  const node=typeof module!=='undefined';
+  const base=node?require('../workshop/assembly.js'):Workshop;
+  const stock=node?require('../workshop/materials.js'):base.stock;
+  const materials={
+    ...base.materials,
+    cork:{label:'软木',density:0.24,grip:0.38,friction:0.76},
+    rubber:{label:'橡胶',density:1.18,grip:0.82,friction:1.65,rebound:0.70},
+    wax:{label:'蜡板',density:0.88,grip:0.56,friction:0.035}
+  };
+  const tools={
+    axle:'轮对',steer:'差速轮',bolt:'栓接',pin:'转轴',spring:'弹簧',strut:'撑杆',rope:'绳索',
+    winch:'卷扬',slider:'伸缩轨',release:'脱扣',fan:'风扇',wedge:'斜面',timer:'定时器',switch:'触发器'
+  };
+  const limitLabels={boards:'梁板',wheels:'轮对',fans:'风扇',thrust:'总推力',mass:'总质量',motors:'动力件'};
+  const materialKeys=Object.keys(materials),toolKeys=Object.keys(tools);
+  const fanMass=0.12,eps=1e-6;
+  const fail=s=>{throw Error(s)};
+  const finite=(n,a,b)=>Number.isFinite(n)&&n>=a&&n<=b;
+  const vec=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite);
+  const v3=(a,b,fn)=>a.map((x,i)=>fn(x,b[i]));
+  const sub=(a,b)=>v3(a,b,(x,y)=>x-y);
+  const length=(a,b)=>Math.hypot(...sub(a,b));
+  const shapeOf=p=>p.shape||'box';
+  function solid(p,a) {
+    if (!vec(p)||!a) return false;
+    const [x,y,z]=sub(p,a.at).map((n,i)=>n/a.size[i]);
+    if (Math.max(Math.abs(x),Math.abs(y),Math.abs(z))>0.5+eps) return false;
+    return shapeOf(a)==='box'||y<=(a.shape==='rise'?x:-x)+eps;
+  }
+  const volume=p=>p.size[0]*p.size[1]*p.size[2]*(shapeOf(p)==='box'?1:0.5);
+  const boardMass=p=>volume(p)*materials[p.material].density;
+  const linkKinds=['bolt','pin','spring','strut','rope','winch','slider','release'];
+  const ties=['strut','spring','rope','winch'];
+  function fields(o,keys) {
+    if (!o||typeof o!=='object'||Array.isArray(o)) fail('需要对象格式');
+    for (const k of Object.keys(o)) if (!keys.includes(k)) fail('未知字段 '+k.slice(0,40));
+  }
+
+  // Project onto the classic shapes for their full overlap, hub, mounting
+  // and graph checks, then apply the extra rules for the expansion.
+  function inspect(d) {
+    fields(d,['name','parts','links','axles','fans']);
+    const {parts,links,axles,fans=[]}=d;
+    if (!Array.isArray(parts)||!Array.isArray(links)||!Array.isArray(axles)||!Array.isArray(fans)||
+        parts.length>24||links.length>42||axles.length>6||fans.length>6) fail('上限为 24 块梁、42 个接头、6 对轮、6 台风扇');
+    const byId=new Map(),used=new Set(),stock=new Set();
+    let motors=0,thrust=0;
+    function trigger(c) {
+      if (c===undefined) return;
+      fields(c,['type','sensor','delay','duration']);
+      if (!['start','touch','water'].includes(c.type)||!finite(c.delay,0,12)||!finite(c.duration,0,12)) {
+        fail('触发条件不正确，延时和运行时长须在 0 至 12 秒');
+      }
+      if (c.type!=='start') {
+        used.add('switch');
+        if (!byId.has(c.sensor)) fail('触发器需指定一块梁');
+      } else if (c.sensor!==undefined) fail('启动定时器无需感应梁');
+      if (c.type==='start'||c.delay||c.duration) used.add('timer');
+    }
+
+    const projection=parts.map(a=>{
+      fields(a,['id','at','size','material','shape']);
+      if (typeof a.material!=='string'||!Object.hasOwn(materials,a.material)) fail('请选择工坊提供的材料');
+      if (a.shape!==undefined&&!['box','rise','fall'].includes(a.shape)) fail('梁形只能是方梁、右高坡或左高坡');
+      if (shapeOf(a)!=='box') used.add('wedge');
+      stock.add(a.material);
+      byId.set(a.id,a);
+      return {id:a.id,at:a.at,size:a.size,material:'pine'};
+    });
+    const ax=axles.map(a=>{
+      fields(a,['on','at','radius','speed','far','control']);
+      used.add('axle');
+      if (a.far!==undefined) {
+        if (!finite(a.far,-24,24)) fail('远轮转速超出范围');
+        used.add('steer');
+      }
+      if (a.speed||a.far) motors++;
+      trigger(a.control);
+      const {on,at,radius,speed}=a;
+      return {on,at,radius,speed};
+    });
+    const joints=links.map(l=>{
+      if (!l||!linkKinds.includes(l.kind)) fail('接头类型不支持');
+      const {a,b,kind,p,q,speed,limits}=l;
+      used.add(kind);
+      const extra={
+        bolt:[],release:['control'],pin:['speed','limits','control'],
+        slider:['speed','travel','control'],spring:['q'],strut:['q'],
+        rope:['q','slack'],winch:['q','slack','speed','travel','control']
+      };
+      fields(l,['a','b','kind','p',...extra[kind]]);
+      trigger(l.control);
+      if (kind==='release'&&(!l.control||l.control.duration!==0)) fail('脱扣要设置一次性触发，时长填 0');
+      if (kind==='slider'&&(!finite(speed,0,6)||!finite(l.travel,0.05,4))) fail('伸缩轨行程 0.05 至 4 格，速度 0 至 6');
+      if (kind==='rope'||kind==='winch') {
+        if (!finite(l.slack,0,4)||!vec(p)||!vec(q)) fail('绳子两端需要挂点，余量 0 至 4 格');
+        if (kind==='winch'&&(!finite(speed,0.05,6)||!finite(l.travel,0.05,length(p,q)+l.slack-0.08))) {
+          fail('卷扬速度 0.05 至 6，收绳后至少留 0.08 格');
+        }
+      }
+      if (speed) motors++;
+      if (kind==='pin') return {a,b,p,kind,speed,limits};
+      return ties.includes(kind)?{a,b,p,q,kind:'strut'}:{a,b,p,kind:'bolt'};
+    });
+    base.validate({name:d.name,parts:projection,links:joints,axles:ax});
+    for (const l of links) {
+      if (!solid(l.p,byId.get(l.a))||!solid(l.q||l.p,byId.get(l.b))) fail('连接点不能落在斜面的空缺处');
+    }
+    for (const a of axles) {
+      const p=byId.get(a.on);
+      if (!solid([...a.at,p.at[2]],p)) fail('轮轴必须落在实体上');
+    }
+    for (const f of fans) {
+      fields(f,['on','p','power','angle','yaw','control']);
+      const a=byId.get(f.on);
+      if (!solid(f.p,a)||!finite(f.power,0,32)||!finite(f.angle,-180,180)||
+          (f.yaw!==undefined&&!finite(f.yaw,-180,180))) fail('风扇安装在梁上，推力 0 至 32，角度 ±180°');
+      trigger(f.control);
+      used.add('fan');
+      if (f.power) motors++;
+      thrust+=f.power;
+    }
+    const mass=parts.reduce((n,p)=>n+boardMass(p),0)+
+      axles.reduce((n,a)=>n+2*base.wheelMass(a.radius),0)+fans.length*fanMass;
+    return {used:[...used],stock:[...stock],boards:parts.length,wheels:axles.length,
+      fans:fans.length,mass,motors,thrust};
+  }
+
+  function kit({allow=toolKeys,materials:stock=materialKeys,limits={}}={}) {
+    for (const [a,dict] of [[allow,tools],[stock,materials]]) {
+      if (!Array.isArray(a)||a.some(k=>typeof k!=='string'||!Object.hasOwn(dict,k))) fail('零件清单包含未知条目');
+    }
+    if (!stock.length) fail('请保留至少一种材料');
+    fields(limits,Object.keys(limitLabels));
+    for (const v of Object.values(limits)) if (!finite(v,0,2000)) fail('配额须介于 0 和 2000 之间');
+    return {allow:[...new Set(allow)],materials:[...new Set(stock)],limits:{...limits}};
+  }
+  function violations(info,rule) {
+    const result=[];
+    const {allow,materials:stock,limits}=kit(rule);
+    for (const k of info.stock) if (!stock.includes(k)) result.push('本关没有'+materials[k].label);
+    for (const k of info.used) if (!allow.includes(k)) result.push('本关没有'+tools[k]);
+    for (const [k,v] of Object.entries(limits)) {
+      if (info[k]>v+eps) result.push(limitLabels[k]+' '+Number(info[k].toFixed(3))+' 超过 '+v);
+    }
+    return result;
+  }
+  function validate(d,rule) {
+    const info=inspect(d);
+    if (rule) {
+      const errors=violations(info,rule);
+      if (errors.length) fail(errors.join('，'));
+    }
+    return info.mass;
+  }
+  function parse(raw,rule) {
+    if (typeof raw!=='string'||raw.length>32000) fail('图纸上限为 32000 字');
+    const d=JSON.parse(raw);
+    validate(d,rule);
+    return d;
+  }
+  const api={...base,classic:base,stock,materials,tools,toolKeys,materialKeys,limitLabels,
+    fanMass,solid,volume,boardMass,sub,length,shapeOf,linkKinds,ties,inspect,kit,violations,validate,parse};
+  if (node) module.exports=api;
+  else globalThis.Workshop=api;
+})();

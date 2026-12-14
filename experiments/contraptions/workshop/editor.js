@@ -6,7 +6,7 @@
   const clone=structuredClone;
   const titles={parts:'梁板',links:'接头',axles:'轮对'};
   const names={bolt:'栓接',strut:'撑杆',spring:'弹簧',pin:'转轴'};
-  const rawNames={pine:'松木',beech:'榉木',iron:'铸铁'};
+  const rawNames=Object.fromEntries(Object.entries(W.materials).map(([k,m])=>[k,m.label+' · '+W.stock.descriptions[k][0]]));
   // UI strings here are static. All names from drawings go through DOM
   // text and value properties, never through HTML.
   modal.innerHTML=`
@@ -134,6 +134,7 @@
     q('remove').disabled=type==='parts'&&d.parts.length===1;
     if (type==='parts') {
       options('材质',rawNames,b.material,m=>{b.material=m});
+      form.append(W.stock.card(W.materials,b));
       fields('中心 XYZ',b.at,(k,n)=>{
         const v=[0,0,0];v[k]=n-b.at[k];
         A.slide(d,i,v,q('stick').checked);

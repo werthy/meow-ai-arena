@@ -73,7 +73,7 @@
   function showNotes() {
     const show=group==='blind'&&!custom;
     $('#quotes').hidden=!show;
-    $('#source').textContent=(custom?'自由试验':show?(episode>=3?'赛后改装 · 不计入成绩':'B01 · 四席盲造'):'手工样机与程序选型')+'　180 步/秒';
+    $('#credits').textContent=(custom?'自由试验':show?(episode>=3?'赛后改装 · 不计入成绩':'B01 · 四席盲造'):'手工样机与程序选型')+'　180 步/秒';
     if (!show) return;
     const notes=$$('#quotes > div');
     lanes.forEach((lane,i)=>{
@@ -111,7 +111,7 @@
       }];
     }
     if (['pine','beech'].includes(key)) {
-      return ['木脚材料',0,2,palette.indexOf(d.parts[1].material),n=>W.materials[palette[n]].label,
+      return ['木脚材料',0,2,palette.indexOf(d.parts[1].material),n=>W.materials[palette[n]].label+' · '+W.stock.descriptions[palette[n]][0],
         (x,n)=>{x.parts.slice(1).forEach(p=>p.material=palette[n]);x.name='十字脚 · '+W.materials[palette[n]].label}];
     }
     if (d.axles.length&&d.axles.every(ax=>ax.speed===d.axles[0].speed)) {

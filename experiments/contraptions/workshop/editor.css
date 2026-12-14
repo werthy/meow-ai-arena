@@ -18,6 +18,13 @@
 #properties{margin-block:14px;display:grid;gap:12px}
 #properties>label,.inputs{font-size:13px;font-weight:700}
 #properties label select{margin-left:auto;flex:1;max-width:75%}
+.matCard{border-radius:10px;background:#f3f3eb;font-size:12px;padding:6px 7px;font-variant-numeric:tabular-nums}
+.matCard>div{display:grid;grid-template-columns:1.5fr 1fr 1.2fr 1fr;text-align:right;border-radius:5px;padding:2px 8px;align-items:center}
+.matCard>div:first-child{color:#516372}
+.matCard>div.chosen{background:#fff1b5;font-weight:800}
+.matCard>div>span:first-child{text-align:left}
+.matCard>div:not(:first-child)>span:first-child:before{display:inline-block;width:11px;height:11px;content:'';border:1px solid #27354055;background:var(--chip);border-radius:3px;margin-right:6px;vertical-align:-1px}
+.matCard small{display:block;margin:5px 7px 2px;font-size:12px}
 #properties .inputs input{flex:1;width:56px;padding:6px 4px 6px 9px;font:600 14px/1.55 Consolas,monospace}
 .inputs span{width:65px;flex:none}
 .edAdd{border-top:1px dashed #c5ccce;display:grid;gap:9px;margin-top:14px;padding-top:13px}
