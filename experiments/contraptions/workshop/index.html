@@ -21,6 +21,7 @@
       <div><h1>奇械工坊</h1><small>MEOW MACHINE CLUB</small></div>
     </div>
     <nav aria-label="选择关卡">
+      <button data-course="blind"><svg viewBox="0 0 24 24"><path d="M6 4h12v5a6 6 0 0 1-12 0zM6 6H2v2q0 4 5 4m11-6h4v2q0 4-5 4M12 15v5m-5 0h10"/></svg>盲造 B01</button>
       <button data-course="bell"><svg viewBox="0 0 24 24"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20a2.4 2.4 0 0 0 4 0M12 1v2"/></svg>鸣铃出关</button>
       <button data-course="mail"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm0 20V12L3 7m9 5 9-5M7.5 4.5l9 5v4"/></svg>跷板快递</button>
       <button data-course="stairs"><svg viewBox="0 0 24 24"><path d="M2 20h20V5h-7v5H9v5H2zM4 9l6-6M5 3h5v5"/></svg>石阶巡游</button>
@@ -85,6 +86,11 @@
       <small>点事件慢放</small>
     </div>
   </section>
+  <section id="quotes" hidden aria-label="设计手记">
+    <div><strong><i>A</i><span></span></strong><p></p></div>
+    <div><strong><i>B</i><span></span></strong><p></p></div>
+    <button id="reveal" aria-pressed="false">揭晓作者</button>
+  </section>
   <section class="bench">
     <div class="adjust">
       <b>试改一处</b>
@@ -101,7 +107,7 @@
   <div class="foot">
     <label><input type="checkbox" id="keep"> 换关时保留这两台机器</label>
     <span>拖动旋转 · 滚轮缩放 · 空格播放 · 方向键逐帧</span>
-    <span>手工样机与程序选型　180 步/秒</span>
+    <span id="source">手工样机与程序选型　180 步/秒</span>
   </div>
 </main>
 <dialog id="help">
@@ -116,6 +122,7 @@
     <p>选「禁断」可保留原有弹性并禁止断裂。「断电」只关电机，重力照常。斜撑、弹簧只传力，自身没有碰撞体。转轴、轮轴和单块梁本身不会折断。数值是玩具参数。</p>
     <h3>怎样算通过</h3>
     <p id="fineprint"></p>
+    <p>散架不扣分。节目「盲造 B01」给四个独立会话同一份文字题面，没有样车。每席最多三稿，过关即停。前三组展示五张交卷，后两组是主办方的赛后改装。移动门梁、改装或禁断不会改变原始记录。</p>
     <button class="primary dismiss">继续试车</button>
   </div>
 </dialog>
@@ -126,6 +133,8 @@
 <script src="sim.js"></script>
 <script src="courses.js"></script>
 <script src="fixtures.js"></script>
+<script src="blind/entries.js"></script>
+<script src="blind/show.js"></script>
 <script src="scenery.js"></script>
 <script src="models.js"></script>
 <script src="view.js"></script>

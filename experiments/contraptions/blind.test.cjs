@@ -47,3 +47,51 @@ test('a seat gets only its own observations, stops on success or after three rep
   await assert.rejects(prompt([reply(W.arch())]),/已通过/);
   await assert.rejects(prompt([miss,miss,miss]),/三稿/);
 });
+
+test('B01 signed-off drawings reproduce and the two broadcast variants remain separate',async()=>{
+  const {checkVersion,audit}=require('./workshop/blind/verify.cjs');
+  const entries=require('./workshop/blind/entries.js');
+  const record=require('./workshop/blind/record.json');
+  const {blind}=require('./pack.cjs');
+  checkVersion(false);
+  const summaries=await audit();
+  if (JSON.stringify(identity().runtime)===JSON.stringify(lock.runtime)) {
+    assert.deepEqual(summaries,record.blind);
+  }
+  for (const [id,d] of Object.entries(entries)) {
+    assert.equal(summaries[id].ok,id!=='k1');
+    assert.equal(summaries[id].reply,record.blind[id].reply);
+    assert.ok(W.validate(d.machine)>0);
+  }
+  const html=blind();
+  assert.match(html,/<body data-start="blind">/);
+  assert.doesNotMatch(html,/<script\s+src=|<link rel="stylesheet"|[A-Z]:[\\/]Users[\\/]|DEEPSEEK_API_KEY/);
+  assert.match(html,/终点定格/);
+  assert.match(html,/尾槌长车/);
+});
+
+test('B01 photo finish reads actual replay frames and does not round a miss into a win',async()=>{
+  const show=require('./workshop/blind/show.js');
+  const entries=require('./workshop/blind/entries.js');
+  const original=structuredClone(entries.b1.machine);
+  const moved=show.moved(0.80);
+  assert.deepEqual(moved,show.extras.tail80);
+  assert.deepEqual(entries.b1.machine,original);
+  const free=await W.run(moved,'bell');
+  assert.ok(free.result.ok&&free.result.breaks[0]);
+  const left=await W.run(moved,'bell',{unbreakable:true});
+  const right=await W.run(show.extras.tail79,'bell',{unbreakable:true});
+  assert.equal(left.result.ok,false);
+  assert.equal(right.result.ok,true);
+  const {x,tick}=show.closest(left);
+  assert.ok(x<10&&x>9.999);
+  assert.ok(right.frames[tick*right.stride]>10);
+  assert.equal(left.result.maxX,10);
+  assert.equal(show.stages.length,5);
+  for (const [,a,b] of show.stages) {
+    for (const key of [a,b]) {
+      assert.ok(entries[key]||show.extras[key]);
+      assert.notEqual(show.note(key,false)[0],show.note(key,true)[0]);
+    }
+  }
+});

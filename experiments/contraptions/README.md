@@ -1,5 +1,7 @@
 # AI 奇械大赛
 
+**2026-12-15 · [四席盲造 B01](workshop/index.html#blind)**　Codex 三席和 Kimi 一席只看同一道文字题。先看五张原稿，再试两组赛后改装。[赛制和构想](workshop/IDEAS.md) · [盲造复盘](workshop/blind/RESULTS.md) · [裁判说明](workshop/blind/README.md)。
+
 **新试验 · [奇械工坊](workshop/index.html)**　从梁板开始自由装配，试试断杆、翻车、木脚爬楼和不用电的灯架。[改装说明](workshop/README.md) · [四关复盘](workshop/RESULTS.md)。原版金球十场仍可单独打开。两版图纸不通用。
 
 2026-12-14 · 双击 [金球试车场](index.html) 即可离线观看。使用支持 WebGL 2 和 WebAssembly 的浏览器。手工样机和程序选出的改装车在本机分别模拟，当前还没有独立 AI 交卷。
@@ -22,7 +24,7 @@
 在本目录运行 `node pack.cjs`，会在忽略目录 `.local/` 下新建独立版本并打印路径。
 
 - `arena.html` 是可单独复制的离线观众版，内含所有样车和十组对照。
-- `workshop.html` 是新工坊的独立离线版，内含改装台、四关和十二组对照。选手包仍只供原版金球试验使用。
+- `workshop.html` 从常规工坊开始，`blind.html` 从四席盲造开始。两份独立离线版都有改装台、四关和盲造回放。两份都是观众版。工坊盲造只向选手发送 [B01 题面](workshop/blind/B01.md)。
 - `player/` 是不含样车、搜索程序和结果的试车包。完整复制这个目录，进入 `experiments/contraptions/` 阅读 `PLAYER.md`、运行 `trial.cjs`。包内的 `SHA256SUMS` 便于对比各席拿到的文件。生成器只复制列出的文件，不会带上本地交卷。
 
 正式试做时应让选手只能看到 `player/`，保存原始图纸并在主办方的干净副本中重新评估。这里尚未提供公开投稿的运行隔离或强制试跑配额。

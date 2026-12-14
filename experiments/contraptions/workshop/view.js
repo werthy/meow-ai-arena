@@ -24,6 +24,12 @@
       const p=clamp(x/10.5,0,1);
       return [3.62+6.1*p,1.67+1.18*p,0,13.66-3.64*p,5.76];
     }
+    // The star can ride on a separate block right at the nose. Frame the
+    // whole starting grid first, then track actual travel from that origin.
+    if (course==='bell'&&shapes.some(o=>o.own&&o.at[0]-o.size[0]/2< -2.6)) {
+      const start=run.design.parts[0].at[0],p=clamp((x-start)/(10.2-start),0,1);
+      return [3.35+5.75*p,2.01-0.39*p,0,16.6-5.75*p,6.11-0.76*p];
+    }
     const p=clamp(x/10.2,0,1);
     return [3.78+5.37*p,2.01-0.39*p,0,14.04-4.15*p,6.11-0.76*p];
   }
@@ -226,7 +232,29 @@
         ctx.textAlign='start';
       }
     }
-    function draw(tick,orbit) {
+    function finishRuler(scale) {
+      const delta=poses[0].position.x-10;
+      const fill=delta<0?'#a93515':'#006e56';
+      const w=Math.min(width-22,240),left=width-w-10,mid=left+w/2,y=height<230?6:12;
+      const half=w/2-14;
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(left,y,w,54,9);
+      ctx.fillStyle='#fffef9f5';ctx.fill();
+      ctx.lineWidth=1.4;ctx.strokeStyle='#24384c';ctx.stroke();
+      ctx.fillStyle=fill;ctx.font='bold 14px "Microsoft YaHei UI", sans-serif';ctx.textAlign='center';
+      ctx.fillText((delta<0?'还差 ':'已过 ')+Math.abs(delta).toFixed(5)+' 格',mid,y+20);
+      ctx.fillStyle='#c8d0d3';ctx.fillRect(mid-half,y+34,2*half,2);
+      ctx.fillStyle='#203244';
+      for (let j=-5;j<=5;j++) ctx.fillRect(mid+j*half/5-0.5,y+31,1,8);
+      ctx.fillRect(mid-1,y+25,2,21);
+      const marker=mid+clamp(delta/scale,-1,1)*half;
+      ctx.fillStyle=fill;
+      ctx.beginPath();ctx.moveTo(marker,y+34);ctx.lineTo(marker-5,y+46);
+      ctx.lineTo(marker+5,y+46);ctx.closePath();ctx.fill();
+      ctx.restore();
+    }
+    function draw(tick,orbit,scale=0) {
       if (!run) return;
       if (!canvas.clientWidth||!canvas.clientHeight) return;
       if (width!==canvas.clientWidth||height!==canvas.clientHeight) {
@@ -293,6 +321,7 @@
       camera.lookAt(x,y,z);
       renderer.render(scene,camera);
       markers(tick,orbit.inspect);
+      if (scale) finishRuler(scale);
     }
     function nearest(x,y) {
       return coords.find(d=>Math.hypot(d.x-x,d.y-y)<14)?.index;

@@ -2,6 +2,7 @@
   'use strict';
   const W=Workshop,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
   const stories={
+    blind:W.blind.stages,
     bell:[
       ['加一根撑','plain','braced','两台高架车只差一根斜撑。鸣铃之后，哪台能过低门？'],
       ['挪动弹簧','low','high','两边转轴都没通电。右边的挂点比左边高了 0.1 格。'],
@@ -39,7 +40,10 @@
   const homeOrbit=()=>({pitch:0.14,yaw:0.23,zoom:1,mode:'track',inspect:false});
   let orbit=homeOrbit();
   const lanes=[],library=new Map(Object.entries(W.designs)),cache=new Map();
-  let course,episode=0,frame=0,position=0,playing=false,serial=0,last=0,anim=0;
+  for (const [id,{machine}] of Object.entries(W.entries)) library.set(id,machine);
+  for (const [id,d] of Object.entries(W.blind.extras)) library.set(id,d);
+  let group,course,episode=0,frame=0,position=0,playing=false,serial=0,last=0,anim=0;
+  let revealed=false,photoTick=null;
   let seen=0,ready=false,saved=0,refresher=0,adjust=null,custom=false,selected=null;
   const play=$('#play'),slider=$('#time'),knob=$('#knob'),speed=$('#speed');
   const shift=$('#shift'),film=$('#film'),marks=$('#marks'),label=$('#knobName');
@@ -51,7 +55,7 @@
   }
   function choose(lane,id,mode='normal') {
     if (lane.key&&lane.design.value!==''&&lane.design.options.length) {
-      for (const option of lane.design.options) option.textContent=library.get(option.value).name;
+      for (const option of lane.design.options) option.textContent=W.blind.title(option.value,library.get(option.value));
     }
     lane.key=id;
     lane.seed=library.get(id);
@@ -62,9 +66,23 @@
   function updateOptions() {
     for (const lane of lanes) {
       lane.design.replaceChildren();
-      for (const [id,d] of library) lane.design.add(new Option(d.name,id));
+      for (const [id,d] of library) lane.design.add(new Option(W.blind.title(id,d),id));
       lane.design.value=lane.key;
     }
+  }
+  function showNotes() {
+    const show=group==='blind'&&!custom;
+    $('#quotes').hidden=!show;
+    $('#source').textContent=(custom?'自由试验':show?(episode>=3?'赛后改装 · 不计入成绩':'B01 · 四席盲造'):'手工样机与程序选型')+'　180 步/秒';
+    if (!show) return;
+    const notes=$$('#quotes > div');
+    lanes.forEach((lane,i)=>{
+      const [author,plan]=W.blind.note(lane.key,revealed);
+      notes[i].querySelector('span').textContent=author;
+      notes[i].querySelector('p').textContent=plan;
+    });
+    $('#reveal').textContent=revealed?'隐藏作者':'揭晓作者';
+    pressed($('#reveal'),revealed);
   }
   function storeDesign(lane,d) {
     W.validate(d);
@@ -119,17 +137,19 @@
       adjust[5](d,+knob.value);
       W.validate(d);
       lane.blueprint=d;
-      lane.design.selectedOptions[0].textContent=d.name+(+knob.value===adjust[3]?'':' *');
+      lane.design.selectedOptions[0].textContent=W.blind.title(lane.key,d)+(+knob.value===adjust[3]?'':' *');
       rebuild(true);
     } catch (e) {error(e)}
   }
   function selectScene(id,index=0,keep=false) {
     if (!Object.hasOwn(stories,id)) return;
-    course=id;
+    group=id;
+    course=group==='blind'?'bell':group;
+    revealed=false;
     episode=index;
     const list=stories[id],entry=list[index];
-    $('h2#goal').textContent=W.courses[id].goal;
-    $('#fineprint').textContent=rules[id];
+    $('h2#goal').textContent=group==='blind'?'先碰响铜铃，再让星标越线。':W.courses[course].goal;
+    $('#fineprint').textContent=rules[course];
     $$('.top [data-course]').forEach(b=>pressed(b,b.dataset.course===id));
     $('#episodes').replaceChildren();
     list.forEach(([name],i)=>{
@@ -138,18 +158,18 @@
       b.onclick=()=>selectScene(id,i);
       $('#episodes').append(b);
     });
-    $('#shiftCaption').textContent=sites[id][0];
+    $('#shiftCaption').textContent=sites[course][0];
     shift.replaceChildren();
     for (const s of [-0.4,-0.25,-0.1,-0.05,0,0.05,0.1,0.25,0.4]) {
-      const distance=id==='stairs'?(0.58+s*0.4).toFixed(2):(s>0?'+':'')+s;
-      const text=distance+' '+sites[id][1]+(s===0?' (原位)':'');
+      const distance=course==='stairs'?(0.58+s*0.4).toFixed(2):(s>0?'+':'')+s;
+      const text=distance+' '+sites[course][1]+(s===0?' (原位)':'');
       shift.add(new Option(text,String(s)));
     }
     shift.value=String(entry[4]||0);
     if (!keep) {
       updateOptions();
       choose(lanes[0],entry[1],entry[5]);
-      choose(lanes[1],entry[2]);
+      choose(lanes[1],entry[2],entry[6]);
       offerSetting();
     }
     orbit=homeOrbit();
@@ -161,7 +181,7 @@
   }
   function fromHash() {
     const [site,n]=location.hash.slice(1).split('-');
-    if (!Object.hasOwn(stories,site)) selectScene('bell');
+    if (!Object.hasOwn(stories,site)) selectScene(document.body.dataset.start||'bell');
     else selectScene(site,Number.isInteger(+n)&&+n>=1&&+n<=stories[site].length?+n-1:0);
   }
   async function simulate(lane) {
@@ -177,7 +197,8 @@
     pause();
     custom=modified;
     $$('#episodes button').forEach((b,i)=>pressed(b,!custom&&i===episode));
-    $('#prompt').textContent=custom?'自由试验。图纸、场地或开关已改动，点上面的组合可还原样机。':stories[course][episode][3];
+    $('#prompt').textContent=custom?'自由试验。图纸、场地或开关已改动，点上面的组合可还原样机。':stories[group][episode][3];
+    showNotes();
     const ticket=++serial;
     ready=false;play.disabled=true;slider.disabled=true;
     play.textContent='组装中';
@@ -189,6 +210,7 @@
       try {
         const runs=await Promise.all(lanes.map(simulate));
         if (ticket!==serial) return;
+        photoTick=group==='blind'&&episode>=3&&!custom?W.blind.closest(runs[episode===3?1:0]).tick:null;
         lanes.forEach((l,i)=>{
           l.run=runs[i];
           l.view.load(l.run);
@@ -238,6 +260,8 @@
         line=course==='bell'?(r.result.ring===null?'没有碰响铃':'未过终点'):
           course==='mail'?(r.result.land===null?'包裹未上绿台':'未停稳或仍碰车'):
           course==='lantern'?'终场连续托住 '+r.result.endHold.toFixed(2)+' 秒':'未在顶层站稳';
+      } else if (photoTick===frame) {
+        line='星标 '+r.frames[frame*r.stride].toFixed(5)+' / 10 格';
       } else if (win) line=(win.step/r.rate).toFixed(2)+' 秒 · '+win.title;
       else if (t&&frame-t.tick<45) line=t.title;
       else if (course==='lantern'||course==='mail') {
@@ -268,9 +292,18 @@
     for (const [i,l] of lanes.entries()) {
       for (const e of l.run.events) if (e.tick<=seen) past.push({...e,lane:i});
     }
-    if (past.length===marks.children.length) return;
+    const photo=photoTick!==null&&seen>=photoTick;
+    if (past.length+Number(photo)===marks.children.length) return;
     marks.replaceChildren();
-    film.hidden=!past.length;
+    film.hidden=!past.length&&!photo;
+    if (photo) {
+      const b=document.createElement('button');
+      b.className='photo';
+      b.textContent='终点定格';
+      b.title='对齐星标最接近终点的回放帧，读数保留五位小数';
+      b.onclick=()=>{pause();position=photoTick;paint()};
+      marks.append(b);
+    }
     for (const e of past.sort((a,b)=>a.tick-b.tick)) {
       const b=document.createElement('button');
       b.dataset.lane=e.lane;
@@ -291,8 +324,9 @@
     play.textContent=playing?'Ⅱ  暂停':frame===0?'▶  同时启动':frame===end?'↻  再来一次':'▶  继续';
     pressed($('#follow'),orbit.mode==='follow');
     pressed($('#inspect'),orbit.inspect);
+    const scale=!playing&&photoTick===frame?(episode===4?0.025:1):0;
     for (const l of lanes) {
-      l.view.draw(frame,orbit);
+      l.view.draw(frame,orbit,scale);
       readouts(l);
     }
     stamp();
@@ -406,13 +440,14 @@
     $('#camera').onclick=()=>{orbit={...homeOrbit(),inspect:orbit.inspect};paint()};
     $('#follow').onclick=()=>{orbit.mode=orbit.mode==='follow'?'track':'follow';paint()};
     $('#inspect').onclick=structure;
+    $('#reveal').onclick=()=>{revealed=!revealed;showNotes()};
     $('#copy').onclick=()=>{
       const [a,b]=lanes;
       if (JSON.stringify(a.blueprint)===JSON.stringify(a.seed)) choose(b,a.key,b.mode.value);
       else storeDesign(b,a.blueprint);
       offerSetting();rebuild(true);
     };
-    $('#reset').onclick=()=>selectScene(course,episode);
+    $('#reset').onclick=()=>selectScene(group,episode);
     knob.oninput=()=>{$('#setting').value=adjust[4](+knob.value)};
     knob.onchange=useSetting;
     shift.onchange=()=>rebuild(true);
