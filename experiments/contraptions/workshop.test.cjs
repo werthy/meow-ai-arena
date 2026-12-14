@@ -88,3 +88,57 @@ test('the bell does not swing on its own and idle beams stay together',async()=>
     assert.equal(r.events.length,0);
   }
 });
+
+test('both halves of a broken vehicle keep moving and the parcel can still arrive',async()=>{
+  const d=W.post();
+  const r=await W.run(d,'mail');
+  const lock=await W.run(d,'mail',{unbreakable:true});
+  assert.deepEqual(r.events.map(e=>e.type),['board','break','land','win']);
+  assert.ok(r.result.high>0.06&&r.result.low< -0.06);
+  const t=3.5*r.fps;
+  assert.ok(r.frames[t*r.stride+7]-r.frames[t*r.stride]>5);
+  assert.ok(r.result.tilt>Math.PI*0.95);
+  assert.ok(!lock.result.ok&&lock.result.far>15.1);
+  assert.equal(r.events[0].step,lock.events[0].step);
+  assert.equal((await W.run(W.post({split:false}),'mail')).result.ok,false);
+});
+
+test('both a powered four-bar and a gravity-driven one can keep the lantern up',async()=>{
+  assert.ok((await W.run(W.lift(),'lantern')).result.ok);
+  assert.equal((await W.run(W.lift(),'lantern',{powered:false})).result.reach,null);
+  assert.equal((await W.run(W.lift(3),'lantern')).result.ok,false);
+  const a=await W.run(W.scale(),'lantern',{powered:false});
+  const b=await W.run(W.scale(0.7),'lantern',{powered:false});
+  assert.ok(a.result.ok&&a.result.endHold>=1);
+  assert.ok(!b.result.ok&&b.result.longest>=1&&b.result.endHold===0);
+  assert.ok(b.result.reach<a.result.reach);
+  assert.equal(b.result.breaks.filter(Boolean).length,2);
+});
+
+test('there is no compulsory chassis or axle and a wheel-free walker climbs',async()=>{
+  const d=W.walker();
+  assert.equal(d.axles.length,0);
+  assert.ok((await W.run(d,'stairs')).result.ok);
+  assert.equal((await W.run(d,'stairs',{powered:false})).result.ok,false);
+  const spun=await W.run(W.designs.beech,'stairs');
+  assert.equal(spun.result.breaks.filter(Boolean).length,4);
+  assert.equal(spun.result.ok,true);
+  assert.equal((await W.run(W.designs.pine,'stairs')).result.ok,false);
+});
+
+test('unoccupied courses cannot award a win',async()=>{
+  for (const site of Object.keys(W.courses)) {
+    const r=await W.run(null,site,{record:false});
+    assert.equal(r.result.ok,false);
+  }
+});
+
+test('one strut helps the offset lamp but hinders the car under the bell',async()=>{
+  for (const shift of [-0.4,0.4]) {
+    for (const tied of [false,true]) {
+      const options={shift,record:false};
+      assert.equal((await W.run(W.scale(0.6,tied),'lantern',options)).result.ok,tied);
+      assert.equal((await W.run(W.arch({brace:tied}),'bell',options)).result.ok,!tied);
+    }
+  }
+});

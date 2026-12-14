@@ -91,8 +91,8 @@
         if (!seam(a,b).touch) fail(l.a+' 和 '+l.b+' 必须有接触面才能装接头');
         pairs.add(key);
       } else if (Math.hypot(...l.p.map((x,i)=>l.q[i]-x))<0.15) fail('斜撑或弹簧太短');
-      if (pin&&(!inRange(l.speed,-6,6)||!vec(l.limits,2)||
-          !inRange(l.limits[0],-3.12,0)||!inRange(l.limits[1],0,3.12)||l.limits[0]>=l.limits[1])) {
+      if (pin&&(!inRange(l.speed,-6,6)||(l.limits!==null&&(!vec(l.limits,2)||
+          !inRange(l.limits[0],-3.12,0)||!inRange(l.limits[1],0,3.12)||l.limits[0]>=l.limits[1])))) {
         fail('转轴角度或转速无效');
       }
       graph.get(l.a).push(l.b);

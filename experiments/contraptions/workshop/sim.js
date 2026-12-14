@@ -56,13 +56,33 @@
         // hubs (mounted wholly outside the beam) bypass this contact.
         if (b.kind==='wheel') j.setContactsEnabled(false);
         if (limits) j.setLimits(...limits);
-        if (speed&&powered) j.configureMotorVelocity(speed,10);
+        if (speed&&powered) {
+          if (b.kind==='wheel') j.configureMotorVelocity(speed,10);
+          else {
+            j.configureMotorModel(R.MotorModel.ForceBased);
+            j.configureMotorVelocity(speed,8);
+          }
+        }
         return j;
       }
-      function touched(item) {
+      // A detached piece can still collide and ring a bell. Tasks about
+      // supporting a load or landing require a path back to the star beam.
+      const mounts=new Map(), connected=new Set();
+      function rebuild() {
+        connected.clear();
+        connected.add(design.parts[0].id);
+        for (const id of connected) {
+          design.links.forEach((l,i)=>{
+            if (breaks[i]!==null) return;
+            if (l.a===id) connected.add(l.b);
+            else if (l.b===id) connected.add(l.a);
+          });
+        }
+      }
+      function touched(item,attached=false) {
         let hit=false;
         w.contactPairsWith(item.c,c=>{
-          if (owners.has(c.handle)&&contact(w,item.c,c)) hit=true;
+          if (owners.has(c.handle)&&(!attached||connected.has(mounts.get(c.handle)))&&contact(w,item.c,c)) hit=true;
         });
         return hit;
       }
@@ -71,6 +91,7 @@
           const {density,friction}=W.materials[part.material];
           const obj=piece('beam',part.at,part.size,{density,friction,part,own:true});
           indices.set(part.id,obj.id);
+          mounts.set(obj.c.handle,part.id);
           nodes.push(W.node(obj.b,part));
         }
         for (const [i,l] of d.links.entries()) {
@@ -97,6 +118,7 @@
               own:true,density:0.94,friction:1.18,wheel:true
             });
             pin(base,wheel,at,null,-ax.speed);
+            mounts.set(wheel.c.handle,ax.on);
           }
         }
       }
@@ -104,7 +126,7 @@
       const main=design?pieces[0].b:null;
       const site=W.courses[course];
       const judge=site.build({piece,pin,main,shift,event,touched,contact:(a,b)=>contact(w,a.c,b.c),
-        time:secondsNow,rate,design});
+        time:secondsNow,rate,design,seconds});
       const hooks={
         filterContactPair(x,y) {
           const f=bolts.get(x)?.get(y);
@@ -116,6 +138,8 @@
       const frames=record?new Float32Array((ticks+1)*stride):null;
       const loads=record?new Float32Array((ticks+1)*count):null;
       const breaks=Array(count).fill(null), maxima=Array(count).fill(0);
+      const progress=record?new Uint16Array(ticks+1):null;
+      if (design) rebuild();
       function snap(t) {
         let k=t*stride;
         for (const o of pieces) {
@@ -125,6 +149,7 @@
           k+=7;
         }
         if (loads) for (const f of links) loads[t*count+f.i]=f.broken?-1:f.load;
+        if (progress&&judge.progress) progress[t]=judge.progress();
       }
       let maxX=main?.translation().x??0, lift=0, tilt=0;
       snap(0);
@@ -135,6 +160,7 @@
           f.broken=true;
           const {a,b}=f.link;
           breaks[f.i]=step;
+          rebuild();
           event('break',a+'与'+b+'断开',{i:f.i,force:round(f.force),torque:round(f.torque)});
         }
         if (bolts.size) w.step(queue,hooks);
@@ -151,7 +177,7 @@
       for (const f of links) maxima[f.i]=round(f.peak);
       const result={...judge.result(),breaks,maxima,maxX:round(maxX),lift:round(lift),tilt:round(tilt)};
       const shapes=pieces.map(({b,c,...o})=>o);
-      return {design,course,shapes,events,rate,ticks,fps,stride,frames,loads,
+      return {design,course,shapes,events,rate,ticks,fps,stride,frames,loads,progress,
         mass:round(mass),result,shift};
     } finally {
       w.free();
