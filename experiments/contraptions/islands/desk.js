@@ -77,6 +77,7 @@
       if (kind==='release') pair.control=rule.allow.includes('timer')?trigger('start',null,1):trigger('touch',b.id);
       if (kind==='pin') Object.assign(pair,{speed:0,limits:null});
       if (kind==='slider') Object.assign(pair,{speed:1.2,travel:1.4});
+      if (kind==='shock') Object.assign(pair,{travel:0.8,stiffness:36,damping:2});
     }
     return pair;
   }

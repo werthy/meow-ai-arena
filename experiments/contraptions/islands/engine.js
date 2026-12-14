@@ -130,7 +130,7 @@
     return E;
   }
   function machine(w,R,E,powered,unbreakable) {
-    const d=E.design,nodes=[],springs=[],cords=[],mounts=[],drives=[],wheels=[],barriers=new Map();
+    const d=E.design,nodes=[],springs=[],cords=[],mounts=[],drives=[],wheels=[],suspensions=[],barriers=new Map();
     const parts=E.parts,broken=Array(d?.links.length||0).fill(null);
     const names=d?.parts.map(p=>p.id)||[];
     function connect() {
@@ -181,7 +181,7 @@
     }
     function robotLink(l,i) {
       const a=parts.get(l.a),b=parts.get(l.b);
-      if (l.kind==='pin'||l.kind==='slider') {
+      if (l.kind==='pin'||l.kind==='slider'||l.kind==='shock') {
         let joint;
         if (l.kind==='pin') joint=E.pin(a,b,l.p,l.limits);
         else {
@@ -192,6 +192,21 @@
           joint=w.createImpulseJoint(desc,a.b,b.b,true);
           joint.setLimits(0,l.travel);
           joint.setContactsEnabled(false);
+          if (l.kind==='shock') {
+            // A finite, passive spring along the guiding axis. The force-based
+            // joint integrates k*(rest - x) - c*v with the contact constraints.
+            // Its target never moves and it has no actuator or power signal.
+            joint.configureMotorModel(R.MotorModel.ForceBased);
+            joint.configureMotorPosition(l.travel,l.stiffness,l.damping);
+            const {Vector3:V,Quaternion:Q}=StreetKit;
+            const q=new Q(),pa=new V(),pb=new V();
+            const left=new V(...I.sub(l.p,a.at)),right=new V(...I.sub(l.p,b.at));
+            suspensions.push({index:i,read(){
+              pa.copy(left).applyQuaternion(q.copy(a.b.rotation())).add(a.b.translation());
+              pb.copy(right).applyQuaternion(q.copy(b.b.rotation())).add(b.b.translation());
+              return pa.distanceTo(pb);
+            }});
+          }
         }
         if (l.speed) {
           joint.configureMotorModel(R.MotorModel.ForceBased);
@@ -287,7 +302,7 @@
       filterIntersectionPair(){return true}
     };
     return {
-      mounts,drives,broken,hooks:barriers.size?hooks:null,
+      mounts,drives,broken,suspensions,hooks:barriers.size?hooks:null,
       update() {
         for (const id of sense.keys()) sense.set(id,!E.connected.has(id));
         for (const drive of drives) drive.update();
@@ -338,6 +353,7 @@
           loads[tick*n+j.index]=j.broken?-1:j.load*(j.factor??1);
           if (j.rest!==undefined) lengths[tick*n+j.index]=j.rest;
         }
+        for (const j of mech.suspensions) lengths[tick*n+j.index]=j.read();
         mech.drives.forEach((o,i)=>{signals[tick*k+i]=+o.active});
         rigs.forEach((o,i)=>o.aero.toArray(pressure,(tick*rigs.length+i)*3));
         magnets?.record(fields,tick);

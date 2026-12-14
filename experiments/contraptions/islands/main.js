@@ -141,6 +141,7 @@
         ui.row.classList.toggle('broken',x<0);
         ui.row.classList.toggle('hot',x>0.8);
         ui.value.textContent=x<0?(effect?.type==='release'?'已脱扣':'已断开'):
+          l.kind==='shock'?'压缩 '+Math.max(0,l.travel-r.lengths[t*r.design.links.length+i]).toFixed(2)+' 格':
           ['pin','slider'].includes(l.kind)?'刚性导向':Math.round(x*100)+'%';
       };
     });

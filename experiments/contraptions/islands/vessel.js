@@ -139,7 +139,43 @@
         }
       }
       const nodes=[];
-      if (kind==='slider') {
+      if (kind==='shock') {
+        const piston=new T.Object3D();
+        box(piston,ink,0,0,0,1,0.093,0.093);
+        box(piston,0xdce7eb,0,0.016,0,0.94,0.03,0.097);
+        nodes.push(piston);
+        const part=d.parts[a],other=d.parts[b];
+        const axis=part.at.findIndex((x,k)=>Math.abs(Math.abs(x-other.at[k])-(part.size[k]+other.size[k])/2)<1e-6);
+        const normal=new V().setComponent(axis,Math.sign(other.at[axis]-part.at[axis]));
+        const rest=new Q().setFromUnitVectors(horizontal,normal);
+        const count=40,angle=tau*5/count,radius=0.14;
+        for (let j=0;j<count;j++) {
+          const p=new T.Object3D();
+          box(p,j%8<4?0xffbb18:0xdb7613,0,0,0,1.13,0.049,0.049);
+          nodes.push(p);
+        }
+        const radiusAt=j=>new V(0,radius*Math.cos(j*angle),radius*Math.sin(j*angle));
+        const points=Array.from({length:count+1},(_,j)=>radiusAt(j));
+        const from=new V(),to=new V();
+        function wrap() {
+          // Tilt the helix onto the measured guide axis. Change the pitch
+          // instead of squashing the wire when the two ends move together.
+          line(piston,t0,t1);
+          if (piston.scale.x<1e-6) piston.quaternion.copy(poses[a].quaternion).multiply(rest);
+          from.copy(points[0]).applyQuaternion(piston.quaternion).add(t0);
+          for (let j=1;j<=count;j++) {
+            to.copy(points[j]).applyQuaternion(piston.quaternion).addScaledVector(t0,1-j/count).addScaledVector(t1,j/count);
+            line(nodes[j],from,to);from.copy(to);
+          }
+        }
+        link.wrap=wrap;
+        for (const s of [-1,1]) {
+          const z=s*(d.parts[a].size[2]/2+0.11);
+          disc(poses[a],ink,start.x,start.y,z,0.27,0.051);
+          disc(poses[a],orange,start.x,start.y,z+s*0.035,0.211,0.041);
+          for (let j=-1;j<=1;j++) box(poses[a],ink,start.x,start.y+j*0.046,z+s*0.06,0.122,0.023,0.012);
+        }
+      } else if (kind==='slider') {
         const a=new T.Object3D(),b=new T.Object3D();
         box(a,ink,0,0,0,1,0.21,0.2);
         box(a,sun,0,0.005,0,0.9,0.045,0.212);
@@ -167,7 +203,8 @@
         }
         if (link.transform) line(link.transform,t0,t1);
         if (!nodes.length) return;
-        if (kind==='slider') {
+        if (kind==='shock') link.wrap();
+        else if (kind==='slider') {
           line(nodes[0],t0,head.lerpVectors(t0,t1,0.57));
           line(nodes[1],tail.lerpVectors(t0,t1,0.53),t1);
         } else {

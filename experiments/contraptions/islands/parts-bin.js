@@ -59,6 +59,9 @@
   offer('sled',1,'与主梁失去最后一条连接后，延迟半秒向右滑。能否出去还取决于落地姿势。',[
     single('接力滑块',1.2,0.34,0.8,'wax')
   ],[],d=>fan(d,5,90,undefined,when('loose','接力滑块',0.5)),'release');
+  offer('stilt',-2,'压好的弹簧腿。行程决定能伸多远。装在下方，改变阻尼，看它会跳起来还是慢慢站高。',[
+    single('弹簧腿',1.6,0.21,1.1,'pine',0.355),single('脚底板',1.7,0.24,1.15,'cork')
+  ],[{a:'脚底板',b:'弹簧腿',kind:'shock',p:[0,0.25,0],travel:1,stiffness:56,damping:1}]);
 
   I.pieces=pieces;
   if (typeof module!=='undefined') module.exports=I;

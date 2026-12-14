@@ -10,6 +10,7 @@
     rope:'绳长等于挂点间距加上余量。松着时不传力，绷紧时只能拉。',
     winch:'动力开启时缩短绳长。余量不会变成推力，行程结束后保留当前绳长。',
     slider:'沿接触面法线从 A 向 B 伸出。行程从 0 开始，速度 0 表示自由滑轨。',
+    shock:'开局压到底，松手后沿接触面法线撑开。再次受压就能再次回弹。断电仍有效。',
     release:'平时像栓接一样受力，也会超载断开。第一次满足条件时主动分离。'
   };
   const text={
@@ -305,6 +306,12 @@
       if (k==='winch'||k==='slider') {
         number('行程',o,'travel',0.05,k==='slider'?4:15,0.05);
         number('速度',o,'speed',k==='slider'?0:0.05,6,0.05);
+      }
+      if (k==='shock') {
+        number('行程',o,'travel',0.05,3,0.05);
+        number('刚度',o,'stiffness',1,180,1);
+        number('阻尼',o,'damping',0,40,0.1);
+        note('初始推力 '+format(o.stiffness*o.travel)+'，储能 '+format(I.stored(o))+'。刚度越高越难压，阻尼越大越难快速伸缩。行程翻倍，储能会变成四倍。');
       }
       if (['pin','winch','slider','release'].includes(k)) controller(o,k==='release');
     }

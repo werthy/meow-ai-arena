@@ -73,7 +73,13 @@
       const j=b.design.links.findIndex((q,index)=>name(q)===name(l)&&
         b.design.links.slice(0,index).filter(p=>name(q)===name(p)).length===
         a.design.links.slice(0,i).filter(p=>name(l)===name(p)).length);
-      if (j>=0) add('接头 '+(i+1)+' · '+l.a+' / '+l.b,'%',load(a,i),load(b,j),'load');
+      if (j<0) continue;
+      if (l.kind==='shock') {
+        const amount=(r,k)=>t=>Math.max(0,r.design.links[k].travel-r.lengths[t*r.design.links.length+k]);
+        add('弹簧轨 '+(i+1)+' · 压缩量',' 格',amount(a,i),amount(b,j),'compression');
+        const energy=(r,k)=>t=>I.stored(r.design.links[k],r.lengths[t*r.design.links.length+k]);
+        add('弹簧轨 '+(i+1)+' · 剩余势能','',energy(a,i),energy(b,j),'energy');
+      } else add('接头 '+(i+1)+' · '+l.a+' / '+l.b,'%',load(a,i),load(b,j),'load');
     }
     const count=(r,t)=>r.result.breaks.reduce((n,s)=>n+(s!==null&&s<=t*r.rate/r.fps?1:0),0);
     const force=(r,i,k)=>t=>r.fields[(t*r.poles.length+i)*4+k];

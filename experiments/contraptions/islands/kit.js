@@ -14,10 +14,10 @@
   const tools={
     axle:'轮对',steer:'差速轮',bolt:'栓接',pin:'转轴',spring:'弹簧',strut:'撑杆',rope:'绳索',
     winch:'卷扬',slider:'伸缩轨',release:'脱扣',fan:'风扇',wedge:'斜面',timer:'定时器',switch:'触发器',rhythm:'节拍器',
-    sail:'风帆',gas:'气囊',coil:'磁片'
+    sail:'风帆',gas:'气囊',coil:'磁片',shock:'弹簧轨'
   };
   const limitLabels={boards:'梁板',wheels:'轮对',fans:'风扇',thrust:'总推力',mass:'总质量',motors:'动力件',
-    height:'初始高度',cloth:'帆面积',lift:'气囊浮力',flux:'总磁力档位'};
+    height:'初始高度',cloth:'帆面积',lift:'气囊浮力',flux:'总磁力档位',energy:'初始弹性势能'};
   const materialKeys=Object.keys(materials),toolKeys=Object.keys(tools);
   const fanMass=0.12,eps=1e-6;
   const fail=s=>{throw Error(s)};
@@ -49,7 +49,8 @@
     return {area:p.size[a]*p.size[b],n:unit(i,1),u:unit(a,p.size[a]),v:unit(b,p.size[b]),
       name:['竖帆 · 吃左右风','平帆 · 托住下落','侧帆 · 吃前后风'][i]};
   }
-  const linkKinds=['bolt','pin','spring','strut','rope','winch','slider','release'];
+  const linkKinds=['bolt','pin','spring','strut','rope','winch','slider','release','shock'];
+  const stored=(l,extension=0)=>l.stiffness*Math.max(0,l.travel-extension)**2/2;
   const ties=['strut','spring','rope','winch'];
   function fields(o,keys) {
     if (!o||typeof o!=='object'||Array.isArray(o)) fail('需要对象格式');
@@ -64,7 +65,7 @@
     if (!Array.isArray(parts)||!Array.isArray(links)||!Array.isArray(axles)||!Array.isArray(fans)||
         parts.length>24||links.length>42||axles.length>6||fans.length>6) fail('上限为 24 块梁、42 个接头、6 对轮、6 台风扇');
     const byId=new Map(),used=new Set(),stock=new Set();
-    let motors=0,thrust=0,cloth=0,lift=0,flux=0;
+    let motors=0,thrust=0,cloth=0,lift=0,flux=0,energy=0;
     function trigger(c) {
       if (c===undefined) return;
       fields(c,['type','sensor','delay','duration','pattern','beat']);
@@ -116,7 +117,7 @@
       used.add(kind);
       const extra={
         bolt:[],release:['control'],pin:['speed','limits','control'],
-        slider:['speed','travel','control'],spring:['q'],strut:['q'],
+        slider:['speed','travel','control'],shock:['travel','stiffness','damping'],spring:['q'],strut:['q'],
         rope:['q','slack'],winch:['q','slack','speed','travel','control']
       };
       fields(l,['a','b','kind','p',...extra[kind]]);
@@ -125,6 +126,12 @@
         fail('脱扣要设置一次性触发，时长填 0，不用节拍器');
       }
       if (kind==='slider'&&(!finite(speed,0,6)||!finite(l.travel,0.05,4))) fail('伸缩轨行程 0.05 至 4 格，速度 0 至 6');
+      if (kind==='shock') {
+        if (!finite(l.travel,0.05,3)||!finite(l.stiffness,1,180)||!finite(l.damping,0,40)) {
+          fail('弹簧轨行程 0.05 至 3 格，刚度 1 至 180，阻尼 0 至 40');
+        }
+        energy+=stored(l);
+      }
       if (kind==='rope'||kind==='winch') {
         if (!finite(l.slack,0,4)||!vec(p)||!vec(q)) fail('绳子两端需要挂点，余量 0 至 4 格');
         if (kind==='winch'&&(!finite(speed,0.05,6)||!finite(l.travel,0.05,length(p,q)+l.slack-0.08))) {
@@ -169,7 +176,7 @@
       axles.reduce((n,a)=>n+2*base.wheelMass(a.radius),0)+fans.length*fanMass;
     const height=Math.max(...parts.map(p=>p.at[1]+p.size[1]/2),...axles.map(a=>a.at[1]+a.radius));
     return {used:[...used],stock:[...stock],boards:parts.length,wheels:axles.length,
-      fans:fans.length,mass,motors,thrust,height,cloth,lift,flux};
+      fans:fans.length,mass,motors,thrust,height,cloth,lift,flux,energy};
   }
 
   function kit({allow=toolKeys,materials:stock=materialKeys,limits={}}={}) {
@@ -206,7 +213,7 @@
     return d;
   }
   const api={...base,classic:base,stock,materials,tools,toolKeys,materialKeys,limitLabels,
-    fanMass,solid,volume,boardMass,liftOf,face,sub,length,shapeOf,linkKinds,ties,inspect,kit,violations,validate,parse};
+    fanMass,solid,volume,boardMass,liftOf,face,sub,length,shapeOf,linkKinds,ties,stored,inspect,kit,violations,validate,parse};
   if (node) module.exports=api;
   else globalThis.Workshop=api;
 })();
