@@ -97,7 +97,19 @@
         cube(0x8ac265,3,-1.82,-14,55,1.65,11.4);
         for (let j=-10;j<=18;j++) tree(j*1.45,-1,-10-2*Math.cos(j*7),0.76+0.5*(1+Math.cos(4*j)),j+10);
         for (const x of [-12,-4,5,11,21]) islet(x,-15,-0.72+Math.cos(x),4,4.5);
-        if (region==='station') {
+        if (region==='garden') {
+          for (const x of [-8,0,9,18]) {
+            const z=-14-Math.abs(x)%3;
+            put(null,cyl,0xffdbac,x,0.1,z,3.22,2.3,3.22);
+            for (const s of [-1,1]) cube(navy,x+s*0.64,0.35,z+1.48,0.49,0.74,0.12);
+            put(null,cyl,0xb43656,x,1.27,z,3.66,0.25,3.66);
+            put(null,cone,0xf76579,x,2.27,z,3.7,1.93,3.7);
+            put(null,cone,0xffda9f,x,2.64,z,2.41,1.22,2.41);
+            put(null,cyl,ink,x,3.52,z,0.078,1.08,0.078);
+            cube(0xd13e66,x+0.36,3.85,z,0.74,0.39,0.08);
+          }
+          balloon(4.5,5.1,-17,1.35);
+        } else if (region==='station') {
           for (const x of [-5.5,7,19]) {
             cube(0xe5924f,x,0,-11,5.4,2.4,2.8);
             cube(fog,x,1.2,-11,5.7,0.24,3);

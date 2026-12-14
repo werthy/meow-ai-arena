@@ -267,6 +267,7 @@ dialog::backdrop{background:#0a293e94;backdrop-filter:blur(3px)}
 .postcard{display:flex;width:92px}
 .postcard svg{display:block;width:100%;height:auto}
 .island .intro h3{margin:0 0 2px;color:var(--color);font-size:18px}
+.mapShort{display:none}
 .challenge{width:100%;display:flex;justify-content:flex-start;align-items:center;gap:12px;border:0;border-top:1px solid #e1e9e6;border-radius:0;padding:9px 16px;min-height:42px}
 .challenge:hover:not(:disabled),.challenge[aria-current=true]{background:color-mix(in srgb,var(--color) 10%,white);border-color:transparent}
 .challenge[aria-current=true]{box-shadow:inset 4px 0 var(--color)}
@@ -277,8 +278,21 @@ dialog::backdrop{background:#0a293e94;backdrop-filter:blur(3px)}
 .stamps i.done{background:#ffbc33;border-color:#cc8320}
 @media(min-width:1220px){
   .atlas{width:min(1420px,96vw)}
-  .chart{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .chart{gap:12px}
+  .chart .island{display:grid;grid-template-columns:104px 1fr}
+  .chart .intro{grid-row:1/5;flex-direction:column;gap:6px;text-align:center}
+  .chart .intro h3{font-size:17px}
+  .chart .intro .mapLong{display:none}
+  .chart .intro .mapShort{display:block;font-size:12px}
+  .chart .postcard{width:104px}
+  .chart .challenge:first-of-type{border-top:0}
   .challenge{gap:9px;padding-inline:12px}
+}
+@media(min-width:1220px) and (max-height:810px){
+  .chart .challenge{min-height:36px;padding-block:6px}
+  .chart .intro{gap:4px}
+  .chart .postcard{height:70px;overflow:hidden}
+  .chart .postcard svg{align-self:center}
 }
 @media(min-width:1220px) and (max-width:1360px){
   .challenge{font-size:14px;padding-inline:9px}

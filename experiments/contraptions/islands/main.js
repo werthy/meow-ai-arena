@@ -108,7 +108,8 @@
         const e=visible[i];
         const dot=el('i');dot.style.left=100*e.tick/r.ticks+'%';dot.dataset.type=e.type;
         $('marks').append(dot);
-        const b=button(e.title,()=>{pause();seek(e.tick-30)},e.type);
+        const b=button(I.ui.eventName(r,e),()=>{pause();seek(e.tick-30)},e.type);
+        if (e.link!==undefined) b.title=e.title+' · 接头 '+(e.link+1);
         b.prepend(el('b','',(e.step/r.rate).toFixed(2)+'s'));
         $('events').append(b);
         lines.push({b,t:e.tick});
@@ -121,7 +122,8 @@
     $('live').hidden=!current;
     if (current) {
       $('live').dataset.event=current.type;
-      $('live').textContent=current.title;
+      const n=current.type==='break'?I.ui.fractures(r,app.tick):0;
+      $('live').textContent=I.ui.eventName(r,current)+(n>1?' · 已断 '+n+' 处':'');
     }
   }
   function channels() {

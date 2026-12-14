@@ -36,12 +36,9 @@
     }
     const zone=points=>points.map(p=>target(...p));
     function marker(p,label,type,i,color) {
-      const [x,y]=p,selected=active[0]===type&&active[1]===i;
-      hits.push({x,y,type,i});
-      circle(x,y,selected?11:9,selected?gold:color,selected?ink:paper,1.8);
-      ctx.fillStyle=selected?ink:paper;
-      ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.fillText(label,x,y+0.4);
+      const [x,y]=I.ui.spread(hits,width,height,...p);
+      if (x!==p[0]||y!==p[1]) line(p,[x,y],color,1.35);
+      hits.push({x,y,type,i,label,color});
     }
     if (type==='parts') {
       const p=parts[i];
@@ -56,7 +53,8 @@
         const mid=points.reduce(([a,b],[x,y])=>[a+x/points.length,b+y/points.length],[0,0]);
         const [cx,cy]=target(...p.at);
         const theta=Math.atan2(mid[1]-cy,mid[0]-cx);
-        const x=Math.max(44,Math.min(width-44,mid[0]+65*Math.cos(theta)));
+        const arm=indicators.eyes&&ship.links.length>10?133:65;
+        const x=Math.max(44,Math.min(width-44,mid[0]+arm*Math.cos(theta)));
         const y=Math.max(17,Math.min(height-18,mid[1]+48*Math.sin(theta)));
         line(mid,[x,y],ink,1.8);circle(...mid,4,gold,ink);
         tag(x,y,'加在'+faces[face],ink);
@@ -115,6 +113,13 @@
     }
     if (indicators.eyes||type==='fans') {
       for (const [j,f] of ship.fans.entries()) marker(project(f.at),'F'+(j+1),'fans',j,'#964021');
+    }
+    for (const {x,y,type,i,label,color} of hits) {
+      const selected=active[0]===type&&active[1]===i;
+      circle(x,y,selected?11:9,selected?gold:color,selected?ink:paper,1.8);
+      ctx.fillStyle=selected?ink:paper;
+      ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(label,x,y+0.4);
     }
     return hits;
   }

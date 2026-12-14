@@ -271,6 +271,11 @@
             arrow(target(u,0.7,s*v),target(u,0.7,(s+1.4)*v),'#007490c4',2.5);
           }
         }
+        if (m.kind==='ropeLine'&&mode!=='top') {
+          const a=target(x-w/2,y,0),b=target(x+w/2,y,0);
+          line(a,b,ink,3.7,[7,5]);line(a,b,cream,2.2,[7,5]);
+          tag(a[0]+31,a[1]+18,'0.5 格',ink);
+        }
         if (m.kind==='segment'&&['bell','ring','sluice'].includes(m.type)&&mode!=='top') {
           const value=run.track.sections[m.id].value,lit=meters[tick].lit.includes(m.id);
           const h=m.type==='sluice'?-value-0.6:m.type==='ring'?value+1.76:value+0.65;
@@ -285,7 +290,8 @@
         }
         if (m.kind==='volume') {
           const [px,py]=target(x,y+h/2,z);
-          tag(px+(course==='balance'?Math.min(89,width*0.21):0),py-18,'高度 '+Number(y.toFixed(2)),teal);
+          const text=course==='pillow'?'箱心 1 至 2.5 格':'高度 '+Number(y.toFixed(2));
+          tag(px+(['balance','pillow'].includes(course)?Math.min(89,width*0.21):0),py-18,text,teal);
         }
         if (m.kind==='zone'&&course==='dive'&&mode!=='top') {
           const [px,py]=target(x,0,0);
@@ -357,11 +363,16 @@
         const color=j.load<0?'#d63f1e':j.load>0.8?'#ef7d25':j.load>0.5?'#f4ae20':'#007a68';
         if (inspect) {
           if (j.load>=0) line([x,y],[u,v],color,2,[4,5]);
-          circle(x,y,9.5,color,cream,1.4);
-          ctx.font='bold 12px Arial';ctx.fillStyle=cream;ctx.textAlign='center';ctx.textBaseline='middle';
-          ctx.fillText(j.id+1,x,y+0.5);knots.push({x,y,id:j.id});
+          const [mx,my]=I.ui.spread(knots,width,height,x,y);
+          if (mx!==x||my!==y) line([x,y],[mx,my],color,1.3);
+          knots.push({x:mx,y:my,id:j.id,color});
           if (j.load<0) circle(u,v,3.5,cream,color,1.6);
         }
+      }
+      for (const {x,y,id,color} of knots) {
+        circle(x,y,9.5,color,cream,1.4);
+        ctx.font='bold 12px Arial';ctx.fillStyle=cream;ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillText(id+1,x,y+0.5);
       }
       if (inspect||tick===0) for (const f of ship.fans) {
         if (!f.power) continue;
@@ -372,6 +383,7 @@
       poles();
       for (const event of run.events) {
         const age=tick-event.tick;
+        if (inspect&&event.type!=='win') continue;
         if (age<0||age>31||!['break','release','win'].includes(event.type)) continue;
         const i=event.tick*run.stride+focus*7;
         const [x,y]=event.type==='win'?target(...run.frames.subarray(i,i+3)):project(ship.links[event.link].left);
@@ -427,7 +439,8 @@
       }
       if (grab&&Math.hypot(e.clientX-grab.x,e.clientY-grab.y)<5&&inspect) {
         const rect=canvas.getBoundingClientRect();
-        const hit=knots.find(k=>Math.hypot(e.clientX-rect.left-k.x,e.clientY-rect.top-k.y)<14);
+        const dist=k=>Math.hypot(e.clientX-rect.left-k.x,e.clientY-rect.top-k.y);
+        const hit=knots.filter(k=>dist(k)<14).sort((a,b)=>dist(a)-dist(b))[0];
         if (hit) changed(mode,hit.id);
       }
       grab=null;

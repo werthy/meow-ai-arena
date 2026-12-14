@@ -180,6 +180,36 @@
         }
         case 'land':case 'pad':case 'plate':case 'bridge':wharf(p,o); break;
         case 'gate':gate(p,o); break;
+        case 'sweep':{
+          // The mesh shows the complete moving contact slab, including the
+          // thin lower region under the striped top rail.
+          box(p,0xc54452,0,0,0,w,h,d,0,0,0,'pane');
+          box(p,ink,0,-h/2+0.05,0,w,0.1,d);
+          for (let n=0;n<18;n++) box(p,n%2?cream:0xf34649,0,h/2-0.09,d*((n+0.5)/18-0.5),w,0.18,d/18);
+          for (const s of [-1,1]) {
+            box(p,0xc64258,0,0,s*(d/2-0.07),w,h,0.14);
+            disc(p,ink,0,h/2-0.1,s*d/2,w*1.28,0.048);
+            disc(p,gold,0,h/2-0.1,s*(d/2+0.027),w*0.73,0.059);
+          }
+          break;
+        }
+        case 'cliff':{
+          const left=o.at[0]<0,name=left?'west':'east';
+          const lamp=new T.Object3D();
+          box(p,ink,0,0,0,w-0.015,h,d);
+          for (let i=0;i<17;i++) {
+            const y=h*((i+0.5)/17-0.5);
+            box(p,i%2?0xb2606d:0xda7c82,0,y,0,w,h/17-0.045,d+0.018);
+            for (const s of [-1,1]) disc(p,cream,s*w*0.29,y,d/2+0.033,0.064,0.07);
+          }
+          box(p,stone,0,0,d/2,w*0.29,h,0.07);
+          box(lamp,mint,0,0,0,0.084,h,0.063);
+          ticks.push(t=>{
+            lamp.position.set(o.at[0]+(left?1:-1)*w*0.39,0,d/2+0.12);
+            lamp.scale.setScalar(run.meters[t].lamps[name]?1:0);
+          });
+          break;
+        }
         case 'pivot':
           box(p,ink,0,0,0,w,h,d);
           for (const s of [-1,1]) disc(p,gold,0,h*0.45,s*d/2,0.32,0.23);

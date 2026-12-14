@@ -53,33 +53,40 @@
         if (delta(o,t)>=0.1) {split={tick:t,name:o.name,owner:o};break}
       }
     }
-    const add=(name,unit,left,right,kind,owner)=>tracks.push({name,unit,left,right,kind,owner});
+    const add=(name,unit,left,right,kind,owner,joints)=>tracks.push({name,unit,left,right,kind,owner,joints});
     for (const o of objects) {
       for (const [k,dim] of ['X 位置','Y 高度','Z 侧移'].entries()) {
         add(o.name+' · '+dim,' 格',t=>pos(a,o.a,t,k),t=>pos(b,o.b,t,k),'position',o);
       }
     }
-    if (a.course==='brake') {
-      add('邮车 · 冲击峰值','',t=>a.meters[t].shock,t=>b.meters[t].shock,'shock');
+    if (a.course==='brake'||a.course==='pillow') {
+      add((a.course==='brake'?'邮车':'玻璃箱')+' · 冲击峰值','',t=>a.meters[t].shock,t=>b.meters[t].shock,'shock');
     }
     const load=(r,i)=>t=>{
       const v=r.loads[t*r.design.links.length+i];
       return v<0?null:v*100;
     };
     const name=l=>JSON.stringify([l.kind,l.a,l.b]);
+    // Exact anchor matches survive reordering. Reserve them first so a moved
+    // eye cannot steal a stationary neighbour. Pair any remaining parallel
+    // connections by drawing order when their coordinates differ on both sides.
+    const matches=new Map(),taken=new Set();
+    for (const exact of [true,false]) for (const [i,l] of a.design.links.entries()) {
+      if (matches.has(i)) continue;
+      const j=b.design.links.findIndex((q,k)=>!taken.has(k)&&name(l)===name(q)&&
+        (!exact||same(l.p,q.p)&&same(l.q,q.q)));
+      if (j>=0) {matches.set(i,j);taken.add(j)}
+    }
     for (const [i,l] of a.design.links.entries()) {
       if (l.kind==='pin'||l.kind==='slider') continue;
-      // Parallel ropes or struts can share the same two endpoints.
-      const j=b.design.links.findIndex((q,index)=>name(q)===name(l)&&
-        b.design.links.slice(0,index).filter(p=>name(q)===name(p)).length===
-        a.design.links.slice(0,i).filter(p=>name(l)===name(p)).length);
-      if (j<0) continue;
+      const j=matches.get(i);
+      if (j===undefined) continue;
       if (l.kind==='shock') {
         const amount=(r,k)=>t=>Math.max(0,r.design.links[k].travel-r.lengths[t*r.design.links.length+k]);
-        add('弹簧轨 '+(i+1)+' · 压缩量',' 格',amount(a,i),amount(b,j),'compression');
+        add('弹簧轨 '+(i+1)+' · 压缩量',' 格',amount(a,i),amount(b,j),'compression',null,[i,j]);
         const energy=(r,k)=>t=>I.stored(r.design.links[k],r.lengths[t*r.design.links.length+k]);
         add('弹簧轨 '+(i+1)+' · 剩余势能','',energy(a,i),energy(b,j),'energy');
-      } else add('接头 '+(i+1)+' · '+l.a+' / '+l.b,'%',load(a,i),load(b,j),'load');
+      } else add('接头 '+(i+1)+' · '+l.a+' / '+l.b,'%',load(a,i),load(b,j),'load',null,[i,j]);
     }
     const count=(r,t)=>r.result.breaks.reduce((n,s)=>n+(s!==null&&s<=t*r.rate/r.fps?1:0),0);
     const force=(r,i,k)=>t=>r.fields[(t*r.poles.length+i)*4+k];

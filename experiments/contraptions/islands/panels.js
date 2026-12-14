@@ -27,6 +27,7 @@
     // Small vector postcards for the chart. All paths and colours here
     // are fixed artwork and do not contain any user-supplied drawing names.
     const pictures={
+      garden:'<g transform="rotate(-12 56 46)" stroke-linejoin="round"><path d="M54 68V27" stroke="#324962" stroke-width="8"/><path fill="none" stroke="#aa4c2d" stroke-width="6" d="M38 64l32-7-32-7 32-7-32-7 32-7"/><path fill="none" stroke="#ffc347" stroke-width="4" d="M70 57l-32-7m32-7-32-7"/><g stroke="#73334f" stroke-width="2"><rect x="24" y="64" width="58" height="10" rx="3" fill="#e65373"/><rect x="26" y="18" width="58" height="11" rx="3" fill="#f47191"/></g><path fill="#fff9ce" d="m55 8 4 8 8 1-6 6 2 9-8-4-8 4 2-9-6-6 8-1Z"/></g>',
       station:'<path fill="#946241" d="M0 65h110v6H0Z"/><g transform="rotate(-8 59 45)"><rect x="28" y="14" width="53" height="36" rx="4" fill="#fff9de" stroke="#cb7435" stroke-width="2.6"/><path stroke="#cb7435" stroke-width="3" fill="none" d="m29 17 26 20 25-20"/><path fill="#ffb420" stroke="#94522a" stroke-width="2" d="M15 43h82v13H15Z"/><path stroke="#da5826" stroke-width="4" d="M25 50h49"/><g stroke="#20334e" fill="#fff3c5" stroke-width="7"><circle cx="31" cy="56" r="7"/><circle cx="80" cy="56" r="7"/></g></g>',
       magnet:'<g transform="translate(57,43) rotate(24)"><path fill="none" stroke="#29425c" stroke-width="16" d="M-21 -16V8a21 21 0 0 0 42 0V-16"/><path d="M-29 -21h16V6h-16Z" fill="#d94829"/><path d="M13 -21h16V6H13Z" fill="#245cb6"/><path fill="#fffbea" d="M-29 -29h16v8h-16Zm42 0h16v8H13Z"/><path fill="none" stroke="white" stroke-width="2.8" d="M-26 -8h10m-5 -5v10M16 -8h10"/></g><path fill="#ffb834" d="m65 4-13 20h9l-4 13 17-21h-9l8-12z"/>',
       breeze:'<path fill="#fffbea" d="M47 21 75 9l14 18-35 14Z"/><path fill="#dd5a38" d="m47 21 22 2-15 18ZM75 9l14 18-20-4Z"/><path stroke="#464263" stroke-width="1.7" fill="none" d="M47 21l42 6m-35 14L75 9M54 41C48 67 14 49 11 82"/><path fill="#177e86" d="m45 50 9-1-5 9Zm-24 7 8 7-11 4Z"/>',
@@ -36,7 +37,7 @@
       mill:'<path fill="#ffedbe" d="m43 38 20-9 13 42H36Z"/><path fill="#d75035" d="M35 39 55 14l22 25Z"/><path fill="#2a5266" d="M52 58h9v14h-9z"/><g transform="rotate(-31 55 34)" fill="#fff9ef" stroke="#9e5638" stroke-width="2"><path d="M55 34v-30h7v22h-7M55 34v30h-7V42h7M55 34h30v7H63v-7M55 34H25v-7h22v7"/></g><circle cx="55" cy="34" r="4" fill="#ab4829"/>',
       road:'<path fill="#f8e3bf" d="M16 85q55-16 29-26Q19 48 65 43 33 52 57 58q27 14-11 27Z"/><path stroke="#254553" stroke-width="3" d="M66 63V14"/><path fill="#fff" d="M68 15h30v20H68Z"/><path fill="#224459" d="M68 15h10v10H68Zm20 0h10v10H88ZM78 25h10v10H78Z"/><path fill="#197963" d="m16 57 10-26 10 26Zm58 15 12-27 13 27Z"/>'
     };
-    const colors={sea:'#9de2f4',sky:'#9bcef6',mill:'#ffdb97',road:'#bcddcd',signal:'#d6cbff',breeze:'#a8dadd',magnet:'#ffd8b7',station:'#aadbe8'};
+    const colors={sea:'#9de2f4',sky:'#9bcef6',mill:'#ffdb97',road:'#bcddcd',signal:'#d6cbff',breeze:'#a8dadd',magnet:'#ffd8b7',station:'#aadbe8',garden:'#ffdeea'};
     const tag=el('div','postcard');
     tag.innerHTML='<svg viewBox="0 0 110 84" aria-hidden="true"><rect width="110" height="84" fill="'+colors[region]+'"/><circle cx="20" cy="18" r="11" fill="#fff0a3"/><path fill="#96c468" d="M0 57q28-10 55 0t55-5v32H0Z"/><path fill="#69a876" d="M0 75q31-16 58-4t55-6v20H0Z"/>'+pictures[region]+'</svg>';
     return tag;
@@ -50,7 +51,7 @@
       const column=el('section','island'),intro=el('div','intro');
       column.style.setProperty('--color',region.color);
       const block=el('div');
-      block.append(el('h3','',region.title),el('small','',region.map));
+      block.append(el('h3','',region.title),el('small','mapLong',region.map),el('small','mapShort',region.theme));
       intro.append(badge(id),block);column.append(intro);
       for (const site of I.levels.filter(s=>s.region===id)) {
         const b=button('',()=>{

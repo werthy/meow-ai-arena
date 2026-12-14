@@ -69,6 +69,30 @@
   }
   const pad=n=>('0'+n).slice(-2);
   const format=x=>Number(x.toFixed(3)).toString();
+  function eventName(run,event) {
+    if (event.link===undefined) return event.title;
+    const l=run.design.links[event.link];
+    const parallel=run.design.links.some((o,i)=>i!==event.link&&o.a===l.a&&o.b===l.b);
+    if (!parallel) return event.title;
+    return (event.link+1)+' 号'+Workshop.tools[l.kind]+(event.type==='break'?'断开':'脱扣');
+  }
+  function fractures(run,tick) {
+    return run.events.reduce((n,e)=>n+(e.tick<=tick&&e.type==='break'?1:0),0);
+  }
+  // A compact spring bed can have several anchors on one pixel. Try the
+  // nearest free slots before stacking numbers. Keep the physical eye fixed.
+  function spread(points,width,height,x,y) {
+    if (x<0||y<0||x>width||y>height) return [x,y];
+    const fits=(u,v)=>u>=12&&v>=12&&u<=width-12&&v<=height-12&&
+      points.every(p=>(u-p.x)**2+(v-p.y)**2>=21*21);
+    if (fits(x,y)) return [x,y];
+    for (let r=1;r<=6;r++) for (let j=0;j<6*r;j++) {
+      const a=j*Math.PI/(3*r)-Math.PI/2;
+      const u=x+Math.cos(a)*22*r,v=y+Math.sin(a)*22*r;
+      if (fits(u,v)) return [u,v];
+    }
+    return [x,y];
+  }
   let handle;
   function notify(text) {
     clearTimeout(handle);
@@ -84,6 +108,6 @@
   IInit();
   function IInit() {
     decorate(document);
-    Workshop.ui={$,el,icon,label,button,pressed,choice,decorate,pad,format,notify,download};
+    Workshop.ui={$,el,icon,label,button,pressed,choice,decorate,pad,format,notify,download,eventName,fractures,spread};
   }
 })();

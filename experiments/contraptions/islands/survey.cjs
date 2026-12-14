@@ -10,7 +10,7 @@ const fixed=x=>x.toFixed(2);
 const pct=x=>Math.round(x*100)+'%';
 const options={record:false};
 const probeIds=['dive','rings','plate','marble','ferry','feet','glass','split','relay','sail','canopy','airpost',
-  'balance','sort','tram','haul','viaduct','brake','ride','tow'];
+  'balance','sort','tram','haul','viaduct','brake','ride','tow','skip','bow','pillow','brace'];
 
 function display(page,n) {
   const p=I.presets[page.id][page.index];
@@ -81,7 +81,8 @@ async function report() {
   lines.push('## 保持图纸不变，单独打开防断','',
     '防断忽略接头超载。主动脱扣和电机仍按原图运行。防断只用于诊断。','');
   const controls=[];
-  for (const [id,n] of [['dive',2],['land',0.47],['marble',0.55],['feet',0],['relay',3],['plate',1.4],['brake',4]]) {
+  for (const [id,n] of [['dive',2],['land',0.47],['marble',0.55],['feet',0],['relay',3],['plate',1.4],['brake',4],
+    ['pillow',1.27],['pillow',1.28]]) {
     const page=pages[id],normal=await measure(page,n),safe=await measure(page,n,{unbreakable:true});
     const status=r=>r.result.ok?fixed(r.result.step/r.rate)+' 秒':'未达标';
     const count=r=>r.broken.length+' / '+r.released.length;
@@ -91,12 +92,26 @@ async function report() {
   lines.push('## 逐档扫描','',
     '只变表中一项，使用试验册那一档场地。区间包含两端，只代表滑杆上实际试过的刻度，间隔之间没有插值。可用 `node survey.cjs --scan airpost` 导出任一页的逐档 JSON。','');
   const windows=[];
+  let net;
   for (const id of probeIds) {
     const page=pages[id],p=I.presets[id][page.index],rows=await scan(page);
+    if (id==='pillow') net=rows;
     windows.push([id,info(page)[1],p.choices?'逐种':p.step+' '+p.unit,
       rows.filter(r=>r.result.ok).length+' / '+rows.length,runs(rows,p.choices)]);
   }
   table(lines,['代号','样机与变量','步长','达标 / 已试','达标刻度'],windows);
+  lines.push('## 塔顶落箱的两种限制','',
+    '同一档、同一落高，额外扫描风琴床的每个阻尼刻度。交叉弹簧床扫描底端间距比，两种图纸均不使用电机。限制初始弹性势能为零时，风琴床超出零件表。只比较实际测过的刻度，列出各组最早达标的一项。','');
+  const accordion=await scan({...pages.pillow,index:0});
+  const best=(label,rows)=>{
+    const won=rows.filter(row=>row.result.ok).sort((a,b)=>a.result.step-b.result.step);
+    const first=won[0],result=first?.result;
+    return [label,won.length+' / '+rows.length,first?.label??'—',result?fixed(result.step/first.rate):'—',
+      result?fixed(result.shock):'—',first?.broken.length??'—'];
+  };
+  table(lines,['样机','达标 / 已试','最快刻度之一','用时（秒）','冲击','断裂'],[
+    best('风琴床',accordion),best('交叉弹簧床',net),best('交叉弹簧床中全程未断的刻度',net.filter(row=>!row.broken.length))
+  ]);
   return lines.join('\n');
 }
 async function cli(args) {

@@ -84,7 +84,7 @@
     const view=I.view(world,overlay,i,(mode,link)=>{
       if (!pair) return;
       if (link!==undefined&&inspect) {
-        const idx=pair.tracks.findIndex(t=>t.kind==='load'&&t.name.startsWith('接头 '+(link+1)+' ·'));
+        const idx=pair.tracks.findIndex(t=>t.joints?.[i]===link);
         if (idx>=0) metricChanged(idx);
       }
       camera(mode);
@@ -110,7 +110,9 @@
       const r=s.run,reading=r.meters[tick];
       s.view.draw(tick,inspect);
       const latest=r.events.findLast(e=>e.tick<=tick);
-      s.notes.textContent=latest?(latest.step/r.rate).toFixed(2)+' s　'+latest.title:'暂无事件';
+      const n=I.ui.fractures(r,tick);
+      s.notes.textContent=latest?(latest.step/r.rate).toFixed(2)+' s　'+I.ui.eventName(r,latest)+
+        (n?' · 已断 '+n+' 处':''):'暂无事件';
       s.metric.textContent=reading.label+'　'+reading.value;
       s.tip.textContent=reading.detail;
       const won=r.result.ok&&r.result.step<=tick*r.rate/r.fps;

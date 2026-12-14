@@ -17,6 +17,8 @@ require('./magnetic.js');
 require('./coils.js');
 require('./station.js');
 require('./porters.js');
+require('./garden.js');
+require('./jumpers.js');
 require('./difference.js');
 require('./notebook.js');
 require('./parts-bin.js');
