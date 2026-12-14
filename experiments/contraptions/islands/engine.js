@@ -44,10 +44,13 @@
       },
       mark(kind,at,size,extra={}) {markers.push({kind,at,size,...extra})},
       item(kind,at,size,{fixed=false,kinematic=false,own=false,part=null,angle=0,
-                         density=1,mass,friction=0.62,rebound=0,style}={}) {
+                         density=1,mass,friction=0.62,rebound=0,style,axis=[0,0,1]}={}) {
         const desc=(fixed?R.RigidBodyDesc.fixed():kinematic?R.RigidBodyDesc.kinematicPositionBased():R.RigidBodyDesc.dynamic())
           .setTranslation(...at).setCanSleep(false);
-        if (angle) desc.setRotation({x:0,y:0,z:Math.sin(angle/2),w:Math.cos(angle/2)});
+        if (angle) {
+          const [x,y,z]=axis.map(n=>n*Math.sin(angle/2));
+          desc.setRotation({x,y,z,w:Math.cos(angle/2)});
+        }
         const b=w.createRigidBody(desc);
         const shape=hull(R,part,size,kind).setFriction(friction).setRestitution(rebound);
         if (mass!==undefined) shape.setMass(mass);
@@ -125,7 +128,7 @@
       broken[j.index]=E.index;
       connect();
       E.event(release?'release':'break',j.link.a+' · '+j.link.b+(release?' 脱扣':' 断开'),
-        {link:j.index,load:round(j.load)});
+        {link:j.index,load:round(j.load*(j.factor??1))});
     }
     function motor(type,index,name,control,start,each,available=()=>true) {
       const clock=I.clock(control,rate);
@@ -258,6 +261,7 @@
   async function run(d,id,{record=true,powered=true,unbreakable=false,level=0,free=false,rule}={}) {
     if (!Object.hasOwn(I.sites,id)||![-1,0,1].includes(level)) throw Error('未知场地或档位');
     const site=I.sites[id],kit=I.kit(rule||site.kit);
+    if (site.sample&&!d) throw Error('材料实验需要试块');
     const mass=d?I.validate(d,free?undefined:kit):0;
     const R=StreetKit.freshPhysics();
     await R.init();
@@ -288,7 +292,9 @@
           if (j.rest!==undefined) lengths[tick*n+j.index]=j.rest;
         }
         mech.drives.forEach((o,i)=>{signals[tick*k+i]=+o.active});
-        meters.push(judge.meter?.()||{});
+        const reading=judge.meter?.()||{};
+        if (E.water) reading.sea=E.water.y;
+        meters.push(reading);
       }
       snap(0);
       for (let step=1;step<=E.seconds*rate;step++) {
