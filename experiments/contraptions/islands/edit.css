@@ -1,0 +1,97 @@
+#editor{width:min(1240px,97vw);height:min(900px,94dvh);max-height:97dvh;max-width:98vw}
+#editor[open]{display:flex;flex-direction:column}
+#editor .dialogTop{justify-content:flex-start;gap:9px}
+#drawingName{margin-right:auto;width:230px;font-weight:700}
+#quit{margin-left:8px}
+#deskArea{display:grid;grid-template-columns:minmax(0,1fr) clamp(345px,32vw,412px);flex:1;min-height:0}
+.artboard{display:flex;flex-direction:column;background:#edf4f2;min-height:0;padding:12px 16px;gap:8px}
+.drawNav{flex-wrap:wrap;font-size:13px}
+.drawNav .variants{background:#d9e6e3;min-width:138px}
+.drawNav select{font-size:13px;min-height:29px}
+#fit{padding:4px 7px;min-height:32px;font-size:13px}
+.drawNav label{display:flex;align-items:center;gap:6px}
+.drawHelp{font-size:12px;text-align:center;color:var(--muted)}
+.paper{flex:1;min-height:0;position:relative;overflow:hidden}
+#sketch{width:100%;height:100%;display:block;position:absolute;cursor:grab;touch-action:none;user-select:none}
+#sketch:active{cursor:grabbing}
+.settings{overflow-y:auto;min-width:0;border-left:1px solid var(--line);overscroll-behavior:contain}
+.tabs{position:sticky;top:0;z-index:1;padding:15px 16px 12px;border-bottom:1px solid #dde5e4;background:var(--paper)}
+#typeTabs{gap:5px}
+#typeTabs button{flex:1;padding:4px 5px;font-size:13px;min-height:32px}
+#pick{width:100%;margin-top:10px;background:white}
+#props{padding:15px 17px 22px;display:grid;gap:14px}
+#props .explain{font-size:13px;line-height:1.65}
+#props .material{padding:10px 11px;background:#f0f4ed;border-radius:10px;font-size:13px}
+.material .swatch{margin:0}
+.material small{margin-top:6px;display:block;font-size:12px}
+.material summary{color:var(--teal);cursor:pointer;margin-top:6px;font-weight:700;font-size:12px}
+.material summary:after{content:"＋"}
+.material details[open] summary:after{content:"－"}
+.matCard>div{display:grid;grid-template-columns:1.2fr .8fr 1.3fr .8fr;text-align:right;font-size:12px;border-radius:4px;padding:3px 6px}
+.matCard>div.chosen{background:#ffeaac;font-weight:bold}
+.matCard>div>span:first-child{text-align:left}
+.matCard>div:not(:first-child)>span:first-child:before{content:"";display:inline-block;width:10px;height:10px;background:var(--chip);border-radius:2px;margin-right:5px}
+.material .matCard{margin-top:7px}
+.property,.numberSet{display:flex;align-items:center;gap:6px;min-width:0}
+.property>span,.numberSet>span,.box{font-size:13px;font-weight:bold}
+#props .property>span,#props .numberSet>span{min-width:69px;white-space:nowrap}
+#props input:not([type=checkbox]),#props select,.addTray select{flex:1;min-width:0;width:0;font-size:14px;padding:7px 6px;background:white}
+#props .numberSet input{font:600 14px/1.4 Consolas,monospace}
+#props h3{font-size:14px;padding-top:13px;border-top:1px dashed var(--line)}
+.flexActions{flex-wrap:wrap;gap:5px}
+.flexActions button{font-size:12px;flex:1;min-height:32px;padding:5px 6px;gap:4px}
+#props button.danger{border:1px solid #e6c3a7;background:#fff6ed;font-size:13px}
+#props button.danger:hover{background:#ffe6d0}
+.addTray{display:grid;gap:7px;border-radius:12px;border:1px solid #c4d5d1;background:#fffef9;padding:9px 13px}
+.addTray>.row{gap:6px;min-width:0}
+.addTray select{padding:4px;font-size:13px;min-height:32px}
+.addTray label{flex:1;min-width:0}
+.addTray b{font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.addTray button{font-size:13px;padding:5px 10px;min-height:32px;background:#f5faf6;color:#175849}
+.addTray button .ico{width:15px}
+.addTray button:disabled{color:#677378;background:#eee}
+#deskBase{display:flex;justify-content:space-between;align-items:center;padding:13px 20px 16px;gap:15px;border-top:1px solid #c9dad9}
+#deskBudget{font-size:13px;color:var(--muted);margin-bottom:4px}
+#edStatus{font-size:14px;font-weight:700;overflow-wrap:anywhere}
+#edStatus.error{color:var(--red)}
+#edStatus.valid{color:var(--teal)}
+#sourceArea{display:flex;flex-direction:column;gap:11px;min-height:0;flex:1;padding:14px 20px}
+#sourceArea .row{flex-wrap:wrap}
+#raw{resize:none;flex:1;font:14px/1.46 Consolas,monospace;width:100%;tab-size:2}
+@media(max-width:870px),(max-height:625px){
+  #editor[open]{display:block;overflow-y:auto}
+  #editor .dialogTop{padding:10px;flex-wrap:wrap}
+  #drawingName{width:155px;flex:1;min-width:136px}
+  #quit{margin:0}
+  #deskTitle{font-size:17px}
+  #deskArea{display:block}
+  .artboard{padding:9px 12px}
+  .paper{flex:none;height:clamp(255px,58vw,450px)}
+  #props{max-width:580px;margin:auto}
+  .settings{overflow:visible;border-left:0}.tabs{position:static}
+  #deskBase{position:sticky;bottom:0;z-index:2;flex-wrap:wrap;gap:5px;background:var(--paper);padding:9px 12px}
+  #deskBase .row{margin-left:auto}
+  #deskBase button{font-size:13px;min-height:33px}
+  #edStatus,#deskBudget{font-size:12px}
+  #sourceArea{height:70vh;padding:10px}
+}
+@media(max-width:590px){
+  #editor .dialogTop{gap:6px;position:static}
+  #editor .dialogTop button,#sourceArea button{font-size:12px;min-height:30px;padding:4px 8px}
+  #editor .dialogTop #quit{order:-1}
+  #drawingName{width:145px;font-size:13px}
+  #deskTitle{font-size:15px}
+  .drawNav{gap:6px;font-size:12px}
+  .drawNav .filler{display:none}
+  .drawNav .variants{min-width:103px}
+  #fit{font-size:12px}
+  .artboard{padding:7px}
+  .addTray{padding:7px 6px}.addTray select{font-size:12px}
+  .addTray button{padding:4px;font-size:12px}
+  .addTray button .ico{display:none}
+  .addTray .row{gap:4px}
+  #props{padding:14px 10px;gap:10px}
+  #props .property>span,#props .numberSet>span{min-width:55px}
+  #props .numberSet input{padding:7px 2px}
+  .tabs{padding:12px 10px}
+}

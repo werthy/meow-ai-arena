@@ -1,0 +1,252 @@
+(function () {
+  'use strict';
+  const I=Workshop,{$,button,el,icon,pressed,pad,format,notify,download}=I.ui;
+  const dialog=$('sheet');
+  function sheet(name,type='') {
+    const head=el('div','dialogTop'),body=el('div','dialogBody'),foot=el('div','dialogBottom');
+    const close=()=>dialog.close();
+    const cross=button('',close,'circle','close');cross.setAttribute('aria-label','关闭');
+    const title=el('h2','',name);title.id='dialogCaption';head.append(title,cross);
+    dialog.className='modal '+type;
+    dialog.setAttribute('aria-labelledby',title.id);
+    dialog.replaceChildren(head,body,foot);
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop=0;
+    return {body,foot,close};
+  }
+  function toggle(text,on=false) {
+    const label=el('label','toggle'),input=document.createElement('input');
+    input.type='checkbox';input.checked=on;
+    label.append(input,el('span','',text));return {label,input};
+  }
+  const swatch=m=>{
+    const i=el('i','swatch');i.style.backgroundColor=I.stock.descriptions[m][2];return i;
+  };
+  const say=(body,text,cls='')=>body.append(el('p',cls,text));
+  function badge(region) {
+    // Four small vector postcards for the chart. All paths and colours here
+    // are fixed artwork and do not contain any user-supplied drawing names.
+    const pictures={
+      sea:'<path fill="#fffbdf" d="M56 20h14l4 47H51Z"/><path stroke="#df5136" stroke-width="7" d="M54 37h18m-19 16h20"/><path fill="#24485d" d="M51 22h24v4H51zM57 13h12v9H57z"/><path fill="#e4583f" d="m51 14 12-9 12 9Z"/><rect x="60" y="15" width="6" height="6" fill="#ffd454"/><path fill="#1ca3b2" d="M0 68q12-8 24 0t24 0 24 0 24 0 24 0v20H0Z"/><path fill="#f9f7d5" d="M28 43v16H16Zm3 4v12h8Z"/><path fill="#325a75" d="M13 61h29l-4 5H17Z"/>',
+      sky:'<path fill="#518aa1" d="M0 73l23-33 17 20 11-9 12 16 20-34 32 34v22H0Z"/><path fill="#f4fcff" d="m13 54 10-14 9 11-9-3zm61-6 9-15 11 14-12-6Z"/><ellipse fill="#e75737" cx="52" cy="27" rx="18" ry="21"/><ellipse fill="#fff1cd" cx="52" cy="27" rx="8" ry="21"/><path fill="#724f37" d="M46 49h12l-2 8h-8Z"/><path fill="#fff" d="M5 82a10 10 0 0 1 12-10q9-15 20-3 11 0 11 13h-43Z"/>',
+      mill:'<path fill="#ffedbe" d="m43 38 20-9 13 42H36Z"/><path fill="#d75035" d="M35 39 55 14l22 25Z"/><path fill="#2a5266" d="M52 58h9v14h-9z"/><g transform="rotate(-31 55 34)" fill="#fff9ef" stroke="#9e5638" stroke-width="2"><path d="M55 34v-30h7v22h-7M55 34v30h-7V42h7M55 34h30v7H63v-7M55 34H25v-7h22v7"/></g><circle cx="55" cy="34" r="4" fill="#ab4829"/>',
+      road:'<path fill="#f8e3bf" d="M16 85q55-16 29-26Q19 48 65 43 33 52 57 58q27 14-11 27Z"/><path stroke="#254553" stroke-width="3" d="M66 63V14"/><path fill="#fff" d="M68 15h30v20H68Z"/><path fill="#224459" d="M68 15h10v10H68Zm20 0h10v10H88ZM78 25h10v10H78Z"/><path fill="#197963" d="m16 57 10-26 10 26Zm58 15 12-27 13 27Z"/>'
+    };
+    const colors={sea:'#9de2f4',sky:'#9bcef6',mill:'#ffdb97',road:'#bcddcd'};
+    const tag=el('div','postcard');
+    tag.innerHTML='<svg viewBox="0 0 110 84" aria-hidden="true"><rect width="110" height="84" fill="'+colors[region]+'"/><circle cx="20" cy="18" r="11" fill="#fff0a3"/><path fill="#96c468" d="M0 57q28-10 55 0t55-5v32H0Z"/><path fill="#69a876" d="M0 75q31-16 58-4t55-6v20H0Z"/>'+pictures[region]+'</svg>';
+    return tag;
+  }
+  function atlas(a) {
+    const {body,foot,close}=sheet('关卡地图','atlas');
+    const carry=toggle('带着当前图纸换关');
+    const grid=el('div','chart');
+    body.append(grid);
+    for (const [id,region] of Object.entries(I.regions)) {
+      const column=el('section','island'),intro=el('div','intro');
+      column.style.setProperty('--color',region.color);
+      const block=el('div');
+      block.append(el('h3','',region.title),el('small','',region.map));
+      intro.append(badge(id),block);column.append(intro);
+      for (const site of I.levels.filter(s=>s.region===id)) {
+        const b=button('',()=>{
+          close();a.load(site.id,{carry:carry.input.checked});
+          if (innerWidth<951) window.scrollTo(0,0);
+        },'challenge');
+        b.dataset.id=site.id;
+        if (site.id===a.id) b.setAttribute('aria-current','true');
+        const stamps=el('span','stamps');
+        for (const l of [-1,0,1]) {
+          const done=Object.hasOwn(a.solved,site.id+'.'+l);
+          const n=el('i',done?'done':'');
+          n.title=site.variants[l+1]+(done?'已完成':'未完成');
+          stamps.append(n);
+        }
+        b.append(el('span','num',pad(site.number)),el('strong','',site.title),
+          el('small','',site.tag),stamps);
+        column.append(b);
+      }
+      grid.append(column);
+    }
+    foot.append(carry.label,el('span','filler'),el('strong','',Object.keys(a.solved).length+' / '+I.levels.length*3+' 档已达标'));
+  }
+  function example(a) {
+    const {body,foot,close}=sheet('参考做法 · '+a.preset.title);
+    const s=a.preset,n=s.solutions[a.level+1];
+    const print=x=>s.choices?s.choices[x]:format(x)+' '+s.unit;
+    say(body,a.site.variants[a.level+1]+' · '+s.label+'调到 '+print(n),'guide');
+    say(body,s.lesson);
+    say(body,'这是手工构造并用模拟器试过的样机。装入后会回到本关原有零件表，恢复动力和正常断裂。你的自绘图纸可以先存进图纸柜。');
+    foot.append(button('先自己试',close),button('装入并回放',()=>{
+      close();a.rule=null;$('off').checked=false;$('safe').checked=false;
+      a.select(a.index,n,true,true);
+    },'teal','play'));
+  }
+  function limits(a) {
+    const {body,foot,close}=sheet('零件表 · '+a.site.title,'limits');
+    say(body,'勾选本次能用的零件，数字留空表示只受装配区和引擎上限约束。应用自定规则会进入练习，图纸导入和试跑都会检查这些限制。');
+    const material=el('div','choices'),tools=el('div','choices'),budgets=el('div','budgets');
+    const error=el('p','alert'),rule={allow:{},materials:{},limits:{}};
+    const info=I.inspect(a.d);
+    const hints={
+      axle:'两侧成对安装，速度 0 是随动轮',steer:'可设置远轮速度，需同时开放轮对',bolt:'超载会断开',
+      spring:'可推可拉，长度回到初始值',strut:'抗拉压的斜撑',pin:'自由转动或带电机的转轴',
+      rope:'松弛时不会推开两端',winch:'缩短绳长，靠张力拉动另一端',slider:'沿两个接触面之间的法线向外伸出',
+      release:'按条件一次性脱开，至少配定时器或触发器',fan:'在安装点施加随梁旋转的推力',
+      wedge:'半体积的三角斜面',timer:'允许延时和限时运行',switch:'检测梁首次碰到场外物体或入水'
+    };
+    body.append(el('h3','','材料'),material,el('h3','','零件与接法'),tools,
+      el('h3','','配额上限'),budgets,error);
+    const set=kit=>{
+      for (const k of ['allow','materials']) for (const [id,node] of Object.entries(rule[k])) {
+        node.checked=kit[k].includes(id);
+      }
+      for (const [id,node] of Object.entries(rule.limits)) node.value=kit.limits[id]??'';
+      refresh();
+    };
+    const selected=k=>Object.keys(rule[k]).filter(id=>rule[k][id].checked);
+    const readKit=()=>{
+      const limits={};
+      for (const [id,node] of Object.entries(rule.limits)) {
+        if (node.validity.badInput) throw Error('请输入数值');
+        if (node.value!=='') limits[id]=node.valueAsNumber;
+      }
+      return I.kit({allow:selected('allow'),materials:selected('materials'),limits});
+    };
+    const apply=button('应用到练习',()=>{a.rule=readKit();close();a.prepare()},'teal','ok');
+    function refresh() {
+      try {
+        const kit=readKit(),reasons=I.violations(info,kit);
+        error.hidden=!reasons.length;
+        error.textContent='当前图纸不适用，改装或从头造后再跑。'+reasons.join('，');
+        apply.disabled=false;
+      } catch (err) {error.hidden=false;error.textContent=err.message;apply.disabled=true}
+    }
+    for (const id of I.materialKeys) {
+      const {label,input}=toggle(I.materials[id].label);label.append(swatch(id));
+      input.name=id;label.title=I.stock.descriptions[id][1];
+      rule.materials[id]=input;material.append(label);
+    }
+    for (const [id,title] of Object.entries(I.tools)) {
+      const {label,input}=toggle(title);input.name=id;
+      label.title=hints[id];rule.allow[id]=input;tools.append(label);
+    }
+    for (const [id,title] of Object.entries(I.limitLabels)) {
+      const node=el('label'),input=el('input');input.type='number';input.name=id;
+      input.min='0';input.max='2000';input.step='any';input.placeholder='不限';
+      input.setAttribute('aria-label',title+'上限');
+      node.append(el('span','',title+'　'+format(info[id])+' /'),input);
+      rule.limits[id]=input;budgets.append(node);
+    }
+    body.oninput=refresh;
+    foot.append(button('恢复本关',()=>{a.rule=null;close();a.prepare()}),
+      button('全部开放',()=>set(I.kit())),el('span','filler'),apply);
+    set(a.kit);
+  }
+  function keep(a,initial=a.d) {
+    const {body,foot,close}=sheet('存入图纸柜');
+    const name=el('input');name.maxLength=18;name.value=initial.name;
+    name.className='saveName';name.setAttribute('aria-label','存档名');
+    const msg=el('p','alert');msg.hidden=true;
+    say(body,'保存在当前浏览器的本地空间。换设备或换离线文件前，请下载 JSON 备份。');
+    body.append(name,msg);
+    const save=()=>{
+      try {
+        const d={...initial,name:name.value.trim()};
+        I.validate(d);
+        a.shelf.unshift({id:a.id,level:a.level,at:Date.now(),d:structuredClone(d)});
+        if (!a.store('shelf')) {
+          a.shelf.shift();
+          throw Error('浏览器没有可用空间。可以用下方按钮下载图纸。');
+        }
+        close();notify('已存入图纸柜 · '+d.name);
+      } catch (err) {msg.hidden=false;msg.textContent=err.message}
+    };
+    foot.append(button('下载图纸',()=>download(initial.name,initial),'','send'),button('保存副本',save,'teal','save'));
+    name.onkeydown=e=>{if (e.key==='Enter'&&!e.isComposing) save()};name.select();
+  }
+  function archive(a) {
+    const {body,foot,close}=sheet('图纸柜','shelf');
+    say(body,'可把存好的机器带到当前场地。遇到本关限制时，可以改装图纸，或打开自定零件表练习。');
+    const problem=el('p','alert');
+    problem.hidden=true;body.append(problem);
+    const list=el('div','savedPlans');body.append(list);
+    function show() {
+      list.replaceChildren();
+      if (!a.shelf.length) list.append(el('p','guide','还没有本地存档。点图纸旁的小磁盘保存，或在下方导入 JSON 文件。'));
+      for (const [i,item] of a.shelf.entries()) {
+        try {
+          const d=item.d;
+          I.validate(d);
+          const entry=el('section','saved'),desc=el('div'),actions=el('div','row');
+          const when=new Date(item.at).toLocaleString('zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+          desc.append(el('strong','',d.name),el('small','',(I.sites[item.id]?.title||'自绘')+' · '+d.parts.length+' 块梁 · '+when));
+          const erase=button('移除',()=>{
+            const accept=button('确认移除此副本',()=>{
+              a.shelf.splice(i,1);
+              if (!a.store('shelf')) {
+                a.shelf.splice(i,0,item);problem.hidden=false;problem.textContent='保存失败，原图仍保留。';
+              }
+              show();
+            },'danger');
+            actions.replaceChildren(button('取消',show),accept);
+          },'bare');
+          actions.append(erase,button('下载',()=>download(d.name,d)),button('装入',()=>{close();a.use(d)},'teal'));
+          entry.append(desc,actions);list.append(entry);
+        } catch {}
+      }
+    }
+    show();
+    const input=el('input');input.type='file';input.accept='.json,application/json';input.hidden=true;
+    input.onchange=async()=>{
+      const file=input.files[0];
+      if (!file) return;
+      try {
+        if (file.size>128000) throw Error('文件过大，最多 32000 个字符');
+        const d=I.parse(await file.text());
+        if (input.isConnected&&dialog.open) {close();a.use(d)}
+      } catch (err) {
+        problem.hidden=false;problem.textContent='未载入 · '+err.message;
+      }
+      input.value='';
+    };
+    foot.append(input,button('导入 JSON',()=>input.click(),'','open'),button('保存当前图纸',()=>keep(a),'teal','save'));
+  }
+  function recall(a) {
+    const {body,foot,close}=sheet('试车记录','shelf');
+    say(body,'保留这一页最近 24 次试车。载入时一起恢复当时的关卡、图纸、限件和对照开关。');
+    if (!a.records.length) say(body,'按试跑后，这里会留下图纸和已经看到的事件。','guide');
+    for (const r of a.records) {
+      const row=el('section','saved'),info=el('div');
+      const site=I.sites[r.id],latest=r.events.at(-1);
+      const cond=[site.title,site.variants[r.level+1],r.safe?'防断':'',r.off?'断电':'',r.rule?'自定':''].filter(Boolean);
+      const s=I.presets[r.id][r.index],n=s.choices?s.choices[r.n]:format(r.n)+s.unit;
+      info.append(el('strong','',r.d.name+(r.custom?'':' · '+s.label+' '+n)),el('small','',cond.join(' / ')),
+        el('small','',(r.seen/60).toFixed(2)+' 秒　'+(r.ok?'已达标':latest?.title||'暂无事件')));
+      row.append(info,button('载入',async()=>{
+        close();await a.load(r.id,{record:r});a.seek(0);
+      }));
+      body.append(row);
+    }
+    foot.append(button('返回试验场',close));
+  }
+  function help(a) {
+    const {body,foot,close}=sheet('第一次出发');
+    say(body,'每关的起步样机都有一处可以先调。试跑前先猜猜它会在哪里出问题。看过一遍，再试另一种做法。','guide');
+    for (const [title,note] of [
+      ['地图与图纸','地图里有 16 关，每关 3 档。切换条件会保留当前机器。每个亮点代表这一档在原规则下达标过，参考做法也可以点亮它。'],
+      ['金星在哪里','第一块梁带有星标。按题面判断星标、货物或金球的位置。散架不扣分，主动脱扣和超载断裂都会恢复两块梁之间的碰撞。'],
+      ['观察受力','打开「看受力」，虚线追踪星标或货物最近 3 秒的轨迹。点编号查看接头。100% 是平滑后的超载阈值，转轴、轮轴和伸缩轨没有这个阈值。'],
+      ['试试因果','防断只忽略超载，定时脱扣依然有效。断电让轮轴自由转动，关闭风扇、卷扬、伸缩驱动和脱扣。改变这些开关或自定零件表时只练习。'],
+      ['怎么控制','拖动画面转向，滚轮缩放。点事件回看前半秒。空格切换播放，方向键左右逐帧，按住 Shift 每次跳半秒。Esc 退出放大。'],
+      ['装配和触发','坐标 X 向右、Y 向上、Z 靠近镜头。风扇 0° 向上，90° 向右，偏航角转向近侧。碰触检测指定梁第一次碰场地或货物，入水检测梁开始浸没。触发后只执行一次。'],
+      ['这是一套玩具物理','每次用新世界，每秒固定 180 步，回放每秒采样 60 帧。水按局部排水量施力。风扇随安装梁转向，不模拟真实机翼。装饰、风扇叶片和绳子本身没有碰撞体。'],
+      ['本地存档','图纸柜和达标小点保存在当前浏览器。部分浏览器会隔离不同离线文件的存档。重要图纸记得下载 JSON。试车记录和未保存的改装只在本页有效。']
+    ]) {
+      body.append(el('h3','',title));say(body,note);
+    }
+    foot.append(button('回到工坊',close,'teal'));
+  }
+  I.panels={atlas,help,limits,archive,recall,example,keep,sheet,swatch,
+    lab:a=>I.openLab(a)};
+})();
