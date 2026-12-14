@@ -190,3 +190,16 @@ test('CLI evaluates data only and agrees with replay event steps',async()=>{
   await assert.rejects(trial('{"program":"start"}','all'));
   await assert.rejects(trial(JSON.stringify(d),'toString'));
 });
+
+test('the unjointed mail board can deliver by sliding as well as the split car',async()=>{
+  const a=await W.run(W.designs.rail,'mail');
+  const b=await W.run(W.designs.parcel,'mail');
+  assert.ok(a.result.ok&&b.result.ok);
+  assert.equal(a.design.links.length,0);
+  assert.equal(a.design.axles.length,4);
+  // As the board slows at the stop, its free parcel overtakes the front.
+  const offset=2.5*a.fps*a.stride;
+  const box=a.shapes.find(o=>o.kind==='mail').id;
+  assert.ok(a.frames[offset+box*7]-a.frames[offset]>a.design.parts[0].size[0]/2);
+  assert.equal(a.events.find(e=>e.type==='land').step,b.events.find(e=>e.type==='land').step);
+});

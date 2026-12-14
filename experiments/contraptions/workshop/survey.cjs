@@ -59,7 +59,8 @@ async function survey() {
   }
   const sites=Object.keys(plans);
   summary.sites=sites;
-  for (const id of Object.keys(W.designs)) {
+  // Keep the first 17 entries frozen even if later trials add machines.
+  for (const id of Object.values(plans).flat()) {
     const results=[];
     for (const site of sites) results.push(await race(id,site));
     summary.cross[id]=victories(results);

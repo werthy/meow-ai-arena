@@ -76,14 +76,23 @@
     const axles=[-1.2,1.2].map(x=>pair('长梁',x,0.94,0.93,speed));
     return {name:'大脚轮',parts,links:[],axles};
   }
+  function rail(n=4,r=0.58,speed=15,drive='all') {
+    const y=r+0.01,parts=[part('邮板',[0,y+0.08,0],[4.5,0.32,1.05],'beech')];
+    const axles=[];
+    for (let i=0;i<n;i++) {
+      const powered=drive==='all'||(drive==='front'?i>=n/2:i<n/2);
+      axles.push(pair('邮板',-1.95+3.9*i/(n-1),y,r,powered?speed:0));
+    }
+    return {name:n===4?'八轮邮板':2*n+' 轮邮板',parts,links:[],axles};
+  }
   // Designs are kept separate from construction rules and course judges.
   const designs={
     plain:arch(), braced:arch({brace:true}), low:reed(1), high:reed(1.1), taut:reed(2.9),
     parcel:post(), long:post({split:false}), heavy:{...post({material:'iron'}),name:'铸铁快递'},
     feet:walker(), tires:bigWheel(), pine:walker({cross:true,material:'pine'}),
     beech:walker({cross:true}), lift:lift(), haste:{...lift(3),name:'快抬灯台'},
-    light:scale(), weight:scale(0.7), tied:scale(0.6,true)
+    light:scale(), weight:scale(0.7), tied:scale(0.6,true),rail:rail()
   };
-  Object.assign(W,{part,pair,bolt,hinge,rod,arch,reed,post,lift,scale,walker,bigWheel,designs});
+  Object.assign(W,{part,pair,bolt,hinge,rod,arch,reed,post,lift,scale,walker,bigWheel,rail,designs});
   if (typeof module !== 'undefined') module.exports=W;
 })();
