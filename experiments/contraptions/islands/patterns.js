@@ -9,6 +9,8 @@
     require('./breeze.js');require('./kites.js');
     require('./magnetic.js');require('./coils.js');
     require('./station.js');require('./porters.js');
+    require('./garden.js');require('./jumpers.js');
+    require('./loom.js');require('./spindles.js');
   }
   const {tile:t,newTrack:course}=I.yard;
   // Templates have course data only. The drawing catalogue and optional

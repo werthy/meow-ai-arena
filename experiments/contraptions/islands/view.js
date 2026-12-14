@@ -73,7 +73,7 @@
       if (run.course==='relay'&&run.design) focus=run.shapes.filter(o=>o.kind==='beam')
         .reduce((best,o)=>o.at[0]>best.at[0]?o:best).id;
       ship=I.vessel(kit,run,poses,lane);
-      set=run.preview?I.worktop.floor(kit):I.scenery(kit,run,poses);
+      set=run.thumbnail?()=>{}:run.preview?I.worktop.floor(kit):I.scenery(kit,run,poses);
       for (const g of groups.values()) {
         const mesh=g.mesh=new T.InstancedMesh(g.geometry,finish[g.style],g.entries.length);
         mesh.frustumCulled=false;
@@ -229,6 +229,7 @@
     let targets=[];
     function hud() {
       ctx.clearRect(0,0,width,height);
+      if (run.thumbnail) {targets=[];return}
       ctx.lineJoin='round';ctx.lineCap='round';
       if (run.preview) {
         targets=I.worktop.paint(run,ship,{ctx,width,height,target,project,tag,circle,line,arrow});

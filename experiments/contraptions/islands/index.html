@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="designer.css">
 <link rel="stylesheet" href="compare.css">
 <link rel="stylesheet" href="series.css">
+<link rel="stylesheet" href="gallery.css">
 
 </head>
 <body>
@@ -106,6 +107,7 @@
         <div class="row">
           <label for="machine">当前图纸</label>
           <span class="filler"></span>
+          <button id="galleryOpen" class="bare" data-i="cubes">图鉴</button>
           <button id="original" class="bare" data-i="replay">还原</button>
         </div>
         <div class="row selectPlan">
@@ -148,6 +150,7 @@
 <dialog id="materials" class="modal"></dialog>
 <dialog id="designer" aria-labelledby="yardHeading"></dialog>
 <dialog id="study" aria-labelledby="studyTitle"></dialog>
+<dialog id="gallery" aria-labelledby="galleryTitle"></dialog>
 <dialog id="series" aria-labelledby="seriesTitle">
   <div class="dialogTop">
     <h2 id="seriesTitle">联试</h2>
@@ -299,6 +302,8 @@
 <script src="series-replay.js"></script>
 <script src="set-builder.js"></script>
 <script src="series.js"></script>
+<script src="catalogue.js"></script>
+<script src="gallery.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

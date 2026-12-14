@@ -405,6 +405,7 @@
   $('compare').onclick=()=>{pause();I.compare(app)};
   $('notebook').onclick=()=>{pause();I.openBook(app)};
   $('seriesOpen').onclick=()=>{pause();I.trials.open(app)};
+  $('galleryOpen').onclick=()=>{pause();I.gallery.open(app)};
   $('example').onclick=()=>{pause();app.site.custom?I.designer.open(app):I.panels.example(app)};
   $('mapName').onclick=()=>app.site.custom?$('studio').click():$('atlas').click();
   window.addEventListener('keydown',e=>{
@@ -420,6 +421,15 @@
   });
   function route(first=false) {
     const hash=location.hash.slice(1);
+    const gallery=hash.match(/^gallery(?:\/([a-z-]+))?$/);
+    if ($('gallery').open) $('gallery').close();
+    if (gallery) {
+      for (const panel of document.querySelectorAll('dialog[open]')) panel.close();
+      const open=()=>I.gallery.open(app,gallery[1]);
+      if (app.d) {pause();open()}
+      else load('dive').then(open);
+      return;
+    }
     const set=hash.match(/^set\/([a-z]+)$/);
     if (set&&Object.hasOwn(I.circuit.sets,set[1])) {
       if ($('study').open) $('study').close();

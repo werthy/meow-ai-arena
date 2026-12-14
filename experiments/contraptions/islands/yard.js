@@ -2,6 +2,7 @@
 // objective. The file deliberately has no executable hooks or machine slot.
 (function () {
   'use strict';
+  if (typeof module!=='undefined') require('./water.js');
   const I=typeof module!=='undefined'?require('./air.js'):Workshop;
   if (typeof module!=='undefined') require('./courier.js');
   const {centre,speed,upright,tilt,range,skin,meter,hold,entered}=I.field;

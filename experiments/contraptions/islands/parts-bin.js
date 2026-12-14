@@ -70,6 +70,13 @@
     {a:'双轴皮带架',b:'黄轮臂',kind:'pin',p:[-0.87,0.28,0.3],speed:2,limits:null},
     {a:'双轴皮带架',b:'蓝轮臂',kind:'pin',p:[0.87,0.28,0.3],speed:0,limits:null,belt:{from:'黄轮臂',ratio:-1.5,torque:4}}
   ]);
+  offer('bracket',2,'长板只靠转轴会垂下来。两根斜撑和转轴围成三角形，能托住悬空的一端。试试删去斜撑，或把它换成只会拉的绳子。',[
+    single('托架立柱',1.15,1.46,0.88,'pine'),part('悬臂板',[1.15,1.34,0.65],[2.4,0.24,0.42],'pine')
+  ],[
+    {kind:'pin',a:'托架立柱',b:'悬臂板',p:[0.14,1.34,0.44],speed:0,limits:null},
+    rod('托架立柱','悬臂板',[-0.51,0.18,0.44],[1.7,1.22,0.65],'strut'),
+    rod('托架立柱','悬臂板',[0.51,0.18,0.44],[2.2,1.22,0.65],'strut')
+  ]);
   I.pieces=pieces;
   if (typeof module!=='undefined') module.exports=I;
 })();

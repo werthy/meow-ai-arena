@@ -40,7 +40,7 @@
     footer:'<div id="deskBase"><div><div id="deskBudget"></div><div id="edStatus" role="status"></div></div>'+
       '<div class="row"><button id="settle">整机贴地</button><button id="restart">清空重建</button><button id="commit" class="teal" data-i="play">应用并试跑</button></div></div>'
   };
-  function edit(app,fresh,done) {
+  function edit(app,fresh,done,borrow) {
     const root=$('editor'),stock=app.kit,can=k=>stock.allow.includes(k);
     const available=I.linkKinds.filter(can);
     let d=fresh?D.blank(stock):D.clone(app.d);
@@ -368,12 +368,13 @@
       axle.disabled=!can('axle');fan.disabled=!can('fan');
       if (axle.disabled) axle.title='本关没有轮对';
       if (fan.disabled) fan.title='本关没有风扇';
-      const join=button('组合件',()=>I.join(app,d,p,(design,index)=>insert(()=>{
-        d=design;return ['parts',index];
-      })),'','cubes');
+      const join=button('组合件',()=>{
+        I.join(app,d,p,(design,index)=>insert(()=>{d=design;return ['parts',index]}),borrow);
+        borrow=null;
+      },'','cubes');
       join.id='join';
       join.disabled=!available.length;
-      join.title=available.length?'从机构箱、自己的图纸或当前草图取出一组零件':'本关没有接头';
+      join.title=available.length?'从机构箱、其他样机、自己的图纸或当前草图取出一组零件':'本关没有接头';
       main.append(join,axle,fan);
       drop(add,'',[[2,'上面'],[-2,'下面'],[1,'右端'],[-1,'左端'],[3,'近侧'],[-3,'远侧']],
         tray.face,n=>{tray.face=+n;if (solid) draw()},'加装位置');
@@ -524,6 +525,7 @@
     root.onclose=()=>{observer.disconnect();root.onkeydown=null;I.worktop.close()};
     root.showModal();
     chooseView(false);refresh();observer.observe(canvas);
+    if (borrow) $('join').click();
   }
   I.edit=edit;
 })();

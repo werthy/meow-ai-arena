@@ -26,7 +26,7 @@
     '<div class="fitSketch"><small>俯视</small><canvas id="joinTop" aria-label="拼装俯视"></canvas></div>'+
     '<p id="joinMass"></p></div></div>';
   const usable=d=>{try {I.validate(d);return true} catch {return false}};
-  function join(app,host,index,apply) {
+  function join(app,host,index,apply,picked) {
     const {body,foot,close}=I.panels.sheet('拼装组合件','joining');
     if (!usable(host)) {
       body.append(el('p','alert','请先在装配台修好当前图纸的结构，再拼接组合件。'));
@@ -36,14 +36,22 @@
     const rule=app.kit;
     const joins=I.linkKinds.filter(k=>rule.allow.includes(k));
     const names=d=>d.parts.map(p=>[p.id,p.id]);
-    const shelf=app.shelf.filter(row=>row&&usable(row.d)).map((r,j)=>({
-      id:'s'+j,d:r.d,face:2,note:'来自图纸柜 · '+(r.site||'自绘')+'。保留内部接头和感应关系，可在下方挑选要带上的梁。'
-    }));
+    const shelf=app.shelf.flatMap((r,j)=>r&&usable(r.d)?[{
+      id:'saved-'+j,d:r.d,face:2,note:'来自图纸柜 · '+(r.site||'自绘')+'。保留内部接头和感应关系，可在下方挑选要带上的梁。'
+    }]:[]);
     const groups=[
       ['机构箱',Object.values(I.pieces)],
       ['图纸柜 '+shelf.length,shelf],
-      ['当前草图',[{id:'copy',d:host,face:2,note:'复制自己搭过的零件。点开下方的梁清单，选择要复制的部分。'}]]
+      ['当前草图',[{id:'copy',d:host,face:2,note:'复制自己搭过的零件。点开下方的梁清单，选择要复制的部分。'}]],
+      ['拆样机',I.catalogue.samples(app.level)]
     ];
+    const groupIndex=picked?({parts:0,shelf:1,samples:3})[picked.source]:0;
+    if (picked) {
+      const items=groups[groupIndex][1];
+      const i=items.findIndex(row=>row.id===picked.id);
+      if (i<0) items.unshift(picked);
+      else items[i]=picked;
+    }
     const warning=el('div');
     warning.id='joinStatus';warning.setAttribute('role','status');
     const commit=button('装到草图',()=>{if (output) {close();apply(output.d,output.index)}},'teal','ok');
@@ -112,7 +120,7 @@
       face.value=item.face;
       $('joinX').checked=$('joinZ').checked=false;
       x.value=z.value=0;$('joinRaise').checked=true;
-      $('joinParts').open=false;
+      $('joinParts').open=item===picked&&selected.size>1;
       $('joinParts').hidden=selected.size===1;
       $('pieceNote').textContent=item.note;
       selectParts();
@@ -124,9 +132,9 @@
       const options=list.map(p=>{
         const ok=!I.violations(I.inspect(p.d),rule).length&&(!p.kind||joins.includes(p.kind));
         if (ok&&!first) first=p.id;
-        return [p.id,p.d.name+'　·　'+p.d.parts.length+' 块梁'+(ok?'':' （受限）')];
+        return [p.id,(p.o?p.from+' · ':'')+p.d.name+'　·　'+p.d.parts.length+' 块梁'+(ok?'':' （受限）')];
       });
-      choice(src,options,first||list[0].id);select();
+      choice(src,options,picked&&groupIndex===i?picked.id:first||list[0].id);select();
     }
     for (const [i,[name,entries]] of groups.entries()) {
       const b=button(name,()=>group(i));b.disabled=!entries.length;
@@ -151,7 +159,7 @@
     face.onchange=()=>{x.value=z.value=0;render()};
     x.oninput=z.oninput=render;
     for (const id of ['joinX','joinZ','joinRaise']) $(id).onchange=render;
-    group(0);
+    group(groupIndex);
     const observer=new ResizeObserver(sketch);
     for (const c of canvas) observer.observe(c);
     $('sheet').addEventListener('close',()=>observer.disconnect(),{once:true});

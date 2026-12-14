@@ -191,6 +191,65 @@ async function sets(p) {
   await p.keyboard.press('Escape');await p.waitForURL(/#dive$/);
   assert.equal(await p.evaluate(()=>JSON.stringify([Workshop.app.d,Workshop.app.solved])),start);
 }
+async function gallery(p) {
+  const ready=()=>p.waitForFunction(()=>Array.from(document.querySelectorAll('.modelCard canvas')).every(c=>c.dataset.ready));
+  await p.click('#galleryOpen');await ready();
+  const before=await p.evaluate(()=>JSON.stringify(Workshop.app.d));
+  const expected=await p.evaluate(()=>Workshop.yard.catalog().length+Object.keys(Workshop.pieces).length);
+  const drawn=[];
+  for (;;) {
+    await ready();
+    const images=await p.locator('.modelCard').evaluateAll(ns=>ns.map(n=>{
+      const c=n.querySelector('canvas');
+      const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+      let painted=0;
+      for (let i=3;i<data.length;i+=4) if (data[i]) painted++;
+      return {id:n.dataset.id,painted};
+    }));
+    for (const {id,painted} of images) {assert.ok(painted>100,id+' blank');drawn.push(id)}
+    if (await p.isDisabled('#galleryNext')) break;
+    await p.click('#galleryNext');
+  }
+  assert.equal(drawn.length,expected);assert.equal(new Set(drawn).size,expected);
+  await p.selectOption('#gallerySort','map');await p.selectOption('#galleryTool','belt');
+  await p.selectOption('#galleryShape','wheel-less');await p.fill('#galleryFind','木脚');
+  assert.equal(await p.locator('.modelCard').count(),2);
+  await p.check('#galleryFit');assert.equal(await p.locator('.modelCard').count(),0);
+  await p.uncheck('#galleryFit');
+  for (const w of [320,390,720,1280]) await screen(p,'#gallery',w,800);
+  await p.click('[data-id="gait-0"]');
+  assert.match(await p.locator('#galleryRule').innerText(),/没有传动带/);
+  await seek(p,'#galleryDial',4);
+  for (const w of [320,390,720,1280]) await screen(p,'#gallery',w,800);
+  await p.click('#galleryBorrow');
+  assert.equal(await p.inputValue('#joinWhich'),'gait-0');
+  assert.equal(await p.locator('#pieceMembers input:checked').count(),5);
+  await p.click('#pickOne');
+  assert.ok(await p.isEnabled('#joinApply'));
+  await p.click('#joinApply');await p.click('#quit');
+  assert.equal(await p.evaluate(()=>JSON.stringify(Workshop.app.d)),before);
+  await p.goto(url+'#gallery/strut');
+  await p.waitForSelector('.modelCard[data-id="bracket"]');
+  assert.equal(await p.locator('.modelCard').count(),1);
+  await p.click('[data-id="bracket"]');await p.click('#galleryBorrow');
+  assert.equal(await p.inputValue('#joinWhich'),'bracket');
+  await p.click('#joinApply');await p.click('#commit');await p.waitForFunction(()=>Workshop.app.run);
+  assert.ok(await p.evaluate(()=>Workshop.app.d.links.filter(l=>l.kind==='strut').length===2));
+  await p.click('#galleryOpen');await p.selectOption('#galleryTool','belt');
+  await p.click('[data-id="gait-0"]');await seek(p,'#galleryDial',4);await p.click('#galleryGo');
+  await p.waitForURL(/#gait$/);await p.waitForFunction(()=>Workshop.app.run?.course==='gait');
+  assert.equal(await p.inputValue('#knob'),'4');
+  assert.equal(await p.evaluate(()=>Workshop.app.run.result.ok),true);
+  await p.click('#galleryOpen');await p.fill('#galleryFind','松木');await p.click('#galleryReset');
+  await p.selectOption('#galleryTool','belt');await p.click('[data-id="gait-0"]');
+  await p.click('#galleryKeep');await p.fill('.saveName','木脚甲');
+  await p.getByRole('button',{name:'保存副本'}).click();await p.click('#galleryOpen');
+  await p.selectOption('#gallerySource','shelf');await p.click('.modelCard');
+  assert.equal(await p.locator('#galleryName').innerText(),'木脚甲');
+  await p.click('#galleryUse');await p.waitForFunction(()=>Workshop.app.run);
+  assert.equal(await p.evaluate(()=>Workshop.app.d.name),'木脚甲');
+  console.log('检查图鉴 '+expected+' 张，拆装和存取通过');
+}
 async function everyDrawing(p) {
   const report=await p.evaluate(async()=>{
     const I=Workshop,a=I.app,$=I.ui.$;
@@ -224,7 +283,7 @@ async function everyDrawing(p) {
   console.log('检查图纸 '+report.count+' 张，编辑条目 '+report.fields+' 个');
 }
 async function main() {
-  const cases={start,materials,assembly,workshop,sets,notebook,...all&&{everyDrawing}};
+  const cases={start,materials,assembly,gallery,workshop,sets,notebook,...all&&{everyDrawing}};
   const browser=await chromium.launch({headless:true,executablePath:process.env.ISLANDS_BROWSER||undefined,
     args:['--disable-background-networking']});
   try {

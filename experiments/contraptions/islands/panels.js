@@ -228,7 +228,8 @@
       }
       input.value='';
     };
-    foot.append(input,button('导入 JSON',()=>input.click(),'','open'),button('保存当前图纸',()=>keep(a),'teal','save'));
+    foot.append(input,button('样机图鉴',()=>{close();I.gallery.open(a)},'','cubes'),
+      button('导入 JSON',()=>input.click(),'','open'),button('保存当前图纸',()=>keep(a),'teal','save'));
   }
   function recall(a) {
     const {body,foot,close}=sheet('试车记录','shelf');

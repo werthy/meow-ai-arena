@@ -1,0 +1,84 @@
+#galleryOpen{color:var(--teal)}
+#gallery[open]{display:grid;width:min(1080px,96vw);height:min(916px,94dvh);grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}
+#galleryCount{font-size:14px;font-weight:650;color:var(--teal)}
+#gallerySort{font-size:13px;min-height:31px;padding:4px 6px}
+#gallery.inDetail #gallerySort{display:none}
+#galleryFilters{padding:14px 20px 10px}
+#galleryFilters>.row:first-child{display:grid;grid-template-columns:minmax(164px,2fr) repeat(4,minmax(115px,1fr))}
+#galleryFilters>.row:last-child{margin-top:7px;font-size:14px}
+#galleryFilters label{min-width:0}
+#galleryGrid{padding:1px 20px 14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;align-content:start;overflow-y:auto;overscroll-behavior:contain}
+.noMatches{grid-column:1/-1;text-align:center;color:var(--muted);padding:70px 12px}
+.modelCard{background:#fff;display:block;padding:0;overflow:hidden;white-space:normal;box-shadow:0 3px #25575411;border:1px solid var(--line);border-radius:14px;text-align:left}
+.modelCard:hover{box-shadow:0 0 0 1px var(--teal)}
+.gallerySummary{display:grid;gap:4px;padding:10px 13px}
+.gallerySummary strong,.gallerySummary small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gallerySummary strong{font-size:16px}
+.gallerySummary small{font-size:13px;font-weight:500}
+.galleryArt,#galleryStage{--paper:#e2f2ee;display:block;background-color:var(--paper);
+  background-image:linear-gradient(#2374690b 1px,transparent 1px),linear-gradient(90deg,#2374690b 1px,transparent 1px),radial-gradient(ellipse at 50% 39%,#ffffffbf,transparent 74%);
+  background-size:20px 20px,20px 20px,auto}
+.galleryArt{position:relative;aspect-ratio:400/204;overflow:hidden}
+.modelCard[data-source=parts] .galleryArt{--paper:#ffedc6}
+.modelCard[data-source=shelf] .galleryArt{--paper:#e1e6ff}
+.galleryArt canvas{width:100%;height:100%;display:block;filter:drop-shadow(1px 5px 2px #1b383421)}
+.fitBadge{position:absolute;right:8px;top:8px;white-space:nowrap;line-height:1.6;background:#fffaf0df;color:#926336;border-radius:7px;font-size:12px;padding:0 6px;font-weight:600}
+.modelCard[data-fit=yes] .fitBadge{background:#087366;color:white}
+#galleryNav{border-top:1px solid var(--line);gap:16px;justify-content:center;padding:8px}
+#galleryNav strong{font-size:14px;width:64px;text-align:center}
+#gallery:not(.inDetail) #galleryItem{position:fixed;left:-2000px;top:0;width:400px;visibility:hidden;pointer-events:none}
+#gallery:not(.inDetail) #galleryStage{height:204px}
+#gallery:not(.inDetail) #galleryData{display:none}
+#gallery.inDetail[open]{height:fit-content;grid-template-rows:max-content auto;overflow-y:auto}
+#gallery.inDetail :is(#galleryFilters,#galleryGrid,#galleryNav){display:none}
+.inDetail #galleryItem{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(376px,1fr)}
+.inDetail #galleryStage{height:auto;min-height:394px}
+#galleryModel{filter:drop-shadow(2px 9px 4px #1c454220)}
+#galleryBack,#galleryStage small{position:absolute;left:16px;background:#fffef8e0}
+#galleryBack{top:16px}
+#galleryStage small{bottom:16px;border-radius:6px;padding:3px 8px}
+#galleryData{display:grid;gap:13px;align-content:center;min-width:0;overflow-wrap:anywhere;padding:26px}
+#galleryName{font-size:25px}
+#galleryFrom,#galleryTuner output{font-weight:700;color:var(--teal)}
+#galleryTuner{background:#f1f4ee;padding:12px 14px;border-radius:13px;font-size:14px}
+#galleryTuner .row{justify-content:space-between;gap:12px}
+#galleryTuner input{display:block;margin-top:5px}
+#galleryWeight,#galleryLesson{font-size:14px;line-height:1.7}
+#galleryWeight{font-weight:600}
+#galleryTags,#galleryActions{display:flex;gap:6px;flex-wrap:wrap}
+#galleryTags span{background:#e6eef1;color:#345c72;font-size:13px;padding:3px 8px;border-radius:7px}
+#galleryRule{color:var(--teal);font-size:14px}
+#galleryRule.restricted{color:#a14821}
+#galleryActions{padding-top:10px;border-top:1px dashed var(--line)}
+#galleryActions button{flex:1;padding:8px}
+@media(max-width:910px){
+  #galleryGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #galleryFilters>.row:first-child{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #galleryFind{grid-column:1/-1}
+  #galleryData{padding:17px;gap:9px}
+}
+@media(max-width:716px){
+  #galleryGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:1px 10px 12px}
+  #galleryFilters{padding:10px}
+  .gallerySummary{padding:8px 9px;gap:3px}
+  .gallerySummary strong{font-size:14px}
+  .gallerySummary small{font-size:12px}
+  .inDetail #galleryItem{grid-template-columns:minmax(0,1fr)}
+  .inDetail #galleryStage{height:clamp(210px,35dvh,330px);min-height:0}
+  #galleryBack{top:9px;left:9px;min-height:28px;padding:4px 7px;font-size:13px}
+  #galleryStage small{bottom:6px;left:8px}
+  #galleryData{padding:14px}
+  #galleryActions button{font-size:13px;gap:5px}
+  .fitBadge{font-size:11px;right:4px;top:4px;padding-inline:5px}
+}
+@media(max-width:525px){
+  #galleryFilters>.row:first-child{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  #galleryFilters select,#galleryFind{font-size:13px;min-height:31px;padding:4px 8px;min-width:0}
+  #galleryFilters>.row:last-child{font-size:12px;gap:3px;margin-top:5px}
+  #galleryReset{font-size:12px;padding:3px 1px}
+  #galleryNav{padding:5px}
+  #galleryCount{font-size:12px}
+  #gallery .dialogTop{gap:6px;padding:11px 9px}
+  #gallerySort{font-size:12px;padding-inline:3px}
+  #galleryName{font-size:21px}
+}
