@@ -60,7 +60,20 @@ test('a jammed output slows the input, or slips at the selected torque',async()=
   assert.ok(Math.abs(locked.transfers.at(-4))<.01);
   assert.ok(Math.abs(locked.transfers.at(-3))<.01);
   assert.equal(locked.result.belts[0].slipStep,null);
-  assert.ok(slip.transfers.at(-4)>1.2&&Math.abs(slip.transfers.at(-3))<.01);
+  assert.ok(Math.abs(slip.transfers.at(-4)-.95)<.01&&Math.abs(slip.transfers.at(-3))<.01);
+  // Check actual orientation, not only the velocity reported by the solver.
+  // The driver sees 1.45 rad/s minus the twofold 2 Nm load / its 8 gain.
+  const angle=(r,t,i)=>{
+    const q=t*r.stride+i*7;
+    return 2*Math.atan2(r.frames[q+5],r.frames[q+6]);
+  };
+  for (const r of [locked,slip]) for (const [k,body] of [1,2].entries()) {
+    let total=0;
+    for (let t=121;t<=240;t++) total+=r.transfers[t*4+k]/r.fps;
+    const movement=i=>angle(r,240,i)-angle(r,120,i);
+    assert.ok(Math.abs(total-(movement(body)-movement(0)))<.001);
+    if (r===locked) assert.ok(Math.abs(movement(body))<.002);
+  }
   assert.ok(slip.result.belts[0].longest>600);
   assert.equal(slip.result.belts[0].peak,2);
   assert.equal(slip.events.find(e=>e.type==='slip').step,slip.result.belts[0].slipStep);
@@ -93,6 +106,22 @@ test('copying, clipping, renaming, splitting or removing a belt source preserves
   I.validate(b);
   D.convert(b,0,'bolt',I.kit());
   assert.equal(I.inspect(b).belts,0);
+});
+
+test('multiple passive belts sharing a tiny shaft cannot spin up from numerical noise',async()=>{
+  for (const ratio of [-1,4]) {
+    const d=hull('轻轴排','beech',5.4,1.5,1,-.4);
+    for (let i=0;i<19;i++) {
+      const x=-2.92+i*.28,b='p'+i;
+      d.parts.push(part(b,[x,1,.57],[.14,.14,.14],'cork'));
+      d.links.push({a:'主梁',b,p:[x,1,.5],kind:'pin',speed:0,limits:null,
+        ...i?{belt:{from:'p0',ratio,torque:2}}:{}});
+    }
+    const r=await I.run(d,'rig');
+    assert.ok(r.transfers.every(x=>Math.abs(x)<.005));
+    assert.equal(r.result.belts.length,18);
+    assert.ok(r.result.belts.every(b=>b.total===0));
+  }
 });
 
 test('two editable arms share a single motor, with velocity and torque traces in the notebook',async()=>{

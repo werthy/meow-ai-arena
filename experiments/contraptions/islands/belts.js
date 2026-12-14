@@ -13,19 +13,37 @@
   function belt(e,link,index) {
     const {from,ratio,torque}=link.belt;
     const carrier=e.parts.get(link.a).b,input=e.parts.get(from).b,output=e.parts.get(link.b).b;
-    const axis=new V(),q=new Q(),force=new V();
+    const axis=new V(),q=new Q(),local=new Q(),force=new V();
     let peak=0,slipping=0,longest=0,total=0,slipStep=null,last=0,twist=0;
-    let base,left,right;
-    function read() {
-      axis.set(0,0,1).applyQuaternion(q.copy(carrier.rotation())).normalize();
-      base=axis.dot(carrier.angvel());
-      left=axis.dot(input.angvel())-base;
-      right=axis.dot(output.angvel())-base;
+    let oldInput=0,oldOutput=0,shownInput=0,shownOutput=0,left=0,right=0;
+    const arc=x=>Math.atan2(Math.sin(x),Math.cos(x));
+    function angle(rotor) {
+      local.copy(rotor.rotation()).premultiply(q);
+      return 2*Math.atan2(local.z,local.w);
     }
-    function apply() {
-      read();
+    function read(advance=false) {
+      axis.set(0,0,1).applyQuaternion(q.copy(carrier.rotation())).normalize();
+      // A motor can correct its instantaneous velocity during a solver
+      // substep. Actual travel between poses includes all those corrections.
+      q.invert();
+      const a=angle(input),b=angle(output);
+      if (advance) {
+        left=arc(a-oldInput)/e.dt;right=arc(b-oldOutput)/e.dt;
+        oldInput=a;oldOutput=b;
+      } else {
+        // Report the speed the viewer actually sees from frame to frame.
+        left=arc(a-shownInput)*I.fps;right=arc(b-shownOutput)*I.fps;
+        shownInput=a;shownOutput=b;
+      }
+    }
+    function apply(shafts) {
+      read(true);
       const error=right-ratio*left;
-      const inv=inverse(output,axis)+ratio**2*inverse(input,axis)+(ratio-1)**2*inverse(carrier,axis);
+      // When several belts drive the same tiny rotor their torque corrections
+      // are simultaneous. Bound the combined response by sharing its inertia
+      // across constraints (squared sum <= count times sum of squares).
+      const inv=shafts.get(output)*inverse(output,axis)+ratio**2*shafts.get(input)*inverse(input,axis)+
+        (ratio-1)**2*shafts.get(carrier)*inverse(carrier,axis);
       // Tension depends on stretch as well as relative velocity. Keep the
       // actual change between steps (including contacts and motor reactions).
       // An implicit spring avoids overshoot on light rotors. Plastic slip
@@ -37,12 +55,11 @@
       twist=Math.min(maxTwist,Math.max(-maxTwist,free));
       const raw=-(k*twist+(c+k*h)*error)/scale;
       last=Math.min(torque,Math.max(-torque,raw));
-      const impulse=last*h;
       peak=Math.max(peak,Math.abs(last));
-      if (impulse) {
-        output.applyTorqueImpulse(force.copy(axis).multiplyScalar(impulse),true);
-        input.applyTorqueImpulse(force.copy(axis).multiplyScalar(-ratio*impulse),true);
-        if (ratio!==1) carrier.applyTorqueImpulse(force.copy(axis).multiplyScalar((ratio-1)*impulse),true);
+      if (last) {
+        output.addTorque(force.copy(axis).multiplyScalar(last),true);
+        input.addTorque(force.copy(axis).multiplyScalar(-ratio*last),true);
+        if (ratio!==1) carrier.addTorque(force.copy(axis).multiplyScalar((ratio-1)*last),true);
       }
       if (Math.abs(free)>maxTwist+0.05*h) {
         total++;slipping++;longest=Math.max(slipping,longest);
@@ -60,7 +77,7 @@
     function summary() {
       return {index,peak:I.round(peak),slipStep,total,longest};
     }
-    return {index,apply,record,summary};
+    return {index,apply,record,summary,bodies:[carrier,input,output]};
   }
   I.belt=belt;
   if (typeof module!=='undefined') module.exports=I;

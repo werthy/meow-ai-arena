@@ -61,8 +61,8 @@
       const slot=run.belts?.indexOf(id)??-1;
       const turn=new Float32Array(run.ticks+1);
       if (slot>=0) for (let t=1;t<=run.ticks;t++) {
-        const v=k=>run.transfers[(k*run.belts.length+slot)*4];
-        turn[t]=turn[t-1]+(v(t)+v(t-1))*0.5*r/run.fps;
+        const v=run.transfers[(t*run.belts.length+slot)*4];
+        turn[t]=turn[t-1]+v*r/run.fps;
       }
       for (const {start,end,side} of spans) {
         const local=p=>new T.Vector3(p[0]-base.at[0],p[1]-base.at[1],z-base.at[2]+side*0.012);

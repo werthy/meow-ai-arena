@@ -297,6 +297,8 @@
       });
       connect();
     }
+    const shafts=new Map();
+    for (const belt of belts) for (const body of belt.bodies) shafts.set(body,(shafts.get(body)||0)+1);
     const hooks={
       filterContactPair(x,y) {
         const joint=barriers.get(x)?.get(y);
@@ -310,7 +312,10 @@
         for (const id of sense.keys()) sense.set(id,!E.connected.has(id));
         for (const drive of drives) drive.update();
         for (const pair of wheels) pair.coast();
-        for (const belt of belts) belt.apply();
+        // Belts are the only persistent torques. Other devices use impulses.
+        // Clear once per body so two belts can share a shaft.
+        for (const b of shafts.keys()) b.resetTorques(true);
+        for (const belt of belts) belt.apply(shafts);
         for (const j of cords) if (!j.broken) j.solve(j.reel);
         if (springs.length) I.solve(nodes,springs);
         if (!unbreakable) for (const j of mounts) if (!j.broken&&j.load*(j.factor??1)>=1) detach(j);
