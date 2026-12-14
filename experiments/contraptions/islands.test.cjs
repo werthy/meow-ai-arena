@@ -72,6 +72,9 @@ test('two woods exchange places in the float and cantilever tests',async()=>{
   assert.ok((await result('float','cork')).height>0.1);
   assert.ok((await result('strain','pine')).breaks[0]>0);
   assert.equal((await result('strain','beech')).breaks[0],null);
+  assert.equal((await I.bench('strain','pine',{arm:0.9})).result.breaks[0],null);
+  assert.ok((await I.bench('strain','beech',{arm:2.1})).result.breaks[0]>0);
+  assert.throws(()=>I.bench('strain','pine',{arm:-1}));
   assert.ok((await result('slide','wax')).far>(await result('slide','rubber')).far*10);
   assert.ok((await result('bounce','rubber')).bounce>1);
   assert.equal((await result('bounce','pine')).bounce,0);

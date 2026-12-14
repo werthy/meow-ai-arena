@@ -1,0 +1,122 @@
+(function () {
+  'use strict';
+  const T=StreetKit,I=Workshop,pi=Math.PI;
+  const ink=0x35495b,fog=0xfff4d7,red=0xef5537,navy=0x1f5171,honey=0xffbf48;
+  function horizon(k,run) {
+    const {put,box,poly,ball,cyl,cone,bell,disc}=k;
+    const site=I.sites[run.course],region=site.region||(run.water?'sea':'mill');
+    const sea=region==='sea',sky=region==='sky',mill=region==='mill';
+    const ticks=[];
+    const level=sea?-0.2:sky?-5.6:-1.3;
+    const round=(color,x,y,z,w,h,d)=>put(null,poly,color,x,y,z,w,h,d);
+    const cube=(color,...args)=>box(null,color,...args);
+    const cloud=(x,y,z,w)=>{
+      for (const [dx,dy,r] of [[-0.39,0,0.41],[-0.17,0.08,0.6],[0.12,0.04,0.44],[0.34,0,0.33]]) {
+        put(null,ball,0xfffcf1,x+dx*w,y+dy*w,z,r*w,r*w*0.49,r*w,0,0,0,'mist');
+      }
+    };
+    const tree=(x,y,z,s,j)=>{
+      put(null,cyl,0x95603d,x,y+0.4*s,z,s*0.2,s*0.8,s*0.2);
+      for (let i=0;i<2;i++) {
+        const r=s*(1.04-i*0.27),color=j%3===0?[0x23776f,0x44ac7d]:j%3===1?[0x569465,0x86b859]:[0x227776,0x32998c];
+        put(null,cone,color[i],x,y+(0.95+i*0.49)*s,z,r,1.23*s,r);
+      }
+    };
+    const islet=(x,z,y,r,h)=>{
+      round(sea?0x8ab9ad:0xa4bec2,x,y-h*0.52,z,r*1.96,h*1.28,r*1.25);
+      round(sea?0xa9d460:0x8cc86c,x,y-0.22*r,z,r*2,0.64*r,r*1.32);
+      for (let j=-3;j<=3;j+=2) tree(x+j*r*0.2,y,z+(j%3)*0.26,0.68+0.24*Math.cos(x*j),j+3);
+    };
+    const house=(x,y,z,s)=>{
+      cube(fog,x,y+s*0.49,z,s*1.48,s,s);
+      for (const sign of [-1,1]) {
+        cube(red,x+0.436*s*sign,y+1.18*s,z,1.087*s,s*0.15,s*1.22,-sign*0.59);
+        cube(navy,x+sign*0.5*s,y+0.61*s,z+s*0.505,0.24*s,0.26*s,0.067*s);
+      }
+      cube(ink,x,y+0.31*s,z+s*0.51,s*0.35,s*0.62,s*0.06);
+      cube(0xcb764e,x+s*0.52,y+1.3*s,z-0.18*s,s*0.23,0.68*s,0.26*s);
+    };
+    const tower=(x,y,z)=>{
+      for (let i=0;i<5;i++) {
+        const w=1.56-i*0.098;
+        put(null,cyl,i%2?red:fog,x,y+0.395+0.79*i,z,w,0.8,w);
+        if (!(i%2)) cube(navy,x,y+0.38+0.79*i,z+w*0.49,0.23,0.43,0.1);
+      }
+      put(null,cyl,ink,x,y+4,z,1.9,0.19,1.9);
+      put(null,cyl,honey,x,y+4.48,z,1.02,0.8,1.02);
+      for (const s of [-1,1]) cube(ink,x+s*0.41,y+4.5,z+0.24,0.09,0.9,0.11);
+      put(null,cone,red,x,y+5.14,z,1.61,0.82,1.61);
+      put(null,cyl,ink,x,y+5.63,z,0.065,0.44,0.065);
+      cube(red,x+0.31,y+5.75,z,0.64,0.32,0.045,-0.07);
+    };
+    const windmill=(x,y,z)=>{
+      put(null,bell,0xffe8bc,x,y+1.42,z,2.14,3.28,2.14);
+      put(null,cone,red,x,y+3.52,z,2.35,1.25,2.35);
+      cube(navy,x,y+0.53,z+0.9,0.5,1.14,0.23);
+      const blades=new T.Object3D();
+      blades.position.set(x,y+2.68,z+1.15);
+      for (let i=0;i<4;i++) {
+        const a=i*pi/2;
+        box(blades,0xa0543c,1*Math.cos(a),1*Math.sin(a),0,2,0.08,0.08,a);
+        box(blades,fog,1.45*Math.cos(a),1.45*Math.sin(a),0.05,1.38,0.39,0.13,a);
+      }
+      disc(blades,red,0,0,0.12,0.44,0.18);
+      ticks.push(t=>{blades.rotation.z=0.53-t*0.005});
+    };
+    const balloon=(x,y,z,size)=>{
+      const a=new T.Object3D();
+      put(a,poly,red,0,0,0,size*1.1,size*1.31,size*1.12);
+      put(a,cyl,fog,0,0.02,0,size*1.09,size*0.26,size*1.09);
+      box(a,0x81593f,0,-0.91*size,0,size*0.41,size*0.31,size*0.37);
+      for (const s of [-1,1]) box(a,ink,s*size*0.18,-size*0.67,0,0.044,size*0.42,0.044,-s*0.24);
+      ticks.push(t=>a.position.set(x+t/1200,y+0.19*Math.sin(t/85),z));
+    };
+    for (let i=-6;i<=7;i++) {
+      const x=i*7.2+2,z=-31+5*Math.cos(i*4);
+      const h=16+6*Math.sin(i*4.16);
+      round(0x70afbe,x,level-4,z,21,h,14);
+      round(i%2?0x76be9a:0x85c4aa,x-5,level-4.4,z+8,18,h*0.72,9.2);
+      cloud(x+2,6.8+2.4*Math.cos(10*i),z+6,4.8+2*Math.sin(i));
+    }
+    if (sea) {
+      islet(-6,-10,0.6,4.3,5);
+      islet(13,-12,0.5,4.9,6);
+      islet(25,-15,1.5,6,6);
+      tower(12,0.85,-11.7);
+      house(-5.5,0.83,-9,1.24);
+      for (let i=0;i<7;i++) {
+        cube(0x805339,-5+i*0.88,-0.56,-6.92,0.15,2.1,0.16);
+        cube(0xd5a265,-5+i*0.88,0.27,-6.92,0.89,0.16,1.15);
+      }
+      for (let i=0;i<4;i++) {
+        const x=1.5+i*0.72,y=3.88+0.35*Math.cos(i*2);
+        for (const s of [-1,1]) cube(0x467891,x+0.104*s,y,-10-i,0.26,0.052,0.055,s*0.37);
+      }
+    } else {
+      if (!sky) {
+        cube(0x8ac265,3,-1.82,-14,55,1.65,11.4);
+        for (let j=-10;j<=18;j++) tree(j*1.45,-1,-10-2*Math.cos(j*7),0.76+0.5*(1+Math.cos(4*j)),j+10);
+        for (const x of [-12,-4,5,11,21]) islet(x,-15,-0.72+Math.cos(x),4,4.5);
+        if (mill) {
+          windmill(6.1,-0.59,-9.4);
+          house(-5,-0.5,-10,1.34);
+          house(9.6,-0.72,-10,1.43);
+        } else {
+          windmill(10.3,-0.25,-10);
+          house(3,-0.5,-11.5,1.7);
+          balloon(-3.4,4.7,-13,1.78);
+        }
+      } else {
+        for (const [x,z,y] of [[-6,-12,-1],[9,-17,-3],[17,-11,-2]]) islet(x,z,y,3.9,8);
+        if (run.course==='hover') {
+          balloon(5.1,5.7,-8.5,1.65);balloon(-8.4,4.25,-13,2.16);
+        } else {
+          balloon(11.5,6.6,-8.5,1.62);balloon(-4,4.2,-13,2.45);
+        }
+        for (let i=-6;i<=8;i++) cloud(i*5,-2.6+Math.cos(i*4),-8-2*(i%2),4.22);
+      }
+    }
+    return tick=>{for (const fn of ticks) fn(tick)};
+  }
+  I.horizon=horizon;
+})();

@@ -28,9 +28,9 @@
     strain:{
       title:'承重',desc:'夹紧支柱，挂上同一根铁臂。比较栓接处能不能撑住。',seconds:4,
       view:[0.86,1,5.7],
-      sample:m=>({name:I.materials[m].label+'支座',
+      sample:(m,arm=1.5)=>({name:I.materials[m].label+'支座',
         parts:[I.part('立柱',[0,0.95,0],[0.5,1.9,0.9],m),
-          I.part('铁臂',[1,1.75,0],[1.5,0.3,0.9],'iron')],
+          I.part('铁臂',[0.25+arm/2,1.75,0],[arm,0.3,0.9],'iron')],
         axles:[],links:[I.bolt('立柱','铁臂',[0.25,1.75,0])]}),
       build(e) {
         const floor=e.floor(-6,7);
@@ -79,9 +79,10 @@
     }
   };
   for (const [id,entry] of Object.entries(benches)) I.sites[id]={...entry,practice:true};
-  function bench(id,material,options) {
+  function bench(id,material,{arm=1.5,...options}={}) {
     if (!Object.hasOwn(benches,id)||!Object.hasOwn(I.materials,material)) throw Error('试验项目或材质无效');
-    return I.run(benches[id].sample(material),id,options);
+    if (!Number.isFinite(arm)||arm<0.6||arm>2.1) throw Error('铁臂长度范围为 0.6 至 2.1 格');
+    return I.run(benches[id].sample(material,arm),id,options);
   }
   Object.assign(I,{basin,benches,bench});
   if (typeof module!=='undefined') module.exports=I;

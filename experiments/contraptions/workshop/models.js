@@ -33,6 +33,7 @@
         }
         continue;
       }
+      if (kit.plank) {kit.plank(p,o);continue}
       const [light,dark]=wood[o.part.material],metal=o.part.material==='iron';
       const upright=h>w;
       const len=Math.max(w,h),span=Math.min(w,h);
