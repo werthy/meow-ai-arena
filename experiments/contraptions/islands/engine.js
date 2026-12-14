@@ -258,9 +258,10 @@
     };
   }
 
-  async function run(d,id,{record=true,powered=true,unbreakable=false,level=0,free=false,rule}={}) {
-    if (!Object.hasOwn(I.sites,id)||![-1,0,1].includes(level)) throw Error('未知场地或档位');
-    const site=I.sites[id],kit=I.kit(rule||site.kit);
+  async function run(d,id,{record=true,powered=true,unbreakable=false,level=0,free=false,rule,track}={}) {
+    const custom=id==='studio'&&track!==undefined;
+    if ((!custom&&!Object.hasOwn(I.sites,id))||![-1,0,1].includes(level)) throw Error('未知场地或档位');
+    const site=custom?I.yard.compile(track):I.sites[id],kit=I.kit(rule||site.kit);
     if (site.sample&&!d) throw Error('材料实验需要试块');
     const mass=d?I.validate(d,free?undefined:kit):0;
     const R=StreetKit.freshPhysics();
@@ -318,7 +319,7 @@
         lean:round(lean*180/Math.PI),wet:round(wet),breaks:mech.broken,peaks,...judge.result?.()};
       const shapes=E.all.map(({b,c,...o})=>o);
       return {design:d,course:id,rate,fps,ticks,stride,frames,loads,lengths,signals,meters,shapes,
-        markers:E.markers,water:E.water,wind:E.wind,level,events:E.events,mass:round(mass),result,
+        markers:E.markers,water:E.water,wind:E.wind,level,events:E.events,mass:round(mass),result,track:site.spec,
         drives:mech.drives.map(({type,index,name})=>({type,index,name})),
         practice:!!site.practice||free||!!rule||!powered||unbreakable};
     } finally {

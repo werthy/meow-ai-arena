@@ -129,5 +129,6 @@
       };
     }
   });
+  I.rim=rim;
   if (typeof module!=='undefined') module.exports=I;
 })();

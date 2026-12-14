@@ -9,4 +9,6 @@ require('./boats.js');
 require('./fliers.js');
 require('./rigs.js');
 require('./rovers.js');
+require('./yard.js');
+require('./patterns.js');
 module.exports=I;

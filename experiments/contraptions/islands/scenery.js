@@ -51,7 +51,7 @@
           light.scale.setScalar(run.meters[t].down?1:0);
         });
       }
-      if (lift) {
+      if (lift&&o.style!=='seesaw') {
         for (const sign of [-1,1]) {
           const x=o.at[0]+sign*w*0.43,z=o.at[2]-d/2-0.2;
           box(null,stone,x,0,z,0.29,8,0.3);
@@ -89,8 +89,9 @@
     }
     function cargo(p,o) {
       const [w,h,d]=o.size,glass=o.kind==='glass';
-      const trim=glass?0x257796:0x904123;
-      box(p,glass?0xb8f2fc:0xf49d37,0,0,0,w,h,d);
+      const stack=o.style==='stack';
+      const trim=glass?0x257796:stack?0x536471:0x904123;
+      box(p,glass?0xb8f2fc:stack?0xb6cbcd:0xf49d37,0,0,0,w,h,d);
       for (const sign of [-1,1]) {
         box(p,trim,0,h*0.42*sign,0,w*1.016,h*0.14,d*1.019);
         for (const s of [-1,1]) {
@@ -119,6 +120,30 @@
       switch(o.kind) {
         case 'land':case 'pad':case 'plate':case 'bridge':wharf(p,o); break;
         case 'gate':gate(p,o); break;
+        case 'pivot':
+          box(p,ink,0,0,0,w,h,d);
+          for (const s of [-1,1]) disc(p,gold,0,h*0.45,s*d/2,0.32,0.23);
+          break;
+        case 'raft':
+          box(p,wood,0,0,0,w,h,d);
+          for (const s of [-1,1]) box(p,sea,s*w*0.33,0,0,w*0.07,h+0.015,d+0.02);
+          break;
+        case 'swing':
+          box(p,0x237f8e,0,0,0,w,h,d,0,0,0,'pane');
+          for (const s of [-1,1]) {
+            box(p,ink,0,s*(h/2-0.08),0,w,0.16,d);
+            box(p,red,0,0,s*(d/2-0.07),w,h,0.14);
+          }
+          break;
+        case 'chime':{
+          const color=o.style==='finish'?red:gold;
+          put(p,cyl,ink,0,0,0,w*0.43,d,w*0.43,0,Math.PI/2);
+          for (const s of [-1,0,1]) {
+            put(p,k.bell,color,0,0,s*(d/2-0.22),w,h,w);
+            put(p,ball,ink,0,-h*0.415,s*(d/2-0.22),0.17,0.17,0.17);
+          }
+          break;
+        }
         case 'bed':{
           box(p,0xe9c98c,0,0,0,w,h,d);
           for (let i=0;i<65;i++) {

@@ -63,7 +63,7 @@
       sites=I.sites[run.course];
       if (reset) orient('wide');
       poses=run.shapes.map(()=>new T.Object3D());
-      focus=run.shapes.find(o=>['package','orb','glass'].includes(o.kind))?.id??0;
+      focus=run.shapes.find(o=>o.style!=='stack'&&['package','orb','glass'].includes(o.kind))?.id??0;
       ship=I.vessel(kit,run,poses,lane);
       set=I.scenery(kit,run,poses);
       for (const g of groups.values()) {
@@ -106,6 +106,7 @@
     function aim() {
       const [cx,cy,span]=sites.view;
       let x=cx,y=cy,z=sites.focusZ||0,w=span,h=span*0.48;
+      if (sites.height) h=sites.height;
       if (['hover','well','lift','marble','tide','bounce','float','strain','slide','dive'].includes(run.course)) {
         h=({hover:9.7,well:7.4,lift:8.1,marble:10.7,tide:8.7,bounce:5.5,float:8.6,strain:3.7,slide:4.1,dive:12.1})[run.course];
       }
@@ -182,6 +183,18 @@
       }
       for (const m of run.markers) {
         const [x,y,z]=m.at,[w,h,d]=m.size;
+        if (m.kind==='gust') {
+          for (let i=0;i<3;i++) {
+            const u=x+w*(i-1)*0.26,v=Math.sign(m.force),s=(tick/45+i*1.28)%4-2;
+            arrow(target(u,0.7,s*v),target(u,0.7,(s+1.4)*v),'#007490c4',2.5);
+          }
+        }
+        if (m.kind==='segment'&&['bell','ring','sluice'].includes(m.type)&&mode!=='top') {
+          const value=run.track.sections[m.id].value,lit=meters[tick].lit.includes(m.id);
+          const h=m.type==='sluice'?-value-0.6:m.type==='ring'?value+1.76:value+0.65;
+          const [px,py]=target(x,h,0);
+          tag(px,py,lit?'已通过':m.type==='bell'?'碰铃':m.type==='ring'?'穿环':'潜过',lit?teal:'#97502a');
+        }
         if (m.kind==='curve') {
           for (let i=1;i<10;i++) {
             const q=a=>target(w+(x-w)*Math.sin(a*pi/20),y,z-z*Math.cos(a*pi/20));
@@ -218,9 +231,14 @@
         line([px,py+2],[px,py+10],ink,1.6);
         tag(px,py+21,x+'',ink);
       }
-      if (course==='plate') {
+      if (course==='plate'||run.shapes.some(o=>o.kind==='plate')) {
         const [px,py]=target(-2.55,0.4,0);
         tag(px,py-37,meters[tick].down?'已压住':'压板',meters[tick].down?teal:'#af4c20');
+      }
+      if (run.track?.goal==='chime'&&mode!=='top') {
+        const bell=run.shapes.find(o=>o.kind==='chime'&&o.style==='finish');
+        const [x,y]=project(poses[bell.id].position);
+        tag(x,y-28,'终铃','#b03c25');
       }
       if (course==='ferry') {
         const index=run.shapes.find(o=>o.kind==='bridge').id;
