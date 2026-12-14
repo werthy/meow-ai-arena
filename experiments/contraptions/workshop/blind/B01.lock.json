@@ -1,0 +1,26 @@
+{
+  "rules": {
+    "id": "B01",
+    "course": "bell",
+    "rate": 180,
+    "seconds": 7,
+    "shift": 0,
+    "powered": true,
+    "unbreakable": false
+  },
+  "runtime": [
+    "v24.16.0",
+    "13.6.233.17-node.49",
+    "win32",
+    "x64"
+  ],
+  "files": {
+    "B01.md": "21a5a069f51f4a0ae4d68a0d1c65cf7c528868d97fb0bc71b80cd411173454b5",
+    "judge.cjs": "03401a07a0daec641e8af5e081bce222013724f35065ca001d28e79b0cfe16ad",
+    "../courses.js": "f25d34d7f943385aaa241412bf574b52e84fbaa95d1b16ca5062a33b7bd87c28",
+    "../sim.js": "611b66edcc0193453540eaa434737684d291836e1b2f105820e71de526693753",
+    "../blueprint.js": "580e599c57173d98a3d20e54a4c446b0eca7508b542ddc86a2013bd5d67faebd",
+    "../joints.js": "faade18fcade9905a2766a2382cc6146fb5a925925ec7edaebc7189f7e0458eb",
+    "../../../demolition/street3d/kit.min.js": "d4ae981ccbaaea685febbee68ad19c3a1f5c3f418426db8b3da27e8b1b142ec9"
+  }
+}
