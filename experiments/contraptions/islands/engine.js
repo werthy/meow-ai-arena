@@ -65,7 +65,8 @@
           desc.setRotation({x,y,z,w:Math.cos(angle/2)});
         }
         const b=w.createRigidBody(desc);
-        const shape=hull(R,part,size,kind).setFriction(friction).setRestitution(rebound);
+        const collider=kind==='ramp'?{shape:style}:part;
+        const shape=hull(R,collider,size,kind).setFriction(friction).setRestitution(rebound);
         if (mass!==undefined) shape.setMass(mass);
         else shape.setDensity(density);
         if (part) shape.setActiveHooks(R.ActiveHooks.FILTER_CONTACT_PAIRS);

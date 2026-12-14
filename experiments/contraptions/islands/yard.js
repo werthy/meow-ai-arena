@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   const I=typeof module!=='undefined'?require('./air.js'):Workshop;
+  if (typeof module!=='undefined') require('./courier.js');
   const {centre,speed,upright,tilt,range,skin,meter,hold,entered}=I.field;
   const format='islands-track-1';
   const field=(title,where,label,min,max,initial,tip)=>
@@ -10,6 +11,7 @@
   const modules={
     path:field('直道','both','','','','','留出起步或缓冲的距离。水面模式下是平静的水道。'),
     step:field('枕木','road','高度',0.1,1.5,0.28,'一根横穿道路的实心障碍。'),
+    ramp:field('双面坡','road','坡顶高度',0.15,2,0.45,'两片斜面在路段中央相接。缩短路段或升高坡顶都会让坡面变陡。'),
     gap:field('断崖','road','','','','','这段没有地板。过不去时试试缩短缺口。'),
     seesaw:field('跷板','road','板密度',0.2,5,0.65,'中间有自由转轴。左端吃重，右端会抬起。'),
     lift:field('升降桥','road','周期（秒）',1.5,9,4.5,'桥面在上下各 1.25 格之间往复，开局处在低点。'),
@@ -30,8 +32,11 @@
     park:['停稳','让星标在终点区里停稳 0.7 秒'],
     ship:['运货','托着货箱越过终点线'],
     unload:['卸货','让货箱离车，在终点平台上停稳 0.5 秒'],
-    chime:['点亮终铃','让任一自造零件碰到终点的红铃，断掉的也算']
+    chime:['点亮终铃','让任一自造零件碰到终点的红铃，断掉的也算'],
+    hitch:['搭车到站','星标搭上邮车，车板要接触相连部分，星标在车板上方'],
+    push:['送车到站','把起点前方的无动力邮车送到终点']
   };
+  const postal=goal=>goal==='hitch'||goal==='push';
   const defaults={
     road:()=>newTrack('陆地工场','road','reach'),
     water:()=>newTrack('海上工场','water','reach')
@@ -40,7 +45,7 @@
     return {type,length,...modules[type].label&&{value}};
   }
   function newTrack(name,surface,goal,sections=[],options={}) {
-    return {format,name,surface,goal,sections,seconds:10,bell:2.4,current:0,drift:0,breeze:0,
+    return {format,name,surface,goal,sections,seconds:10,bell:2.4,current:0,drift:0,breeze:0,cruise:3.5,
       hold:false,kit:I.kit(),...options};
   }
   const fail=msg=>{throw Error(msg)};
@@ -51,10 +56,13 @@
   const valid=(x,min,max)=>Number.isFinite(x)&&x>=min&&x<=max;
   const key=(s,dict)=>typeof s==='string'&&Object.hasOwn(dict,s);
   function normalize(spec) {
-    fields(spec,['format','name','surface','goal','sections','seconds','bell','current','drift','breeze','hold','kit']);
+    fields(spec,['format','name','surface','goal','sections','seconds','bell','current','drift','breeze','cruise','hold','kit']);
     if (spec.format!==format) fail('需要奇械群岛关卡文件');
     if (typeof spec.name!=='string'||!spec.name.trim()||spec.name.length>20) fail('关卡名为 1 到 20 字');
     if (!key(spec.surface,defaults)||!key(spec.goal,goals)) fail('不认识的地形或任务');
+    if (spec.surface!=='road'&&postal(spec.goal)) fail('邮车任务需要陆地');
+    const cruise=spec.cruise===undefined?3.5:spec.cruise;
+    if (!valid(cruise,1,6)) fail('邮车目标轮速限于 1 至 6 格/秒');
     if (!Number.isInteger(spec.seconds)||!valid(spec.seconds,4,20)) fail('时长应为 4 到 20 的整数');
     if (typeof spec.hold!=='boolean') fail('压板模式错误');
     if (!valid(spec.bell,0.45,7)) fail('终铃高度应为 0.45 至 7 格');
@@ -76,14 +84,16 @@
     fields(spec.kit,['allow','materials','limits']);
     if (!Array.isArray(spec.kit.allow)||!Array.isArray(spec.kit.materials)||!spec.kit.limits||
       spec.kit.allow.length>I.toolKeys.length||spec.kit.materials.length>I.materialKeys.length) fail('零件表不完整');
-    return {...spec,breeze,sections,kit:I.kit(spec.kit),name:spec.name.trim()};
+    return {...spec,breeze,cruise,sections,kit:I.kit(spec.kit),name:spec.name.trim()};
   }
   function parse(raw) {
     if (typeof raw!=='string'||raw.length>24000) fail('关卡文件上限为 24000 个字符');
     return normalize(JSON.parse(raw));
   }
   function describe(spec) {
-    let x=3.2;
+    const guest=postal(spec.goal),hitch=spec.goal==='hitch';
+    const vanAt=hitch?-7.4:4.6,start=spec.goal==='push'?6.2:3.2;
+    let x=start;
     const segments=spec.sections.map((s,i)=>{
       const start=x;
       x=I.round(x+s.length);
@@ -92,6 +102,10 @@
     const line=I.round(x+2.1),water=spec.surface==='water',gated=segments.some(s=>s.type==='gate');
     const conditions=segments.filter(s=>['bell','ring','sluice'].includes(s.type));
     const tasks=[];
+    if (guest) {
+      if (hitch) tasks.push('邮车从后方开来，目标轮速 '+spec.cruise+' 格/秒');
+      tasks.push('邮车车心过线，直立且有车轮落在终点平台上');
+    }
     if (segments.some(s=>s.type==='magnet'&&s.value)) tasks.push('磁柱同色相斥、异色相吸，铸铁会被吸引');
     if (conditions.length) tasks.push(conditions.map(s=>
       (s.type==='bell'?'碰响':s.type==='ring'?'穿过':'潜过')+'第 '+(s.id+1)+' 段的'+
@@ -100,10 +114,10 @@
     if (spec.breeze) tasks.push('场地风向'+(spec.breeze>0?'右':'左')+'，风速 '+Math.abs(spec.breeze)+' 格/秒，只对风帆和气囊生效');
     const note=goals[spec.goal][1]+(spec.goal==='chime'?'（高 '+spec.bell+' 格）':'')+'。'+
       (tasks.length?tasks.join('。')+'。':'')+'终点在 '+line+' 格，限时 '+spec.seconds+' 秒。';
-    return {segments,line,end:x,water,gated,conditions,note};
+    return {segments,line,end:x,water,gated,conditions,note,start,guest,hitch,vanAt};
   }
   function build(e,spec,layout) {
-    const {segments,line,end,gated,conditions,water}=layout;
+    const {segments,line,end,gated,conditions,water,guest,hitch,vanAt}=layout;
     const {goal}=spec;
     if (spec.breeze) e.wind=[spec.breeze,0,0];
     const once=entered(e),completed=new Set(),touches=[],gates=[],bridges=[],fans=[],obstacles=[];
@@ -113,8 +127,10 @@
     else if (gated) {
       e.floor(-9,-3.5);
       switchPad=e.floor(-3.5,-1.65,0,0,12,'plate');
-      e.floor(-1.65,3.2);
-    } else e.floor(-9,3.2);
+      e.floor(-1.65,layout.start);
+    } else e.floor(-9,layout.start);
+    const van=guest?I.courier(e,vanAt,hitch?{drive:spec.cruise}:{drag:0.04}):null;
+    let aboard=false;
     for (const {type,start,end:to,length:L,value:m,id,at:x} of segments) {
       if (!water&&!['seesaw','lift','gap'].includes(type)) e.floor(start,to);
       e.mark('segment',[x,0,0],[L,0,0],{id,type});
@@ -126,6 +142,12 @@
         return item;
       };
       switch (type) {
+        case 'ramp':
+          for (const s of [-1,1]) {
+            const item=e.item('ramp',[x+s*L/4,m/2,0],[L/2,m,10],{fixed:true,style:s<0?'rise':'fall'});
+            obstacles.push({id,item,title:modules[type].title});
+          }
+          break;
         case 'magnet':
           for (const z of [-2.12,2.12]) {
             e.item('magnet',[start+0.5,0.125,z],[1,0.5,1],{fixed:true,pole:m});
@@ -237,7 +259,15 @@
         const part=cargo||e.main;
         const {x,y,z}=centre(part);
         const over=range(x,end,line+2.1)&&Math.abs(z)<=4;
-        if (goal==='reach'||goal==='ship') {
+        if (van) {
+          const position=centre(van.deck);
+          once('meet',van.touched(),'第一次碰到邮车');
+          aboard=hitch&&van.passenger();
+          once('lost',e.won===null&&position.y<-1,'邮车掉下去了','miss');
+          if (ready&&(!hitch||aboard)&&position.x>=line&&van.on(yard)&&van.straight()) {
+            e.win(hitch?'星标乘车到站':'邮车到站');
+          }
+        } else if (goal==='reach'||goal==='ship') {
           const valid=goal==='ship'?y>=0.33&&e.touched(part):y>=(water?-0.5:0);
           if (x>=line&&Math.abs(z)<=4&&valid&&ready) e.win(goal==='ship'?'送达货箱':'星标到达');
         } else if (goal==='chime') {
@@ -250,28 +280,32 @@
         }
       },
       meter(){
-        const x=centre(cargo||e.main).x;
+        const x=centre(van?.deck||cargo||e.main).x;
         const details=[conditions.length?'必经 '+completed.size+'/'+conditions.length:'',
+          hitch?(aboard?'星标已上车':'星标不在车上'):'',
           gated?(spec.hold?pressed:latched)?'压板亮':'压板暗':''].filter(Boolean).join(' · ');
-        const m=(goal==='park'||goal==='unload')&&x>=end?
+        const m=van?meter('邮车位置',skin(x)+' / '+line+' 格',(x-vanAt)/(line-vanAt),details):
+          (goal==='park'||goal==='unload')&&x>=end?
           holdClock.meter('在区内停稳',details||'位置 '+skin(x)+' 格'):
           meter(cargo?'货箱位置':'星标位置',skin(x)+' / '+line+' 格',x/line,details);
         return {...m,down:spec.hold?pressed:latched,lit:[...completed]};
       },
-      result:()=>({checked:[...completed],ready,...holdClock.result()})
+      result:()=>({checked:[...completed],ready,...holdClock.result(),...van&&{vanX:I.round(centre(van.deck).x)}})
     };
   }
   function compile(raw) {
     const spec=normalize(raw),layout=describe(spec);
     const high=Math.max(spec.goal==='chime'?spec.bell:0,
       ...spec.sections.map(s=>s.type==='ring'?s.value+1.35:s.type==='bell'?s.value:0),4.5);
-    const span=layout.line+7.7;
+    const margin=layout.hitch?4.8:0,span=layout.line+7.7+margin;
     return {id:'studio',title:spec.name,kit:spec.kit,seconds:spec.seconds,practice:true,custom:true,spec,
-      region:layout.water?'sea':'mill',goal:layout.note,view:[layout.line/2-0.48,layout.water?(high-5)/2:high*0.39,span],
+      region:layout.water?'sea':layout.guest?'station':'mill',goal:layout.note,
+      view:[(layout.line-margin)/2-0.48,layout.water?(high-5)/2:high*0.39,span],
       height:Math.max(layout.water?high+7:high+3.4,span*0.42),variants:['','自制',''],
-      tip:'起点区长 7.2 格，路段从 X = 3.2 开始。只有黄铃、圆环、水闸和压板是必做机关。其他障碍可以绕开、推走或越过。',
+      tip:'路段从 X = '+layout.start+' 开始。'+(layout.guest?'邮车的铁质车板可以被磁片吸引。':'')+
+        '只有黄铃、圆环、水闸和压板是必做机关。其他障碍可以绕开、推走或越过。',
       build:e=>build(e,spec,layout)};
   }
-  I.yard={format,modules,goals,tile,newTrack,defaults,parse,normalize,describe,compile};
+  I.yard={format,modules,goals,postal,tile,newTrack,defaults,parse,normalize,describe,compile};
   if (typeof module!=='undefined') module.exports=I;
 })();

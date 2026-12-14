@@ -9,8 +9,8 @@
     d:d||I.sample(catalog[index].from,catalog[index].index,n),reference:false,rule:null,off:false,safe:false
   });
   function pattern(key) {
-    const spec=Y.normalize(Y.patterns[key]()),[from,n]=Y.demos[key];
-    return snap(spec,catalog.findIndex(p=>p.from===from),n);
+    const spec=Y.normalize(Y.patterns[key]()),[from,n,index=0]=Y.demos[key];
+    return snap(spec,catalog.findIndex(p=>p.from===from&&p.index===index),n);
   }
   function resume(saved) {
     try {
@@ -220,6 +220,7 @@
       range(box,'帆风 X','breeze',map,-9,9,0.25);
       box.lastChild.title='单位为格每秒。正数从左往右吹，只推风帆和气囊。';
       if (map.goal==='chime') range(box,'终铃高度','bell',map,0.45,7);
+      if (l.hitch) range(box,'邮车轮速','cruise',map,1,6,0.1);
       if (l.water) {
         range(box,'水流 X','current',map,-2,2,0.1);
         range(box,'横流 Z','drift',map,-2,2,0.1);
@@ -252,7 +253,8 @@
       const {map,plan,base,n}=state;
       $('courseName').value=map.name;
       $('terrain').value=map.surface;
-      $('objective').value=map.goal;
+      const objectives=Object.entries(Y.goals).filter(([id])=>map.surface==='road'||!Y.postal(id));
+      choice($('objective'),objectives.map(([id,[label]])=>[id,label]),map.goal);
       const trials=[['carry','当前 · '+current.name],['blank','空白主梁']];
       const model=catalog[base];
       if (model) trials.push(['base','随图 · '+model.title.split(' · ')[0]+'　'+
@@ -267,7 +269,8 @@
           entries.push(['saved'+i,'我的 · '+Y.normalize(s).name]);
         } catch {}
       }
-      choice($('templates'),entries,select||'lock');
+      const original=Object.keys(Y.patterns).find(k=>Y.patterns[k]().name===state.map.name);
+      choice($('templates'),entries,select||original||'lock');
       templateText();
     }
     const savedId=()=>+$('templates').value.slice(5);
@@ -305,17 +308,19 @@
     $('terrain').onchange=()=>{
       const target=$('terrain').value;
       let count=0;
+      const reset=target==='water'&&Y.postal(state.map.goal);
       change(()=>{
         state.map.surface=target;
+        if (reset) state.map.goal='reach';
         state.map.sections=state.map.sections.map(s=>{
           const {where}=Y.modules[s.type];
           if (where===target||where==='both') return s;
           count++;return Y.tile('path',s.length);
         });
       });
-      if (count) say('有 '+count+' 段不适用，暂换为等长直道。撤销可恢复。',true);
+      if (count||reset) say((reset?'水面没有邮车，任务暂改为星标过线。':'')+
+        (count?'有 '+count+' 段不适用，暂换为等长直道。':'')+'撤销可恢复。',true);
     };
-    choice($('objective'),Object.entries(Y.goals).map(([id,[label]])=>[id,label]),first.goal);
     $('objective').onchange=()=>change(()=>{state.map.goal=$('objective').value});
     $('pilot').onchange=()=>change(()=>{state.plan=$('pilot').value});
     $('courseName').onchange=()=>{

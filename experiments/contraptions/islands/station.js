@@ -18,7 +18,7 @@
       return p;
     }
     const result=()=>({vanX:I.round(centre(g.deck).x),touched});
-    return {...g,read,once,result};
+    return Object.assign(g,{read,once,result});
   }
   const spans=[2.6,3.6,4.6];
   register('viaduct',{
@@ -88,19 +88,16 @@
     build(e) {
       const road=e.floor(-14,32),g=vehicle(e,-7.4,{drive:targets[e.level+1]});
       e.mark('finish',[4.5,0,0],[0.42,2.2,4.2]);
-      let aboard=false,boarded=null;
+      let aboard=false;
       return {
         check(){
-          const p=g.read(),q=centre(e.main);
-          const on=e.touched(g.deck,true)&&q.y>=p.y+0.18&&Math.abs(q.x-p.x)<=1.225&&Math.abs(q.z-p.z)<=0.58;
-          if (on&&boarded===null) {boarded=e.index;g.once('ride',true,'星标搭上了邮车')}
-          g.once('slip',!on&&aboard,'星标与车板分开');
-          aboard=on;
-          if (p.x>=4.5&&g.straight()&&g.on(road)&&on) e.win('星标乘车到站');
+          const p=g.read();
+          aboard=g.passenger();
+          if (p.x>=4.5&&g.straight()&&g.on(road)&&aboard) e.win('星标乘车到站');
         },
         meter:()=>meter('邮车位置',skin(centre(g.deck).x)+' / 4.5 格',(centre(g.deck).x+7.4)/11.9,
-          aboard?'星标在车上':boarded===null?'等待上车':'星标已离开车板'),
-        result:()=>({...g.result(),boarded})
+          aboard?'星标在车上':g.boarded===null?'等待上车':'星标已离开车板'),
+        result:()=>({...g.result(),boarded:g.boarded})
       };
     }
   });

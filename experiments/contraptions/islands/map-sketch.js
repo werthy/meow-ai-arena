@@ -7,7 +7,7 @@
   function sketch(canvas,spec,design,selected,drop=-1) {
     const c=canvas.getContext('2d'),l=Y.describe(spec);
     const {segments,line,water}=l;
-    const wide=line+7.7;
+    const margin=l.hitch?4.8:0,wide=line+7.7+margin;
     const client=canvas.parentElement.clientWidth;
     const ratio=Math.min(2,devicePixelRatio||1);
     // Preserve scale along the course without losing small touch targets.
@@ -16,7 +16,7 @@
     if (!w||!h) return [];
     canvas.style.width=w+'px';canvas.width=Math.ceil(w*ratio);canvas.height=Math.ceil(h*ratio);
     c.scale(ratio,ratio);
-    const scale=w/wide,X=x=>(x+4.45)*scale;
+    const scale=w/wide,X=x=>(x+4.45+margin)*scale;
     const top=Math.max(4.6,spec.goal==='chime'?spec.bell+0.6:0,
       ...segments.map(s=>s.type==='ring'?s.value+1.6:s.type==='bell'?s.value+0.6:0));
     const floor=water?5:1.6,unit=(h-54)/(top+floor),base=34+top*unit,H=y=>base-y*unit;
@@ -56,11 +56,20 @@
       rect(0,base,w,h-base,'#93d7ed');
       lineAt(0,base,w,base,blue);
     }
-    for (let v=-4;v<line+3.2;v++) lineAt(X(v),0,X(v),h,'#1b628917',1);
+    for (let v=l.hitch?-9:-4;v<line+3.2;v++) lineAt(X(v),0,X(v),h,'#1b628917',1);
     for (let k=1;k<top;k++) lineAt(0,H(k),w,H(k),'#1b628919',1);
-    if (!water) land(0,X(3.2));
+    if (!water) land(0,X(l.start));
     if (!water||spec.goal==='unload') land(X(l.end),w);
     if (l.gated) rect(X(-3.5),base-4,1.85*scale,7,gold,ink,2);
+    if (l.guest) {
+      const x=X(l.vanAt);
+      rect(X(l.vanAt-1.225),H(0.79),2.45*scale,0.36*unit,gold,ink,2);
+      for (const s of [-1,1]) {
+        const r=Math.min(0.42*unit,scale*0.47),cx=x+s*0.85*scale;
+        disc(cx,base-r,r,ink);disc(cx,base-r,r*0.6,orange);
+      }
+      text(x,H(1.5),l.hitch?'邮车 →':'邮车',ink,12,scale*3);
+    }
     for (const a of design.parts) {
       const [x,y]=a.at,[width,height]=a.size;
       const u=X(x-width/2),v=H(y+height/2),dw=width*scale,dh=height*unit;
@@ -78,6 +87,7 @@
       const x=X(at),left=X(start),right=X(end),width=right-left;
       if (!water&&!['seesaw','lift','gap'].includes(type)) land(left,right);
       switch(type) {
+        case 'ramp':shape([[left,base],[x,H(v)],[right,base]],'#73a9b0',ink);break;
         case 'magnet':
           rect(left,base-15,scale,15,v===0?ink:v>0?'#db4b35':'#2867b3',ink,1);
           text(left+scale/2,base-8,v>0?'+':v<0?'−':'○',white,14);

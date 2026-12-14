@@ -27,11 +27,17 @@
     ],{kit:I.sites.glass.kit}),
     park:()=>course('断崖落脚点','road','park',[t('gap',6)],{kit:I.sites.land.kit}),
     harbor:()=>course('风帆推桥','water','reach',[t('beam',3,1.7),t('pier',3)],{breeze:4,kit:I.sites.sail.kit}),
-    loop:()=>course('蓝红慢车','road','reach',[-24,24,-24].map(n=>t('magnet',5.5,n)),{kit:I.sites.tram.kit})
+    loop:()=>course('蓝红慢车','road','reach',[-24,24,-24].map(n=>t('magnet',5.5,n)),{kit:I.sites.tram.kit}),
+    ridge:()=>course('山背快线','road','hitch',[t('ramp',4,0.8),t('beam',3,1.26)],{seconds:14,kit:I.sites.ride.kit}),
+    express:()=>course('摆门支线','road','hitch',[t('swing',3,1.2),t('magnet',3,7)],{seconds:14,kit:I.sites.ride.kit}),
+    order:()=>course('磁柱与坡','road','hitch',[t('ramp',4,0.55),t('magnet',3,10)],{seconds:14,kit:I.sites.ride.kit}),
+    boost:()=>course('一臂之力','road','push',[t('beam',3,1.25),t('ramp',4,0.4)],
+      {kit:I.field.budget(I.field.machine,{boards:9,motors:4})})
   };
   const demos={
     blank:['ferry',0.4],bay:['raft',1],lock:['plate',0.4],dive:['dive',2],bell:['rings',0.48],
-    sorting:['drop',13],post:['glass',9],park:['land',0.47],harbor:['sail',1.1],loop:['tram',2]
+    sorting:['drop',13],post:['glass',9],park:['land',0.47],harbor:['sail',1.1],loop:['tram',2],
+    ridge:['ride',3.75],express:['ride',3.05,1],order:['ride',3.75],boost:['split',2.45,1]
   };
   function catalog() {
     return I.levels.flatMap(site=>I.presets[site.id].map((o,i)=>({

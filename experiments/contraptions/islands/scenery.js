@@ -241,6 +241,17 @@
           disc(p,0xffda3d,0,0,0,w*1.018,w*0.16);
           put(p,cyl,cream,0,0,0,w*1.018,w*0.14,w*1.018);
           break;
+        case 'ramp':{
+          const s=o.style==='rise'?1:-1;
+          put(p,k.tri[s],0x547c8c,0,0,0,w,h,d);
+          const a=s*Math.atan2(h,w);
+          for (const z of [-1,1]) box(p,gold,0,0.012,z*(d/2-0.073),Math.hypot(w,h),0.026,0.146,a);
+          for (let j=0;j<8;j++) {
+            const t=(j+0.5)/8-0.5;
+            box(p,0x80b8bc,t*w,t*h*s+0.009,0,Math.hypot(w,h)*0.078,0.017,d-0.32,a);
+          }
+          break;
+        }
         case 'bar':case 'step':{
           box(p,stone,0,0,0,w,h,d);
           box(p,gold,0,h/2-0.036,0,w+0.02,0.085,d+0.033);
