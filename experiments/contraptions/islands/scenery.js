@@ -303,6 +303,19 @@
           break;
         }
         case 'bar':case 'step':{
+          if (o.kind==='bar'&&(run.course==='range'||run.course==='studio')) {
+            // Leave the near half translucent so a box held at the lintel
+            // and its departing vehicle remain visible at the same time.
+            box(p,stone,0,0,-d/4,w,h,d/2);
+            box(p,gold,0,h/2-0.036,-d/4,w+0.02,0.085,d/2+0.02);
+            box(p,0xffc032,0,0,d/4,w,h,d/2,0,0,0,'ghost');
+            for (let i=0;i<d;i++) {
+              box(p,ink,0,0,i+0.31-d/2,w+0.026,h*0.62,0.33,0,-0.39,0,i<d/2?'solid':'ghost');
+            }
+            for (const s of [-1,1]) box(p,gold,w*0.48*s,-h/2+0.018,d/4,0.04,0.04,d/2,0,0,0,'pane');
+            box(p,gold,0,0,d/2,w,h,0.05,0,0,0,'pane');
+            break;
+          }
           box(p,stone,0,0,0,w,h,d);
           box(p,gold,0,h/2-0.036,0,w+0.02,0.085,d+0.033);
           for (let i=0;i<d;i++) box(p,ink,0,0,i+0.31-d/2,w+0.026,h*0.62,0.33,0,-0.39);

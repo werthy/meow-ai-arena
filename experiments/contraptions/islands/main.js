@@ -406,6 +406,7 @@
   $('notebook').onclick=()=>{pause();I.openBook(app)};
   $('seriesOpen').onclick=()=>{pause();I.trials.open(app)};
   $('galleryOpen').onclick=()=>{pause();I.gallery.open(app)};
+  $('roam').onclick=()=>{pause();I.openPlay(app,I.playground.resume(app.d))};
   $('example').onclick=()=>{pause();app.site.custom?I.designer.open(app):I.panels.example(app)};
   $('mapName').onclick=()=>app.site.custom?$('studio').click():$('atlas').click();
   window.addEventListener('keydown',e=>{
@@ -421,6 +422,14 @@
   });
   function route(first=false) {
     const hash=location.hash.slice(1);
+    const runFree=hash.match(/^play(?:\/([a-z]+))?$/);
+    if (runFree) {
+      for (const panel of document.querySelectorAll('dialog[open]')) panel.close();
+      const open=()=>I.openPlay(app,runFree[1]||'own');
+      if (app.d) {pause();open()}
+      else load('dive').then(open);
+      return;
+    }
     const gallery=hash.match(/^gallery(?:\/([a-z-]+))?$/);
     if ($('gallery').open) $('gallery').close();
     if (gallery) {

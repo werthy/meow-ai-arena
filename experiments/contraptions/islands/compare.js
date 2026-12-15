@@ -3,8 +3,8 @@
   const I=Workshop,{$,el,button,label,pressed,choice,format,decorate}=I.ui;
   const root=$('study'),colors=['#007665','#be4926'];
   let app,source,prior,lanes,active,series,pair,range,tick,request,stamp,inspect=false,epoch=0;
-  let page=null,settings=[],leftRun;
-  const side=i=>page?(i?'乙':'甲'):(i?'对照':'当前');
+  let page=null,settings=[],leftRun,playground=null;
+  const side=i=>page||playground?(i?'乙':'甲'):(i?'对照':'当前');
   const fmt=n=>Number(n.toFixed(2)).toString();
   const time=t=>(t/60).toFixed(2)+' s';
   const summary=r=>{
@@ -79,7 +79,8 @@
     slider.onchange=()=>apply(+slider.value);
     slider.oninput=()=>{if (pair) stop();update(+slider.value)};
     dial.append(minus,slider,plus,save);
-    pane.append(head,field,dial,footer);
+    const freeDial=el('div','rangeDial');freeDial.hidden=true;
+    pane.append(head,field,dial,freeDial,footer);
     $('twinField').append(pane);
     const view=I.view(world,overlay,i,(mode,link)=>{
       if (!pair) return;
@@ -99,7 +100,7 @@
       slider.setAttribute('aria-label',side(i)+' · '+p.label);
       update(settings[i]);
     }
-    return {title,status,view,metric,tip,notes,tune};
+    return {title,status,view,metric,tip,notes,tune,freeDial,tag};
   }
   function draw(at) {
     if (!pair) return;
@@ -116,7 +117,8 @@
       s.metric.textContent=reading.label+'　'+reading.value;
       s.tip.textContent=reading.detail;
       const won=r.result.ok&&r.result.step<=tick*r.rate/r.fps;
-      s.status.textContent=won?'已达标':tick===r.ticks?'未达标':'';
+      s.status.textContent=playground?I.range.terrains[r.range.terrain]+(r.range.off?' · 断电':'')+
+        (r.range.safe?' · 防断':''):won?'已达标':tick===r.ticks?'未达标':'';
       s.status.classList.toggle('lit',won);
     }
     plot();
@@ -187,7 +189,58 @@
     } else return prior[+key];
     return r;
   }
+  function finish(fresh,metric,info,bookmark) {
+    camera(lanes[0].view.mode());
+    pair=I.dual.data(leftRun,fresh);
+    const track=pair.tracks.find(t=>t.name===metric);
+    const pick=pair.tracks.indexOf(track||pair.best);
+    choice($('pairMetric'),pair.tracks.map((s,i)=>[i,s.name]),pick);
+    metricChanged(pick);
+    $('findSplit').disabled=false;
+    $('pairInfo').textContent=info;
+    $('twinSeek').max=leftRun.ticks;
+    $('studyBusy').hidden=true;$('trialTools').inert=false;
+    draw(bookmark);stop();
+  }
+  async function runFree(keepLens) {
+    const bookmark=keepLens?tick:0,ticket=++epoch;
+    const current=playground.snapshot(),metric=keepLens&&series?series.name:current.metric;
+    stop();pair=null;series=null;tick=0;
+    $('studyBusy').textContent='准备两侧场地…';$('studyBusy').hidden=false;
+    $('trialTools').inert=true;
+    try {
+      await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+      if (ticket!==epoch||!root.open) return;
+      const runs=[];
+      for (const [i,row] of current.rows.entries()) {
+        const previous=active?.[i];
+        runs.push(keepLens&&previous&&JSON.stringify(previous)===JSON.stringify(row)?
+          lanes[i].run:await I.range.experiment(row.d,row.spec));
+        if (ticket!==epoch||!root.open) return;
+      }
+      active=current.rows;leftRun=runs[0];
+      for (const [i,l] of lanes.entries()) {
+        l.tune();
+        if (l.run!==runs[i]||!keepLens) l.view.load(runs[i],!keepLens);
+        l.run=runs[i];
+        if (!keepLens) l.view.orient(current.view);
+        l.title.textContent=current.titles[i];l.title.title=current.titles[i];
+      }
+      const events=runs.flatMap((r,i)=>r.events.map(e=>[e.tick,side(i)+' · '+
+        (e.step/r.rate).toFixed(2)+' s · '+I.ui.eventName(r,e)])).sort((a,b)=>a[0]-b[0]);
+      choice($('rangeEvents'),[['',events.length?'回看事件':'未发生事件'],...events],'');
+      $('rangeEvents').disabled=!events.length;
+      $('compareRule').textContent='自由试跑 8 秒。选事件会回到它发生前半秒，调节参数会留在这一帧。跟拍优先跟货箱。下载实验可保存两边的场地和图纸。';
+      finish(runs[1],metric,current.changes,bookmark);
+    } catch (err) {
+      if (ticket===epoch) {
+        $('studyBusy').textContent='无法试跑 · '+err.message;
+        $('trialTools').inert=false;
+      }
+    }
+  }
   async function start(keepLens=false) {
+    if (playground) return runFree(keepLens);
     const bookmark=keepLens?tick:0;
     const ticket=++epoch;stop();pair=null;series=null;tick=0;
     $('changeStock').hidden=!!page||$('pairKind').value!=='stock';
@@ -221,18 +274,9 @@
         else s.title.textContent+='　质量 '+r.mass.toFixed(2);
         s.title.title=s.title.textContent;
       }
-      camera(lanes[0].view.mode());
-      pair=I.dual.data(leftRun,fresh);
       const suggested={brake:'邮车 · 冲击峰值',viaduct:'邮车 · Y 高度',tow:'邮车 · X 位置',ride:'星标 · Y 高度'};
-      const track=page&&pair.tracks.find(t=>t.name===suggested[page.id]);
-      const pick=pair.tracks.indexOf(track||pair.best);
-      choice($('pairMetric'),pair.tracks.map((s,i)=>[i,s.name]),pick);
-      metricChanged(pick);
-      $('findSplit').disabled=false;
-      $('pairInfo').textContent=page?'调滑杆会留在这一帧。试验册不会点亮关卡或替换你的机器。':'看同名零件、星标、货物或邮车，哪一处先相距 0.1 格。';
-      $('twinSeek').max=leftRun.ticks;
-      $('studyBusy').hidden=true;$('trialTools').inert=false;
-      draw(bookmark);stop();
+      finish(fresh,page&&suggested[page.id],page?'调滑杆会留在这一帧。试验册不会点亮关卡或替换你的机器。':
+        '看同名零件、星标、货物或邮车，哪一处先相距 0.1 格。',bookmark);
     } catch (err) {
       if (ticket===epoch) $('studyBusy').textContent='无法对照 · '+err.message;
     }
@@ -254,6 +298,7 @@
       '<div class="dialogTop"><h2 id="studyTitle">同步对照</h2><small id="studySite"></small>',
       '<span class="filler"></span><button class="circle" data-i="close" aria-label="关闭对照" data-dismiss></button></div>',
       '<div class="dialogBody"><div id="studyOptions" class="row">',
+      '<div id="rangeTop" class="row" hidden></div>',
       '<label class="row" id="pairSelect">对照方式<select id="pairKind"></select></label>',
       '<div id="browseBook" class="row" hidden><button class="circle" id="bookPrev" aria-label="上一页" data-i="prev"></button>',
       '<select id="chapter" aria-label="试验题"></select><button class="circle" id="bookNext" aria-label="下一页" data-i="next"></button>',
@@ -274,6 +319,7 @@
       '<label><input id="wholePlot" type="checkbox">完整曲线</label></div>',
       '<canvas id="pairPlot" aria-label="位置或接头负荷随时间变化，单击跳转"></canvas></div>',
       '<div class="row" id="pairFocus"><button id="findSplit" data-i="follow">找差异</button>',
+      '<select id="rangeEvents" hidden aria-label="回看自由场事件"></select>',
       '<span id="pairInfo" role="status"></span></div></div><p id="studyBusy" hidden></p>',
       '<small id="compareRule"></small></div>'
     ].join('');
@@ -306,6 +352,10 @@
     $('twinSeek').oninput=()=>seek(+$('twinSeek').value);
     $('twinPrev').onclick=()=>seek(tick-1);
     $('twinNext').onclick=()=>seek(tick+1);
+    $('rangeEvents').onchange=()=>{
+      if (!$('rangeEvents').value) return;
+      seek(+$('rangeEvents').value-30);$('rangeEvents').value='';
+    };
     $('wholePlot').onchange=plot;
     $('pairMetric').onchange=()=>metricChanged(+$('pairMetric').value);
     $('findSplit').onclick=()=>{
@@ -322,10 +372,11 @@
     document.addEventListener('visibilitychange',()=>{if (root.open&&document.hidden) stop()});
     root.onclose=()=>{
       if (root.open) return;
-      if ((page&&location.hash.startsWith('#try/'))||location.hash.startsWith('#pair/')) {
+      if ((page&&location.hash.startsWith('#try/'))||location.hash.startsWith('#pair/')||
+          (playground&&location.hash.startsWith('#play'))) {
         try {history.replaceState(null,'','#'+app.route)} catch {}
       }
-      epoch++;stop();pair=null;active=null;series=null;prior=[];leftRun=null;page=null;
+      epoch++;stop();pair=null;active=null;series=null;prior=[];leftRun=null;page=null;playground=null;
     };
     root.onkeydown=e=>{
       if (e.altKey||e.metaKey||e.ctrlKey||/^(SELECT|INPUT)$/.test(e.target.tagName)) return;
@@ -335,15 +386,25 @@
       }
     };
   }
-  function open(a,book) {
+  function open(a,book,free=false) {
     if (!lanes) setup();
-    app=a;
+    app=a;playground=null;
+    root.classList.toggle('playground',free);
     root.classList.toggle('book',book);
-    $('studyTitle').textContent=book?'试验册':'同步对照';
-    $('pairSelect').hidden=book;$('browseBook').hidden=!book;
+    $('studyTitle').textContent=free?'自由场':book?'试验册':'同步对照';
+    $('pairSelect').hidden=book||free;$('browseBook').hidden=!book;
+    $('rangeTop').hidden=!free;
+    $('rangeEvents').hidden=!free;
+    for (const lane of lanes) lane.freeDial.hidden=!free;
     $('wholePlot').checked=false;
     root.showModal();root.scrollTop=0;
   }
+  I.openPlay=(a,id='own',d=a.d)=>{
+    open(a,false,true);page=null;active=null;
+    $('changeStock').hidden=true;
+    playground=I.playground.create({app,d,lanes,stop,start});
+    playground.choose(id);
+  };
   I.openBook=(a,id=a.id)=>{
     open(a,true);
     chapter(Object.hasOwn(I.notebook.pages,id)?id:'dive');

@@ -1,0 +1,99 @@
+#roam{color:#ffe195}
+#rangeTop{flex-wrap:wrap;gap:5px}
+#rangePick{font-size:14px;color:#075d56}
+.playground #pairFocus{flex-wrap:wrap}
+.playground #pairInfo{flex:1;min-width:180px;overflow-wrap:anywhere}
+#rangeEvents{max-width:180px;font-size:13px}
+#study.playground .dialogBody{padding-block:10px}
+#study.playground #studyOptions{padding-bottom:8px}
+.playground #studySite{font-size:14px;font-weight:600;white-space:normal}
+.playground .trialState{color:var(--lane);font-size:13px}
+.playground .recordPane .benchField{height:clamp(204px,32vh,375px)}
+.rangeDial{display:flex;justify-content:space-between;gap:7px;padding:7px 10px;border-block:1px solid var(--line);background:#f6f9f5}
+.rangeDial .row{gap:5px}
+.rangeDial .row:first-child{flex:1;min-width:0}
+.rangeDial select,.rangeDial button{font-size:13px;min-height:30px;padding:4px 7px;gap:4px}
+.rangeDial select{max-width:112px;padding-inline:4px}
+.rangeDial input{accent-color:var(--lane);min-width:44px}
+.rangeDial output{color:var(--lane);min-width:69px;text-align:center;font-size:13px;font-weight:bold}
+.rangeDial .circle{height:27px;min-height:0;width:27px}
+.rangeDial .ico{width:16px;height:16px}
+.rangeDial .bare{color:var(--lane)}
+.rangeSetup .dialogBody{display:grid;gap:16px}
+.rangeSetup .dialogBody p{margin:0;font-size:14px}
+.rangeSetup .dialogBody label{font-size:14px;font-weight:650;min-width:0}
+.rangeSetup .row{gap:20px}
+.rangeBase,.rangeValues{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rangeBase label:first-child{grid-column:span 2}
+.rangeBase select,.rangeValues input{width:100%;display:block;margin-top:5px}
+@media(max-width:1360px){
+  .rangeDial .row:last-child .ico{display:none}
+  .mast .wrap{gap:18px}.mast nav{gap:5px}
+}
+@media(max-width:1170px){
+  .mast nav button{gap:5px;padding-inline:5px;font-size:14px}
+  .rangeDial{padding:5px;gap:4px}
+  .rangeDial output{min-width:54px}
+  .rangeDial .row{gap:3px}
+  .rangeDial .row:last-child button{padding:4px 6px}
+  .rangeDial select{max-width:94px}
+  #rangeTop .bare{padding:4px;gap:4px}
+}
+@media(max-width:1040px){
+  .rangeDial{display:grid;gap:2px}
+  .rangeDial .row:last-child{justify-content:flex-end}
+  .rangeDial .row:last-child button{flex:1}
+  #rangeTop button .ico{display:none}
+  .mast nav button{padding-inline:4px}
+  .mast .wrap{gap:10px}
+}
+@media(min-width:711px) and (max-width:815px){
+  .mast nav button{font-size:13px;padding-inline:3px}
+  .mast .wrap,.mast nav{gap:3px}
+  .mast .options button{padding:4px}
+}
+@media(max-height:808px) and (min-width:750px){
+  .playground .recordPane .benchField{height:clamp(175px,30vh,236px)}
+  .playground #pairPlot{height:85px}
+  #study.playground .dialogBody{padding-block:7px}
+  .rangeDial{padding-block:4px}
+}
+@media(max-width:750px){
+  .playground #studySite{font-size:12px;line-height:1.4}
+  #study.playground .dialogTop{gap:8px;padding:6px 10px}
+  #study.playground .dialogTop h2{font-size:16px;white-space:nowrap}
+  #rangeTop{width:100%;gap:4px}
+  #rangeTop select{flex:1;min-width:98px}
+  #rangeTop .bare{padding:3px 4px}
+  .rangeSetup .dialogBody{gap:11px}
+  .rangeSetup .dialogBody p{font-size:13px}
+  .rangeValues{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rangeDial output{min-width:60px}
+}
+@media(max-width:620px){
+  .playground .recordPane .benchField{height:clamp(123px,18dvh,210px)}
+  .playground .recordPane>.row{padding:4px 6px}
+  .playground .trialState{font-size:12px}
+  .playground .trialFoot{padding:4px 6px}
+  .playground .trialFoot p{max-width:48%}
+  #study.playground .dialogBody{padding:6px}
+  #study.playground #studyOptions{padding-bottom:4px}
+  #study.playground .rangeDial .circle{height:23px;min-height:0;width:23px;padding:3px}
+  #study.playground .rangeDial select,#study.playground .rangeDial button{min-height:24px;padding:3px}
+  .rangeDial{display:flex;flex-wrap:wrap;gap:3px}
+  .rangeDial .row:first-child{flex-basis:240px}
+  .rangeDial output{font-size:12px}
+  #rangeTop .bare{padding-inline:2px}
+  #rangeTop select{flex-basis:100%;max-width:none}
+  #rangeTop{justify-content:space-between}
+  .rangeBase{grid-template-columns:minmax(0,1fr) 85px}
+  .rangeBase label:first-child{grid-column:auto}
+}
+@media(max-width:410px){
+  .mast nav button{padding-inline:1px;font-size:12px}
+  .mast nav{gap:1px}
+}
+@media(max-width:386px){
+  .rangeDial .row:last-child{width:100%}
+  .rangeSetup .dialogBody label{font-size:13px}
+}

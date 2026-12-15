@@ -250,6 +250,72 @@ async function gallery(p) {
   assert.equal(await p.evaluate(()=>Workshop.app.d.name),'木脚甲');
   console.log('检查图鉴 '+expected+' 张，拆装和存取通过');
 }
+async function freeField(p) {
+  const scene=async id=>{await p.selectOption('#rangePick',id);await pair(p)};
+  const open=async i=>{await p.click('#rangeSetup'+i);await p.waitForSelector('#freeTerrain')};
+  const apply=async()=>{await p.click('#rangeApply');await pair(p)};
+  const state=()=>p.evaluate(()=>JSON.stringify([Workshop.app.d,Workshop.app.solved,Workshop.app.records]));
+  const before=await state();
+  for (const width of [320,390,711,1041,1191,1440]) await screen(p,'.mast .wrap',width,900);
+  await p.click('#roam');await pair(p);
+  for (const [id,o] of Object.entries(await p.evaluate(()=>Workshop.range.examples))) {
+    await scene(id);
+    assert.equal(await p.locator('#pairMetric option:checked').innerText(),o.metric);
+    assert.equal(await p.locator('#rangeParam1').inputValue(),o.key);
+  }
+  await scene('timber');
+  await seek(p,'#twinSeek',240);await p.click('#rangePlus0');await pair(p);
+  assert.equal(await p.inputValue('#twinSeek'),'240');
+  assert.equal(await p.inputValue('#rangeDial0'),'0.5');
+  assert.match(await p.locator('#pairInfo').innerText(),/相同/);
+  await p.click('#rangeReset');await pair(p);
+  await p.click('#rangeCopy');await pair(p);
+  assert.equal(await p.inputValue('#rangeDial1'),'0.45');
+  await scene('tray');await final(p,'#twinSeek');
+  assert.match(await p.locator('#curveValue1').innerText(),/2.15/);
+  const event=await p.locator('#rangeEvents option').filter({hasText:'离开接触面'}).first().getAttribute('value');
+  await p.selectOption('#rangeEvents',event);
+  assert.equal(+await p.inputValue('#twinSeek'),+event-30);
+  const [save]=await Promise.all([p.waitForEvent('download'),p.click('#rangeExport')]);
+  const raw=JSON.parse(fs.readFileSync(await save.path(),'utf8'));
+  assert.equal(raw.lanes[0].spec.drop,0.02);
+  assert.equal(raw.lanes[1].spec.drop,0.04);
+  assert.equal(raw.lanes[0].d.name,'双撑托架');
+  for (const width of [320,390,660,770,1280]) await screen(p,'#study',width,800);
+  await open(1);
+  await p.selectOption('#freeMachine','2');await p.selectOption('#freeTerrain','water');
+  await p.fill('#free-current','-1.1');await p.check('#free-off');await p.fill('#free-mass','-2');
+  await p.click('#rangeApply');
+  assert.match(await p.locator('#sheet .alert').innerText(),/质量/);
+  await p.fill('#free-mass','0.2');
+  for (const width of [320,390,1280]) await screen(p,'#sheet',width,800);
+  await apply();assert.match(await p.locator('.recordPane').nth(1).innerText(),/新造的机器/);
+  assert.match(await p.locator('.trialState').nth(1).innerText(),/水池 · 断电/);
+  await p.click('#rangeEdit1');await p.click('#join');await p.selectOption('#joinWhich','bracket');
+  await p.click('#joinApply');await p.click('#commit');await pair(p);
+  await p.click('#rangeKeep1');await p.fill('.saveName','试装架');
+  await p.getByRole('button',{name:'保存副本'}).click();
+  assert.equal(await p.evaluate(()=>Workshop.app.shelf[0].d.parts.length),3);
+  await p.keyboard.press('Escape');await p.waitForURL(/#dive$/);assert.equal(await state(),before);
+  await p.click('#roam');await pair(p);
+  assert.equal(await p.inputValue('#rangePick'),'loaded');
+  assert.match(await p.locator('.trialState').nth(1).innerText(),/水池 · 断电/);
+  await p.setInputFiles('#rangeFile',await save.path());
+  await p.waitForFunction(()=>document.getElementById('studySite').textContent.includes('已恢复')&&
+    document.querySelectorAll('.trialState')[1].textContent==='平地');
+  await pair(p);await final(p,'#twinSeek');
+  assert.match(await p.locator('.trialFoot').nth(1).innerText(),/箱高 2.15/);
+  await p.keyboard.press('Escape');await p.waitForURL(/#dive$/);
+  await p.click('#compare');await pair(p);
+  assert.equal(await p.locator('#rangeTop').isVisible(),false);
+  await p.keyboard.press('Escape');
+  await p.goto(url+'#play/roof');await pair(p);
+  assert.equal(await p.inputValue('#rangePick'),'roof');
+  await p.goto(url+'#try/tram');await pair(p);
+  assert.equal(await p.inputValue('#chapter'),'tram');
+  assert.equal(await p.locator('#rangeEvents').isVisible(),false);
+  assert.equal(await state(),before);
+}
 async function everyDrawing(p) {
   const report=await p.evaluate(async()=>{
     const I=Workshop,a=I.app,$=I.ui.$;
@@ -283,7 +349,7 @@ async function everyDrawing(p) {
   console.log('检查图纸 '+report.count+' 张，编辑条目 '+report.fields+' 个');
 }
 async function main() {
-  const cases={start,materials,assembly,gallery,workshop,sets,notebook,...all&&{everyDrawing}};
+  const cases={start,materials,assembly,gallery,freeField,workshop,sets,notebook,...all&&{everyDrawing}};
   const browser=await chromium.launch({headless:true,executablePath:process.env.ISLANDS_BROWSER||undefined,
     args:['--disable-background-networking']});
   try {

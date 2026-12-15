@@ -62,6 +62,10 @@
     const top=Math.max(...fleet.map(o=>o.at[1]+o.size[1]/2))+s.rise;
     const cargo=s.mass?e.item('package',[s.x,top+s.drop+0.35,s.z],[0.84,0.7,0.76],{mass:s.mass,friction:0.55}):null;
     if (cargo) launch(cargo);
+    const low=water||s.terrain==='gap'?-5.15:-1.5;
+    const high=Math.max(5.8,top+1+(cargo?s.drop+0.7:0));
+    e.site.height=high-low;
+    e.site.view[1]=(low+high)/2;
     let first=null,hit=null,boxHit=null,wet=null,impact=null,departed=null,pit=null;
     return {
       check() {

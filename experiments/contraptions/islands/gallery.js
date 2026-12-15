@@ -125,6 +125,7 @@
       app.load(o.from,{record:{id:o.from,level,index:o.index,n,d,custom:false,reference:false,rule:null,off:false,safe:false}});
     });
     act('galleryKeep','存副本','save',()=>I.panels.keep(app,d,o?{id:o.from,level,site:I.sites[o.from]}:app));
+    act('galleryPlay','去自由场','route',()=>I.openPlay(app,'own',d));
     const borrow=act('galleryBorrow','拆到当前图纸','pin',()=>I.edit(app,false,x=>app.use(x,true),{...e,d}));
     borrow.disabled=!I.linkKinds.some(k=>app.kit.allow.includes(k));
     if (borrow.disabled) borrow.title='本关没有可用的接头';
