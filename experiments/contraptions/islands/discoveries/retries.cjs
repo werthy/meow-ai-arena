@@ -41,11 +41,23 @@ for(const m of ['cork','pine'])for(const w of [2,3.4,4.6])for(const power of [5,
   fan(d,power,90,undefined,time(0,2.7));
   add('dock-'+m+'-'+w+'-'+power,['A11'],d,'船头靠岸时，让箱子从敞口滑上岸');
 }
-async function retry(write){
-  for(const {id,tasks,d} of entries.values())for(const task of tasks){
+// One further change after seeing dock-pine-2-16 settle in the target area
+// with the parcel still supported by a broken board. All times are seconds.
+const timing=new Map();
+for(let i=44;i<=64;i++){
+  if(i===54)continue; // 2.70 s is the original
+  const {d,tasks}=structuredClone(entries.get('dock-pine-2-16'));
+  d.fans[0].control.duration=i/20;
+  I.validate(d);
+  const id='stop-'+(i/20).toFixed(2);
+  timing.set(id,{d,id,tasks,aim:'只改停机时刻，让货物落到地面'});
+}
+async function retry(write,drawings=entries){
+  for(const {id,tasks,d} of drawings.values())for(const task of tasks){
     const r=await I.run(structuredClone(d),'studio',{track:course(task)});
     write({task,id,...summary(r)});
   }
 }
-module.exports={entries,retry};
-if(require.main===module)retry(row=>console.log(JSON.stringify(row))).catch(e=>{console.error(e);process.exitCode=1});
+module.exports={entries,timing,retry};
+if(require.main===module)retry(row=>console.log(JSON.stringify(row)),process.argv.includes('--timing')?timing:entries)
+  .catch(e=>{console.error(e);process.exitCode=1});

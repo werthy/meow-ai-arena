@@ -1,7 +1,7 @@
 'use strict';
 // Usage: node scan.cjs A [--compare]  (one JSON row per attempt, stdout)
 const I=require('../lab.cjs');
-const {ids,course}=require('./courses.cjs');
+const original=require('./courses.cjs');
 const fleet=require('./fleet.cjs');
 const {controls}=require('./observe.cjs');
 const round=x=>Math.round(x*100)/100;
@@ -29,7 +29,8 @@ function summary(r){
     events:r.events.filter(e=>e.tick<=last).map(e=>[e.step,e.type,e.title])};
 }
 async function scan(group,write,{compare=false}={}){
-  if(!['A','B'].includes(group)) throw Error('选择 A 或 B');
+  if(!['A','B','C'].includes(group)) throw Error('选择 A、B 或 C');
+  const {ids,course}=group==='C'?require('./shuffle.cjs'):original;
   for(const task of ids.filter(k=>k.startsWith(group))){
     const track=course(task);
     for(const {id,d} of fleet.values()){
@@ -43,8 +44,44 @@ async function scan(group,write,{compare=false}={}){
     }
   }
 }
-module.exports={scan,summary};
+// A/B inspired these filters. Apply to C before looking at any of its runs.
+function flags(row,comparisons){
+  if(row.step===null)return row.events.some(e=>e[2]==='星标重新落回车上')?['重新上车']:[];
+  const out=[];
+  if(comparisons.some(c=>c.ctl!=='off'&&c.step===null))out.push('简化后失败');
+  if([row.star,row.parcel,row.van].some(o=>o?.tip>=90))out.push('翻过直角');
+  if(row.star.back>=1)out.push('退回至少一格');
+  return out;
+}
+async function shortlist(group){
+  const chosen=[];
+  let first,other=[],attempts=0,passed=0,compared=0;
+  function finish(){
+    if(!first)return;
+    const reasons=flags(first,other);
+    if(reasons.length)chosen.push({task:first.task,id:first.id,reasons});
+  }
+  await scan(group,row=>{
+    if(row.ctl){other.push(row);compared++;return}
+    finish();first=row;other=[];attempts++;if(row.step!==null)passed++;
+  },{compare:true});
+  finish();
+  // Cap the first viewing at 12. Round-robin by course in drawing order.
+  const queues=new Map();
+  for(const film of chosen){
+    if(!queues.has(film.task))queues.set(film.task,[]);
+    queues.get(film.task).push(film);
+  }
+  const watch=[];
+  for(let i=0;watch.length<Math.min(12,chosen.length);i++){
+    for(const queue of queues.values())if(queue[i]&&watch.length<12)watch.push(queue[i]);
+  }
+  return {attempts,passed,compared,flagged:chosen.length,watch};
+}
+module.exports={scan,summary,flags,shortlist};
 if(require.main===module){
-  scan(process.argv[2],row=>console.log(JSON.stringify(row)),{compare:process.argv.includes('--compare')})
-    .catch(e=>{console.error(e);process.exitCode=1});
+  const group=process.argv[2];
+  const work=process.argv.includes('--shortlist')?shortlist(group).then(x=>console.log(JSON.stringify(x))):
+    scan(group,row=>console.log(JSON.stringify(row)),{compare:process.argv.includes('--compare')});
+  work.catch(e=>{console.error(e);process.exitCode=1});
 }

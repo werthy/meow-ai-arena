@@ -68,5 +68,6 @@ function controls(d,track){
   if(I.inspect(d).motors)list.push({id:'off',label:'关闭动力',d,track,options:{powered:false}});
   return list;
 }
-const entry=(task,id)=>({d:fleet.get(id).d,track:course(task)});
+const entry=(task,id)=>({d:fleet.get(id).d,
+  track:task.startsWith('C')?require('./shuffle.cjs').course(task):course(task)});
 module.exports={observe,controls,entry};
