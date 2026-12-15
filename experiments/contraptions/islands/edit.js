@@ -38,7 +38,9 @@
       '<button id="export" data-i="send">下载 JSON</button><input id="upload" type="file" accept=".json,application/json" hidden></div>'+
       '<textarea id="raw" aria-label="图纸 JSON" spellcheck="false"></textarea><small>使用完整的图纸 JSON。坐标按右、上、近排列。载入后先做结构和本关限件检查。</small></div>',
     footer:'<div id="deskBase"><div><div id="deskBudget"></div><div id="edStatus" role="status"></div></div>'+
-      '<div class="row"><button id="settle">整机贴地</button><button id="restart">清空重建</button><button id="commit" class="teal" data-i="play">应用并试跑</button></div></div>'
+      '<div class="row"><button id="settle">整机贴地</button><button id="restart">清空重建</button>'+
+      '<button id="testDraft" data-i="lab" title="保留草图和撤销记录，在原场地试跑">试跑草图</button>'+
+      '<button id="commit" class="teal" data-i="play">应用并试跑</button></div></div>'
   };
   function edit(app,fresh,done,borrow) {
     const root=$('editor'),stock=app.kit,can=k=>stock.allow.includes(k);
@@ -98,9 +100,9 @@
         if (errors.length) throw Error(errors.join('，'));
         status.className='valid';
         status.textContent=(app.rule?'练习 · ':'')+app.site.title+'　图纸可用，重力约 '+(info.mass*9.81).toFixed(2);
-        $('commit').disabled=false;
+        $('testDraft').disabled=$('commit').disabled=false;
       } catch (err) {
-        $('commit').disabled=true;
+        $('testDraft').disabled=$('commit').disabled=true;
         budget.textContent=app.site.title+'　·　'+(app.rule?'自定规则':'本关规则');
         notes(err.message);
       }
@@ -506,10 +508,22 @@
     $('export').onclick=()=>{
       try {const data=I.parse($('raw').value);download(data.name,data)} catch (err) {notes(err.message)}
     };
+    function checked() {
+      const data=inText?I.parse($('raw').value,stock):d;
+      I.validate(data,stock);
+      return D.clone(data);
+    }
+    $('testDraft').onclick=()=>{
+      try {
+        I.testDraft(app,checked(),inText?null:i=>{
+          select('links',i);
+          pick.focus();
+        });
+      } catch (err) {notes(err.message)}
+    };
     $('commit').onclick=()=>{
       try {
-        const chosen=inText?I.parse($('raw').value,stock):d;
-        I.validate(chosen,stock);
+        const chosen=checked();
         root.close();done(chosen);
       } catch (err) {notes(err.message)}
     };

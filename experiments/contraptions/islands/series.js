@@ -218,7 +218,8 @@
   function modify(fresh) {
     replay.pause();
     const {spec,kit}=report;
-    I.edit({site:{title:spec.name},kit,rule:kit,d:entry.d,shelf:app.shelf},fresh,d=>changePlan({d}));
+    I.edit({site:{title:spec.name},kit,rule:kit,d:entry.d,shelf:app.shelf,tasks:spec.tasks,selected},
+      fresh,d=>changePlan({d}));
     label($('commit'),'flag','应用并联试');
   }
   function open(a,id) {

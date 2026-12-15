@@ -43,7 +43,7 @@
     };
     const temp=new T.Object3D(),product=new T.Matrix4(),groups=new Map(),ctx=overlay.getContext('2d');
     let run,poses,ship,set,sites,width=0,height=0,tick=0,inspect=false,mode='wide',scale=1,yaw=0,pitch=0;
-    let focus=0,knots=[];
+    let focus=0,knots=[],targets=[],grab=null;
     const col=new T.Color();
     function put(p,geometry,color,x,y,z,w,h,d,rz=0,rx=0,ry=0,style='solid') {
       const key=[geometry.id,style,+!p].join('/');
@@ -62,6 +62,8 @@
         scene.remove(mesh);mesh.dispose();
       }
       groups.clear();
+      run=poses=ship=set=sites=grab=null;
+      knots=[];targets=[];
     }
     function load(next,reset=true) {
       clear();
@@ -226,7 +228,6 @@
         ctx.fillText(sign>0?'+':sign<0?'−':'铁',x,y+0.6);
       }
     }
-    let targets=[];
     function hud() {
       ctx.clearRect(0,0,width,height);
       if (run.thumbnail) {targets=[];return}
@@ -425,7 +426,6 @@
       renderer.render(scene,camera);
       hud();
     }
-    let grab=null;
     canvas.addEventListener('pointerdown',e=>{
       if (!run||e.button!==0) return;
       canvas.setPointerCapture(e.pointerId);

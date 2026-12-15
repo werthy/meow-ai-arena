@@ -1,14 +1,19 @@
-// One WebGL context for the entire set, including custom tracks never installed
-// on the main desk. Only the selected task owns meshes.
+// Keep an independent scene and playback for each host, even when the
+// editor covers a set. Only the selected task in each view owns meshes.
 (function () {
   'use strict';
-  const I=Workshop,{$,choice,label,eventName,fractures,pressed}=I.ui;
-  function replay() {
+  const I=Workshop,{choice,label,eventName,fractures,pressed}=I.ui;
+  function replay(prefix='series',pick=null) {
+    const $=name=>I.ui.$(prefix+name);
+    const fragment=I.ui.$('runTemplate').content.cloneNode(true);
+    for (const node of fragment.querySelectorAll('[data-replay]')) node.id=prefix+node.dataset.replay;
+    I.ui.decorate(fragment);
+    $('Replay').replaceWith(fragment);
     let view,run,tick=0,frame=0,origin=0,inspect=false,lastScene='';
-    const seek=$('seriesSeek'),lens=$('seriesLens'),rate=$('seriesRate'),jump=$('seriesJump');
+    const seek=$('Seek'),lens=$('Lens'),rate=$('Rate'),jump=$('Jump');
     const seconds=step=>(step/run.rate).toFixed(2)+' s';
     function playText() {
-      const button=$('seriesPlay'),text=frame?'暂停':tick===run?.ticks?'重放':tick?'继续':'回放';
+      const button=$('Play'),text=frame?'暂停':tick===run?.ticks?'重放':tick?'继续':'回放';
       if (button.textContent!==text) label(button,frame?'pause':'play',text);
     }
     function pause() {
@@ -19,12 +24,12 @@
       tick=Math.max(0,Math.min(run.ticks,t));
       view.draw(tick,inspect);
       seek.value=tick;
-      $('seriesTime').textContent=(tick/run.fps).toFixed(2)+' / '+run.ticks/run.fps+' s';
+      $('Time').textContent=(tick/run.fps).toFixed(2)+' / '+run.ticks/run.fps+' s';
       const m=run.meters[tick],n=fractures(run,tick);
-      $('seriesValue').textContent=m.label+'　'+m.value+(n?' · 断 '+n+' 处':'');
+      $('Value').textContent=m.label+'　'+m.value+(n?' · 断 '+n+' 处':'');
       const e=run.events.findLast(o=>o.tick<=tick&&tick-o.tick<1.35*run.fps);
-      $('seriesEvent').hidden=!e;
-      if (e) $('seriesEvent').textContent=eventName(run,e);
+      $('Event').hidden=!e;
+      if (e) $('Event').textContent=eventName(run,e);
       playText();
     }
     function animate(now) {
@@ -41,41 +46,45 @@
     function empty(text) {
       pause();
       view?.clear();run=null;
-      $('seriesControls').hidden=false;$('seriesControls').style.visibility='hidden';
-      $('seriesHUD').hidden=true;
+      $('Controls').hidden=false;$('Controls').style.visibility='hidden';
+      $('HUD').hidden=true;
       if (!text) lastScene='';
-      $('seriesEmpty').hidden=false;$('seriesEmpty').textContent=text;
+      $('Empty').hidden=false;$('Empty').textContent=text;
     }
     function show(r,site) {
       pause();
-      $('seriesControls').hidden=$('seriesHUD').hidden=false;
-      $('seriesControls').style.visibility='';
-      $('seriesEmpty').hidden=true;
-      view??=I.view($('seriesWorld'),$('seriesLabels'),0,mode=>{lens.value=mode});
+      $('Controls').hidden=$('HUD').hidden=false;
+      $('Controls').style.visibility='';
+      $('Empty').hidden=true;
+      view??=I.view($('World'),$('Labels'),0,(mode,link)=>{
+        lens.value=mode;
+        if (link!==undefined) pick?.(link);
+      });
       const scene=JSON.stringify([r.course,r.level,r.track]);
       run=r;
       view.load({...run,scene:site},lastScene!==scene);
       lastScene=scene;
       lens.value=view.mode();
-      const mark=$('seriesMark');
-      mark.dataset.ok=String(r.result.ok);
-      mark.textContent=r.result.ok?'达标 · '+seconds(r.result.step):'未达标';
+      const mark=$('Mark');
+      mark.dataset.ok=r.range?'idle':String(r.result.ok);
+      mark.textContent=r.range?'自由场 · 无判定':r.result.ok?'达标 · '+seconds(r.result.step):'未达标';
       seek.max=r.ticks;
       choice(jump,[['',r.events.length?'回放节点 · 跳到事件前半秒':'本次没有触发事件'],
         ...r.events.map((o,i)=>[i,seconds(o.step)+'　'+eventName(r,o)])],'');
       jump.disabled=!r.events.length;
       draw(0);
     }
-    $('seriesPlay').onclick=()=>{
+    function play() {
       if (!run||frame) return pause();
       if (tick===run.ticks) draw(0);
       origin=performance.now();
       frame=requestAnimationFrame(animate);
       playText();
-    };
-    $('seriesStart').onclick=()=>{pause();draw(0)};
-    $('seriesInspect').onclick=()=>{
-      inspect=!inspect;pressed($('seriesInspect'),inspect);draw(tick);
+    }
+    $('Play').onclick=play;
+    $('Start').onclick=()=>{pause();draw(0)};
+    $('Inspect').onclick=()=>{
+      inspect=!inspect;pressed($('Inspect'),inspect);draw(tick);
     };
     rate.onchange=()=>{origin=performance.now()};
     seek.oninput=()=>{pause();draw(+seek.value)};
@@ -85,7 +94,7 @@
       pause();draw(run.events[+jump.value].tick-Math.round(run.fps/2));jump.value='';
     };
     document.addEventListener('visibilitychange',()=>{if (document.hidden) pause()});
-    return {empty,show,pause};
+    return {empty,show,pause,play,seek(t){pause();draw(t)}};
   }
   I.circuit.replay=replay;
 })();

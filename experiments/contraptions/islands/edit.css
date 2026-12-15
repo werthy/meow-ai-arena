@@ -108,3 +108,49 @@
   #props .numberSet input{padding:7px 2px}
   .tabs{padding:12px 10px}
 }
+
+#testDraft{color:#085a66;background:#e5f6ef;border-color:#7db6a8}
+#testDraft:hover:enabled{background:#c5f0e3}
+#testBench{width:min(1010px,96vw);max-height:96dvh}
+#testBench .dialogTop span,#draftGoal,#draftTip{font-size:14px;color:var(--muted)}
+#testBench .dialogTop span{flex:1}
+.draftBoard{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px 22px 18px}
+.draftScene{justify-content:space-between;flex-wrap:wrap}
+#draftDrawing{font-size:19px;overflow-wrap:anywhere}
+#draftTask{max-width:100%;color:var(--blue)}
+#draftTask:disabled{opacity:1;font-weight:700;background:transparent;border-color:transparent;appearance:none;padding:0;min-height:0;cursor:auto}
+#draftField{height:clamp(235px,min(53vh,49vw),545px)}
+#draftLinks{border-top:1px solid var(--line);padding-top:10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center}
+#draftJoint{min-width:0;font-size:14px}
+#draftTip{grid-column:1/-1}
+#draftCompact{display:none}
+#draftLinks button{padding:6px 11px;min-height:34px;font-size:14px}
+@media(max-width:905px){
+  #deskBase .ico{display:none}
+  #deskBase button{padding-inline:7px}
+  .draftBoard{padding:12px}
+  #draftLinks{grid-template-columns:auto 1fr}
+  #draftLinks select{grid-column:2}
+  #draftLook,#draftFix{grid-row:2;justify-self:start}
+  #draftLinks:has(#draftFix[hidden]){grid-template-columns:auto minmax(0,1fr) auto}
+  #draftLinks:has(#draftFix[hidden]) #draftLook{grid-row:1}
+}
+@media(max-width:600px){
+  #testBench .dialogTop{padding:10px 12px;gap:6px;flex-wrap:wrap}
+  #testBench .dialogTop span{order:2;flex-basis:100%}
+  .draftBoard{gap:8px;padding:10px}
+  #draftGoal,#draftTip,#testBench .dialogTop span{font-size:12px}
+  #draftDrawing{font-size:16px}#draftTask{font-size:14px}
+  #draftLinks label{display:none}
+  #draftCompact{display:block;grid-column:1/-1;font-size:13px}
+  #draftLinks,#draftLinks:has(#draftFix[hidden]){grid-template-columns:auto 1fr;gap:6px}
+  #draftLinks select{grid-column:1/-1}
+  #draftLinks:has(#draftFix[hidden]) #draftLook{grid-row:2}
+  #draftLinks button,#draftJoint,#draftReturn{font-size:13px}
+  #draftLinks button,#draftReturn{padding-inline:7px}
+  #draftControls .row{gap:4px}
+}
+@media(max-width:389px){
+  #deskBase .row{display:grid;grid-template-columns:repeat(4,1fr);width:100%}
+  #deskBase button{padding-inline:3px;font-size:12px}
+}

@@ -172,7 +172,8 @@
         refresh();
       }),'');
       const edit=action('rangeEdit'+i,'改装','tool',()=>{
-        const site={title:'自由场'},kit=I.kit(),a={site,kit,rule:kit,d:rows[i].d,level:0,shelf:app.shelf};
+        const site={title:'自由场'},kit=I.kit();
+        const a={site,kit,rule:kit,d:rows[i].d,range:rows[i].spec,level:0,shelf:app.shelf};
         I.edit(a,false,d=>{rows[i].d=d;refresh()});
       },'');
       const save=action('rangeKeep'+i,'存图','save',()=>I.panels.keep(app,rows[i].d,{id:'range',level:0,site:{title:'自由场'}}));

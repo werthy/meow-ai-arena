@@ -353,6 +353,81 @@ async function matrix(p) {
   await p.keyboard.press('Escape');await p.keyboard.press('Escape');
   await p.waitForURL(/#dive$/);
 }
+async function draftRun(p) {
+  const state=()=>p.evaluate(()=>JSON.stringify([Workshop.app.d,Workshop.app.solved,Workshop.app.records]));
+  const open=async()=>{
+    await p.click('#testDraft');
+    await p.waitForSelector('#draftControls:visible');
+    await final(p,'#draftSeek');
+  };
+  const close=()=>p.click('#draftReturn');
+  for (const n of [1.95,2]) {
+    await p.click('#more');await p.waitForFunction(x=>Workshop.app.run&&Workshop.app.n===x,n);
+  }
+  const before=await state();
+  await p.click('#edit');await p.click('#solidView');
+  const name=await p.inputValue('#drawingName');
+  await p.fill('#drawingName','临时改名');await p.locator('#drawingName').blur();
+  await open();
+  assert.equal(await p.innerText('#draftDrawing'),'临时改名');
+  assert.match(await p.innerText('#draftMark'),/达标 · 6\.48/);
+  assert.match(await p.innerText('#draftJoint option:checked'),/3\.89 s 断开/);
+  await p.click('#draftLook');
+  assert.equal(await p.inputValue('#draftSeek'),'234');
+  assert.equal(await p.getAttribute('#draftInspect','aria-pressed'),'true');
+  for (const w of [320,390,768,975,1440]) await screen(p,'#testBench',w,900);
+  await p.click('#draftFix');
+  assert.match(await p.innerText('#pick option:checked'),/压铁.*栓接/);
+  assert.equal(await p.getAttribute('#solidView','aria-pressed'),'true');
+  await p.click('#undo');assert.equal(await p.inputValue('#drawingName'),name);
+  await p.click('#redo');assert.equal(await p.inputValue('#drawingName'),'临时改名');
+  await p.click('#json');const input=await p.inputValue('#raw');
+  await p.fill('#raw','{');assert.ok(await p.isDisabled('#testDraft'));
+  const raw=JSON.stringify({...JSON.parse(input),name:'单独试这份文本'});
+  await p.fill('#raw',raw);await open();
+  assert.equal(await p.innerText('#draftDrawing'),'单独试这份文本');
+  assert.ok(await p.isHidden('#draftFix'));
+  await p.keyboard.press('Escape');
+  assert.equal(await p.inputValue('#raw'),raw);
+  await p.click('#discard');assert.equal(await p.inputValue('#drawingName'),'临时改名');
+  await p.click('#restart');await open();
+  assert.ok(await p.isHidden('#draftLinks'));
+  await close();await p.click('#quit');
+  assert.equal(await state(),before);
+  await p.click('#galleryOpen');await p.selectOption('#gallerySort','map');
+  await p.selectOption('#galleryTool','belt');await p.locator('.modelCard').first().click();
+  await p.click('#galleryEdit');assert.ok(await p.isDisabled('#testDraft'));
+  await p.click('#restart');
+  await open();assert.match(await p.innerText('#draftGoal'),/闸板/);
+  await close();await p.click('#quit');
+  assert.equal(await state(),before);
+  await p.click('#safe');await p.waitForFunction(()=>Workshop.app.run?.practice);
+  await p.click('#edit');await open();
+  assert.match(await p.innerText('#draftMark'),/未达标/);
+  assert.match(await p.innerText('#draftJoint option:checked'),/保持/);
+  await close();await p.click('#quit');
+  await p.goto(url+'#play/timber');await pair(p);
+  await p.click('#rangeEdit1');await open();
+  assert.match(await p.innerText('#draftMark'),/自由场/);
+  assert.match(await p.innerText('#draftGoal'),/枕木高度 0\.5 格/);
+  await close();await p.click('#quit');await p.keyboard.press('Escape');
+  await p.goto(url+'#set/post');
+  await p.waitForFunction(()=>document.getElementById('seriesScore')?.textContent==='通过 4 / 6');
+  await p.locator('.setTask').nth(3).click();
+  await p.click('#seriesEdit');await open();
+  assert.equal(await p.inputValue('#draftTask'),'3');
+  assert.equal(await p.locator('#draftTask option').count(),6);
+  await p.selectOption('#draftTask','5');await p.waitForSelector('#draftControls:visible');
+  assert.match(await p.innerText('#draftGoal'),/箱|车|货|站/);
+  await close();await p.click('#quit');
+  assert.equal(await p.innerText('#seriesScore'),'通过 4 / 6');
+  await p.keyboard.press('Escape');
+  await p.goto(url+'#map/boost');
+  await p.waitForFunction(()=>Workshop.app.run?.course==='studio');
+  await p.click('#edit');await open();
+  assert.equal(await p.innerText('#draftGoal'),await p.innerText('#mission'));
+  await close();await p.click('#quit');
+}
 async function everyDrawing(p) {
   const report=await p.evaluate(async()=>{
     const I=Workshop,a=I.app,$=I.ui.$;
@@ -386,7 +461,7 @@ async function everyDrawing(p) {
   console.log('检查图纸 '+report.count+' 张，编辑条目 '+report.fields+' 个');
 }
 async function main() {
-  const cases={start,materials,assembly,gallery,freeField,matrix,workshop,sets,notebook,...all&&{everyDrawing}};
+  const cases={start,materials,assembly,draftRun,gallery,freeField,matrix,workshop,sets,notebook,...all&&{everyDrawing}};
   const browser=await chromium.launch({headless:true,executablePath:process.env.ISLANDS_BROWSER||undefined,
     args:['--disable-background-networking']});
   try {
