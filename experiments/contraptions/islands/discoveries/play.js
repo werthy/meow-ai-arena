@@ -5,6 +5,9 @@
   const pages=$('pages'),branches=$('branches'),note=$('note'),reading=$('reading');
   const keys=Object.keys(I.reels),seen=new Set(),cache=new Map();
   const audio=I.audio($('audio'));
+  const marathon=$('marathon');
+  const program=keys.flatMap((k,i)=>k==='choice'?[]:k==='dock'?[[i,0],[i,1]]:[[i,0]]);
+  let slot=-1,timer=0;
   let camera,film,index,version,key,cut,variant,scene,lens,tick=0,end=0;
   let position=0,frame=0,stamp=0,sequence=0,ready=false,zoom=false,manual=false;
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -25,6 +28,20 @@
   const num=n=>String(n+1).padStart(2,'0');
   const ref=(i=version)=>key+'-'+i;
   function label(el,text){if(el.textContent!==text)el.textContent=text}
+  function stopProgram(){
+    if(slot<0)return;
+    slot=-1;clearTimeout(timer);
+    marathon.setAttribute('aria-pressed','false');
+    label(marathon,'从头连播');
+    if(ready)refresh();
+  }
+  function advance(i){
+    if(i>=program.length){stopProgram();return}
+    slot=i;
+    const [n,v]=program[i];
+    history.replaceState(null,'','#'+(n+1));
+    select(n,v,false,true);
+  }
   function pause(){
     if(frame)cancelAnimationFrame(frame);
     frame=0;
@@ -32,6 +49,7 @@
   }
   function problem(e){
     cancelAnimationFrame(frame);frame=0;ready=false;
+    stopProgram();
     play.disabled=seek.disabled=true;next.disabled=false;
     detail.hidden=true;reading.hidden=true;
     label($('status'),'无法播放');
@@ -70,7 +88,7 @@
     const replay=done?'重放':tick?'继续':key==='choice'&&version===0?'原样跑':'试跑';
     label(play,on?'暂停':replay);play.dataset.running=String(on);
     const status=won?'达成 · '+(film.result.step/film.rate).toFixed(2)+' 秒':done?'时间到 · 未达成':
-      !on?(tick?'已暂停':'待试跑'):pace===1?'试跑中':(pace<1?'慢放 ':'快进 ')+pace+'×';
+      !on?(tick?'已暂停':slot>=0?'读题中':'待试跑'):pace===1?'试跑中':(pace<1?'慢放 ':'快进 ')+pace+'×';
     label($('status'),status);
     $('state').dataset.outcome=won?'pass':done?'miss':'';
     let text='';
@@ -96,7 +114,7 @@
       b.textContent=v.action;
       b.dataset.version=String(i);
       if(key==='dock'&&version===0&&i===1)b.classList.add('highlight');
-      if(seen.has(ref(i))){
+      if(seen.has(ref(i))&&slot<0){
         const pass=I.reels[key][i].step!==null;
         b.dataset.result=pass?'pass':'miss';
         b.setAttribute('aria-label',v.action+(pass?'（已达成）':'（未达成）'));
@@ -141,7 +159,12 @@
     position+=elapsed*rate()*film.fps/1000;
     stamp=now;
     if(Math.floor(position)!==tick)show(position,true);
-    if(tick===end){pause();return}
+    if(tick===end){
+      pause();
+      if(slot===program.length-1)stopProgram();
+      else if(slot>=0)timer=setTimeout(()=>advance(slot+1),4700);
+      return;
+    }
     frame=requestAnimationFrame(animate);
   }
   function toggle(){
@@ -151,11 +174,14 @@
     position=tick;stamp=performance.now();
     frame=requestAnimationFrame(animate);refresh();
   }
-  async function select(n,v=0,autoplay=false){
+  async function select(n,v=0,autoplay=false,inProgram=false){
+    if(!inProgram)stopProgram();
     const token=++sequence;
     pause();ready=false;zoom=false;
     index=n;key=keys[index];cut=I.cuts[key];version=v;variant=cut.versions[v];
     play.disabled=seek.disabled=next.disabled=true;
+    play.dataset.running='false';label(play,'准备中');
+    seek.value='0';seek.setAttribute('aria-valuetext','0.00 s');label($('clock'),'0.00 s');
     $('reset').hidden=reading.hidden=detail.hidden=true;
     $('state').dataset.outcome='';label($('variant'),variant.tag);
     label($('status'),'装配中');
@@ -164,7 +190,8 @@
     document.title=cut.title+' · 奇械放映室';
     const runs=I.reels[key],{d,track,options:opts,step}={...runs[0],...runs[version]};
     label($('machine'),track.name+'　·　'+d.name+'　·　限时 '+track.seconds+' 秒');
-    branches.replaceChildren();
+    branches.replaceChildren();branches.hidden=true;
+    tick=0;end=1;explain();
     try{
       const id=ref();
       if(!cache.has(id)){
@@ -185,15 +212,17 @@
       ready=true;next.disabled=play.disabled=seek.disabled=false;
       options();show(0);
       if(document.activeElement===next||pages.contains(document.activeElement))play.focus({preventScroll:true});
-      if(autoplay)toggle();
+      if(slot>=0)timer=setTimeout(toggle,2100);
+      else if(autoplay)toggle();
     }catch(e){if(token===sequence)problem(e)}
   }
   function jump(t){
     if(!ready)return;
-    pause();zoom=false;show(t);
+    stopProgram();pause();zoom=false;show(t);
   }
   function go(n){
-    if(n===index)select(n);
+    stopProgram();
+    if(n===index||location.hash==='#'+(n+1))select(n);
     else location.hash=String(n+1);
   }
   function readHash(){
@@ -209,13 +238,19 @@
       b.onclick=()=>go(n);pages.append(b);
     }
     $('reset').onclick=home;
-    play.onclick=toggle;
+    marathon.onclick=()=>{
+      if(slot>=0){stopProgram();pause();return}
+      marathon.setAttribute('aria-pressed','true');
+      label(marathon,'停止连播');
+      advance(0);
+    };
+    play.onclick=()=>{stopProgram();toggle()};
     next.onclick=()=>go((index+1)%keys.length);
     seek.oninput=()=>jump(+seek.value);
     speed.onchange=()=>{if(!ready)return;zoom=false;show(tick)};
     detail.onclick=()=>{
       if(!ready)return;
-      pause();zoom=true;
+      stopProgram();pause();zoom=true;
       show(Math.round((variant.look??cut.look)*film.fps));
       if(manual)home();
       toggle();
@@ -225,13 +260,13 @@
       if(e.altKey||e.metaKey||e.ctrlKey||e.target===speed)return;
       if(e.code==='Space'){
         if(e.target.tagName==='BUTTON'&&e.target!==play&&e.target.matches(':focus-visible'))return;
-        e.preventDefault();if(!e.repeat)toggle();
+        e.preventDefault();if(!e.repeat){stopProgram();toggle()}
       }else if(['ArrowLeft','ArrowRight'].includes(e.key)&&ready){
         e.preventDefault();
         jump(tick+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?30:1));
       }
     });
-    document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){stopProgram();pause()}});
     readHash();
   }catch(e){problem(e)}
 })();

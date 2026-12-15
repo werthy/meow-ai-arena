@@ -1,5 +1,7 @@
 # 奇械群岛
 
+只想看试车里出了哪些意外，可以先去[奇械放映室](discoveries/index.html)。点「从头连播」，约两分钟看完七段，最后还留了一道加映题。看完可查[试验记录和筛选方法](discoveries/METHOD.md)。
+
 [打开游戏](index.html) · [先逛图鉴](index.html#gallery) · [自由场](index.html#play/timber) · [实验复盘](RESULTS.md) · [可复核的读数](MEASUREMENTS.md)
 
 一套可以拆开重搭的玩具机械。用支持 WebGL 2 和 WebAssembly 的桌面浏览器打开本地 `index.html`。不需要服务端或账号。若只有一个离线文件，打开 `islands.html` 即可。仓库网页上的源码链接需要先下载到本地。

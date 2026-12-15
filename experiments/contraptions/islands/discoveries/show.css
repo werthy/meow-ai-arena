@@ -27,8 +27,13 @@ nav button{width:35px;font:700 15px Consolas,monospace;border-color:#afc2b9;bord
 nav button.done{color:var(--sea);background:#d8ebe2;border-color:#86b6a7}
 nav button[aria-current=true],nav button[aria-current=true]:hover{background:var(--ink);color:white;border-color:var(--ink)}
 #pages button:last-child{width:auto;padding-inline:10px;font:inherit;font-weight:700;font-size:13px}
-#audio{min-width:75px;font-size:14px;border-color:#95b6aa;color:#23584e;padding-inline:9px}
+#modes{display:flex;align-items:center;gap:8px}
+#modes button{min-height:32px;font-size:14px;border-color:#95b6aa;color:#23584e;padding:4px 11px}
 #audio[aria-pressed=true]{background:#d8eee5;color:#005948}
+#modes #marathon{border-color:var(--sea);color:#006459;background:#fffcf3}
+#marathon:before{content:"";width:0;height:0;border-left:8px solid currentColor;border-block:5px solid transparent}
+#modes #marathon[aria-pressed=true],#modes #marathon:hover{background:var(--sea);color:white}
+#marathon[aria-pressed=true]:before{width:9px;height:9px;border:0;background:currentColor}
 .intro{margin:17px 0 15px;gap:16px}
 #number{font:italic 900 clamp(37px,6vh,62px)/1 Arial,sans-serif;letter-spacing:-.06em;color:#b3451d;padding-right:6px}
 h1{margin:0;font-size:clamp(24px,3.9vh,37px);line-height:1.25;letter-spacing:-.025em}
@@ -92,6 +97,8 @@ aside{margin-top:10px;font-size:13px;color:#49615e}
   main{width:95vw;margin:12px auto}
   header{flex-wrap:wrap;gap:10px}
   .brand{font-size:15px}
+  #modes,#modes button{gap:5px}
+  #modes button{font-size:13px;padding:4px 8px}
   nav{order:3;width:100%;gap:6px}
   nav button{flex:1;min-width:0;min-height:34px}
   #pages button:last-child{min-width:46px;padding-inline:4px}
@@ -119,6 +126,9 @@ aside{margin-top:10px;font-size:13px;color:#49615e}
 }
 @media(max-width:355px){
   #number{display:none}nav{gap:3px}
+  .brand{font-size:14px;letter-spacing:0;gap:6px}
+  .brand i{width:20px;height:16px}
+  #modes button{padding-inline:6px}
   #actions,#branches{gap:5px}
   #actions button{font-size:13px;padding-inline:7px;gap:4px}
   #clock{font-size:13px}
