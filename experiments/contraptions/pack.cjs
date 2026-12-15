@@ -22,6 +22,7 @@ function offline(directory) {
 const standalone=()=>offline('.');
 const workshop=()=>offline('workshop');
 const islands=()=>offline('islands');
+const discoveries=()=>offline('islands/discoveries');
 const blind=()=>workshop().replace('<body>','<body data-start="blind">')
   .replace('<title>奇械工坊 · AI 奇械大赛</title>','<title>盲造 B01 · 鸣铃出关</title>');
 
@@ -52,5 +53,5 @@ function pack() {
   fs.mkdirSync(path.join(player,'experiments','contraptions','.local'));
   return out;
 }
-module.exports={pack,standalone,workshop,islands,blind,playerFiles};
+module.exports={pack,standalone,workshop,islands,discoveries,blind,playerFiles};
 if (require.main===module) console.log(pack());

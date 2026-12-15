@@ -72,6 +72,14 @@ function evidence(key,{r,intervals:contacts}){
       return {story:carried&&!!ground&&result.ok,broken:result.breaks[0],ground,
         stillOnBoard:loose.some(c=>c.last===end*3),stillOnBoat:pairs(0,parcel).some(c=>c.last===end*3)};
     }
+    case 'choice':{
+      const fixed=shape('step'),swing=shape('swing');
+      const trapped=contacts.some(c=>c.b===swing&&shapes[c.a].own&&c.last===end*3);
+      const wedged=shapes.find(o=>o.style==='stack'&&pairs(o.id,fixed).some(a=>
+        pairs(0,o.id).some(b=>overlap(a,b)>=30)));
+      const finalX=pos(0,end);
+      return {story:result.ok&&!!wedged&&!trapped,wedged:wedged?.id,trapped,finalX:+finalX.toFixed(2)};
+    }
     default:throw Error(key);
   }
 }
@@ -101,6 +109,7 @@ async function verify(){
     const original=key==='dock'?1:0;
     assert.ok(facts[original].story,key);
     if(key==='dock')assert.ok(facts[0].stillOnBoard&&!facts[0].ground&&facts[2].stillOnBoat);
+    else if(key==='choice')assert.ok(facts[1].finalX===13.50&&facts[2].trapped);
     else assert.ok(!facts[1].story,key+' control');
     const {d,track}=runs[original],neighbors=[];
     for(let i=0;i<4;i++){

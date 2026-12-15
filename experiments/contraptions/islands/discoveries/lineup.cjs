@@ -23,4 +23,7 @@ const lineup=standard.map(([key,task,id,change,step,other])=>{
 const old={d:entries.get('dock-pine-2-16').d,track:course('A11'),options:{},step:null};
 const fast={...old,d:timing.get('stop-2.60').d,step:770};
 lineup.push({key:'dock',task:'A11',id:'dock-pine-2-16',runs:[old,fast,variant(fast,'safe',null)]});
+// One playable prediction from the limited C shortlist.
+const long={...entry('C1','crawler'),options:{},step:1213};
+lineup.push({key:'choice',task:'C1',id:'crawler',runs:[long,variant(long,'clear1',null),variant(long,'clear3',null)]});
 module.exports=lineup;

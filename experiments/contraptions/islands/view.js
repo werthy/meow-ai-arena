@@ -14,7 +14,7 @@
     for (let i=0;i<p.count;i++) p.setXYZ(i,corner(p.getX(i)),corner(p.getY(i)),corner(p.getZ(i)));
     g.computeVertexNormals();return g;
   }
-  function view(canvas,overlay,lane=0,changed=()=>{}) {
+  function view(canvas,overlay,lane=0,changed=()=>{},presentation={}) {
     const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
     const ratio=()=>Math.min(1.65,devicePixelRatio||1);
     renderer.setPixelRatio(ratio());
@@ -43,7 +43,7 @@
     };
     const temp=new T.Object3D(),product=new T.Matrix4(),groups=new Map(),ctx=overlay.getContext('2d');
     let run,poses,ship,set,sites,width=0,height=0,tick=0,inspect=false,mode='wide',scale=1,yaw=0,pitch=0;
-    let focus=0,knots=[],targets=[],grab=null;
+    let focus=0,finishBell,knots=[],targets=[],grab=null;
     const col=new T.Color();
     function put(p,geometry,color,x,y,z,w,h,d,rz=0,rx=0,ry=0,style='solid') {
       const key=[geometry.id,style,+!p].join('/');
@@ -63,7 +63,7 @@
       }
       groups.clear();
       run=poses=ship=set=sites=grab=null;
-      knots=[];targets=[];
+      knots=[];targets=[];finishBell=null;
     }
     function load(next,reset=true) {
       clear();
@@ -75,6 +75,8 @@
       if (run.course==='relay'&&run.design) focus=run.shapes.filter(o=>o.kind==='beam')
         .reduce((best,o)=>o.at[0]>best.at[0]?o:best).id;
       ship=I.vessel(kit,run,poses,lane);
+      presentation.decorate?.(kit,run,poses);
+      if (run.track?.goal==='chime') finishBell=run.shapes.find(o=>o.kind==='chime'&&o.style==='finish');
       set=run.thumbnail?()=>{}:run.preview?I.worktop.floor(kit):I.scenery(kit,run,poses);
       for (const g of groups.values()) {
         const mesh=g.mesh=new T.InstancedMesh(g.geometry,finish[g.style],g.entries.length);
@@ -243,7 +245,8 @@
           const x=(j%4-1)*7+t,y=3.4+Math.floor(j/4)*2.1+0.65*Math.cos(5*j);
           arrow(target(x,y,-2.2),target(x+Math.sign(speed)*1.2,y,-2.2),'#ffffffa8');
         }
-        tag(63,height>290?73:53,'风 '+Math.abs(speed)+' 格/秒 '+(speed>0?'→':'←'),'#29618a');
+        if(presentation.windLabel!==false)
+          tag(63,height>290?73:53,'风 '+Math.abs(speed)+' 格/秒 '+(speed>0?'→':'←'),'#29618a');
       }
       if (inspect&&tick>0) for (const [i,id] of run.rigs.entries()) {
         const offset=(tick*run.rigs.length+i)*3;
@@ -348,10 +351,10 @@
         const [px,py]=target(-2.55,0.4,0);
         tag(px,py-37,meters[tick].down?'已压住':'压板',meters[tick].down?teal:'#af4c20');
       }
-      if (run.track?.goal==='chime'&&mode!=='top') {
-        const bell=run.shapes.find(o=>o.kind==='chime'&&o.style==='finish');
-        const [x,y]=project(poses[bell.id].position);
-        tag(x,y-28,'终铃','#b03c25');
+      if (finishBell&&mode!=='top') {
+        const [x,y]=project(poses[finishBell.id].position);
+        const lit=run.result?.ok&&tick*run.rate>=run.result.step*run.fps;
+        tag(x,y-34,lit?'已响':'终铃',lit?teal:'#b03c25');
       }
       if (course==='ferry') {
         const index=run.shapes.find(o=>o.kind==='bridge').id;
@@ -398,7 +401,8 @@
         const age=tick-event.tick;
         if (inspect&&event.type!=='win') continue;
         if (age<0||age>31||!['break','release','win'].includes(event.type)) continue;
-        const i=event.tick*run.stride+focus*7;
+        // A detached part can ring the bell with the star still far behind.
+        const i=event.tick*run.stride+(finishBell?.id??focus)*7;
         const [x,y]=event.type==='win'?target(...run.frames.subarray(i,i+3)):project(ship.links[event.link].left);
         for (let j=0;j<13;j++) {
           const a=j*2*pi/13,r=11+age*(j%2?1.1:1.72),p=x+Math.cos(a)*r,q=y+Math.sin(a)*r+age*age*0.016;
