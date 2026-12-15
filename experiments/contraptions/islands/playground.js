@@ -8,8 +8,7 @@
     const l=el('label','',title);
     l.append(node);return l;
   };
-  const usable=spec=>['rise','speed','wind',...(spec.terrain==='water'?['current']:
-    spec.terrain==='floor'?[]:[spec.terrain]),'mass',...(spec.mass?['x','z','drop']:[])];
+  const {usable}=R;
   let previous,source;
   function changes([left,right]) {
     const {spec:a}=left,{spec:b}=right,items=[];
@@ -74,7 +73,7 @@
     const top=$('rangeTop'),pick=el('select'),file=el('input'),options=Object.entries(R.examples).map(([k,o])=>[k,o.name]);
     const water=!!app.run?.water,initial=structuredClone(d);
     let rows,keys,seed,chosen,metric,view;
-    const controls=[];
+    const controls=[],scanCache={};
     const updateRoute=id=>{
       try {history.replaceState(null,'','#play'+(id?'/'+id:''))} catch {}
     };
@@ -136,7 +135,14 @@
     top.replaceChildren(pick,action('rangeReset','还原','reset',()=>choose(chosen)),
       action('rangeCopy','甲 → 乙','copy',()=>{
         rows[1]=structuredClone(rows[0]);keys[1]=keys[0];refresh();
-      }),action('rangeExport','下载实验','send',()=>download('自由场 · '+rows[0].d.name,R.pair(rows))),
+      }),action('rangeSweep','逐档试跑','tune',()=>I.openMatrix(rows,keys,chosen,(next,key,track)=>{
+        rows=next;keys=[key,key];metric=track||'星标 · Y 高度';
+        previous=R.pair(rows);source=JSON.stringify(app.d);
+        updateRoute('');
+        $('studySite').textContent='来自参数表 · 两格使用同一张图纸，保留各自的起始设置';
+        for (const i of [0,1]) show(i);
+        start(false);
+      },scanCache),'teal'),action('rangeExport','下载实验','send',()=>download('自由场 · '+rows[0].d.name,R.pair(rows))),
       action('rangeImport','导入','open',()=>file.click()),file);
     for (const [i,l] of lanes.entries()) {
       const kind=el('select'),dial=el('input'),amount=el('output'),bar=el('div','row');

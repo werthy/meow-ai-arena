@@ -1,0 +1,72 @@
+#rangeTop .teal{min-height:31px;font-size:13px;padding:4px 8px;gap:4px}
+#sheet.matrixDialog{width:min(958px,96vw)}
+.matrixDialog .dialogTop{padding-block:10px}
+.matrixDialog .dialogBody{display:grid;gap:10px;padding:14px 19px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.sweepTools{display:grid;gap:10px}
+.sweepHeader{justify-content:space-between}
+.sweepHeader select{min-width:0;flex:1}
+.sweepHeader span{color:var(--teal);font-weight:700;white-space:nowrap}
+.sweepAxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sweepAxes>.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:5px;background:#edf3ee;border-radius:11px;padding:8px 11px}
+.sweepAxes select{min-height:31px;padding:4px 6px;font-size:13px}
+.sweepAxes strong,.sweepSpan{font-size:13px}
+.sweepSpan{grid-column:2/-1;color:var(--muted)}
+.sweepMeter{flex-wrap:wrap;justify-content:space-between}
+.sweepScale{font-size:13px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:10px}
+.sweepScale i{width:min(21vw,165px);height:12px;background:linear-gradient(90deg,#c4e2f9,#f6f6e2,#ffc366);border-radius:4px}
+.matrixDialog .dialogBody p{margin:0}
+.sweepNote{font-size:14px;color:var(--teal)}
+.sweepNote.error{color:#9e3d1b}
+.sweepStage{display:grid;gap:7px;grid-template-columns:minmax(0,1fr)}
+.sweepScroll{max-width:100%;overflow-x:auto;overscroll-behavior:contain}
+.sweepGrid{width:100%;border-spacing:3px;table-layout:fixed}
+.sweepGrid th{color:#4f696d;font-weight:700;background:#e9efec;border-radius:7px;font-size:13px}
+.sweepGrid th:first-child{width:64px;height:26px}
+.sweepGrid td{padding:0}
+.sweepGrid button{width:100%;min-height:39px;border:2px solid transparent;position:relative;color:#1c3447;font:700 14px Consolas,monospace;border-radius:8px;padding:8px 2px}
+.sweepGrid button.origin:after{content:"★";position:absolute;bottom:0;left:2px;color:#784317;font-size:12px}
+.sweepGrid button[aria-pressed=true]{border-color:#007467}
+.sweepGrid button[data-side=乙]{border-color:#ba4219}
+.sweepGrid button:hover:not(:disabled){border-color:#183a53}
+.sweepGrid button[aria-pressed=true]:before{content:attr(data-side);position:absolute;top:-2px;right:-2px;border-radius:0 7px 0 6px;background:var(--teal);color:white;padding:1px 4px;font:700 11px system-ui}
+.sweepGrid button[data-side=乙]:before{background:#b9451b}
+.sweepChoice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sweepChoice button{font-size:13px;white-space:normal}
+.sweepChoice button:nth-child(2)[aria-pressed=true]{background:#ffefe8;border-color:#e59275;color:#9b3915}
+.matrixDialog .dialogBottom{position:sticky;bottom:0;background:var(--paper);padding:11px 20px;z-index:1}
+@media(max-width:1140px){
+  #rangeTop button .ico{display:none}
+  #rangeTop{gap:4px}
+}
+@media(max-width:800px){
+  .matrixDialog .dialogBody{padding:12px}
+  .sweepAxes{grid-template-columns:minmax(0,1fr);gap:5px}
+  .sweepAxes>.row{padding:5px 8px;grid-template-columns:auto minmax(0,1fr) auto auto auto}
+  .sweepSpan{grid-column:auto}
+  .sweepGrid{table-layout:auto}
+  .sweepGrid td{min-width:63px}
+  .sweepGrid th:first-child{position:sticky;left:0;z-index:1;min-width:52px}
+}
+@media(max-width:575px){
+  .matrixDialog .dialogBody{padding:9px;gap:7px}
+  .sweepAxes>.row{grid-template-columns:auto minmax(0,1fr) auto auto}
+  .sweepHeader span,.sweepAxes strong,.sweepAxes select,.sweepSpan,.sweepHeader select,.sweepMeter select{font-size:12px}
+  .sweepSpan{grid-column:2/-1}
+  .sweepAxes select{padding-inline:2px}
+  .sweepGrid th,.sweepGrid button{font-size:12px}
+  .sweepGrid button{min-height:42px}
+  .sweepGrid button[aria-pressed=true]:before{font-size:10px}
+  .sweepGrid td{min-width:53px}
+  .sweepChoice{grid-template-columns:minmax(0,1fr)}
+  .matrixDialog .dialogBottom{padding:9px;gap:4px}
+  .matrixDialog .dialogBottom button{font-size:12px;padding-inline:6px}
+  .matrixDialog .ico{display:none}
+  .matrixDialog .dialogTop .ico{display:inline}
+  #rangeTop #rangeSweep{font-size:12px;min-height:25px;padding:3px;gap:0}
+}
+@media(max-width:360px){
+  #rangeTop .bare{font-size:11px;padding-inline:1px}
+  .matrixDialog .dialogBottom button{padding-inline:4px;font-size:11px}
+  .matrixDialog .dialogBottom{padding-inline:6px}
+  .matrixDialog .dialogBottom .filler{display:none}
+}

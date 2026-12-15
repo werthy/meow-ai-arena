@@ -60,6 +60,37 @@ function table(lines,head,rows) {
   write(head);write(head.map(()=>'---'));rows.forEach(write);lines.push('');
 }
 
+async function freeField(lines) {
+  const {range:R,matrix:M}=I;
+  lines.push('## 自由场','',
+    '每张图从静置的装配姿态开始，加上场地所给的高度偏移和横速。以下是第 8 秒的中心坐标，最大倾角与断开数统计全程。时间以秒计，空格用横线标出。没有通关条件。','');
+  const rows=[];
+  const point=p=>p?'('+[p.x,p.y,p.z].map(v=>fixed(Math.abs(v)<0.005?0:v)).join(', ')+')':'—';
+  for (const [id,o] of Object.entries(R.examples)) {
+    if (id==='own') continue;
+    const pair=R.sample(id);
+    for (const [i,{d,spec}] of pair.lanes.entries()) {
+      const r=await R.experiment(d,spec,false),m=M.read(r),s=r.result.range;
+      rows.push(['['+o.name+'](index.html#play/'+id+')',('甲乙'[i])+' · '+d.name,
+        R.params[o.key][0]+' '+spec[o.key],point(s.star),fixed(m.lean)+'°',point(s.cargo),m.depart===null?'—':fixed(m.depart),m.count]);
+    }
+  }
+  table(lines,['场景','图纸','拨杆','星标 XYZ','最大倾角','箱心 XYZ','箱子首次脱离','断开数'],rows);
+  lines.push('## 同时改变两个量','',
+    '每组以甲侧为原图，横纵各取七个真实刻度，每次移动一档。每格独立重建并试跑 8 秒。带粗体的格子是起始设置。读数只描述状态，没有好坏之分。','');
+  for (const [id,{x,y,key}] of Object.entries(M.examples)) {
+    const p=await M.sweep(R.sample(id).lanes[0],{x,y,nx:7,ny:7});
+    const [label,unit]=M.metrics[key],axis=k=>R.params[k][0]+(R.params[k][5]?'（'+R.params[k][5]+'）':'');
+    lines.push('### ['+R.examples[id].name+'](index.html#play/'+id+')','',
+      '横轴为'+axis(x)+'，纵轴为'+axis(y)+'。格内为'+label+'（'+unit+'）。','');
+    table(lines,[R.params[y][0]+' ↓',...p.horiz.values],p.vert.values.map((v,j)=>[v,
+      ...p.cells.filter(c=>c.j===j).map(c=>{
+        const value=c.reading[key]===null?'—':fixed(c.reading[key]);
+        return c.current?'**'+value+'**':value;
+      })]));
+  }
+}
+
 async function report() {
   const lines=['# 奇械群岛 · 实测读数','',
     '在本目录运行 `node survey.cjs --check` 可复核。读数来自游戏的物理步，四舍五入只影响展示。这里包含试验册结果，想先猜的话请先[打开游戏](index.html)。','',
@@ -128,6 +159,7 @@ async function report() {
   table(lines,['样机','达标 / 已试','最快刻度之一','用时（秒）','冲击','断裂'],[
     best('风琴床',accordion),best('交叉弹簧床',net),best('交叉弹簧床中全程未断的刻度',net.filter(row=>!row.broken.length))
   ]);
+  await freeField(lines);
   return lines.join('\n');
 }
 async function cli(args) {

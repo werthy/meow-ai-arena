@@ -21,6 +21,10 @@
     drop:['箱底离机顶',0.02,5,0.02,0.02,'格']
   };
   const fmt='islands-lab-1';
+  function usable(s) {
+    return ['rise','speed','wind',...(s.terrain==='water'?['current']:s.terrain==='floor'?[]:[s.terrain]),
+      'mass',...(s.mass?['x','z','drop']:[])];
+  }
   function normalize(input={}) {
     if (!input||typeof input!=='object'||Array.isArray(input)) throw Error('请给出一组场地设置');
     const keys=['terrain','off','safe',...Object.keys(params)];
@@ -125,6 +129,6 @@
     if (data?.format!==fmt) throw Error('请使用自由场导出的文件');
     return pair(data.lanes);
   }
-  I.range={terrains,params,normalize,compile,experiment,pair,parse};
+  I.range={terrains,params,normalize,compile,experiment,pair,parse,usable,lane};
   if (typeof module!=='undefined') module.exports=I;
 })();

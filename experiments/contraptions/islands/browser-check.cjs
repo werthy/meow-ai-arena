@@ -316,6 +316,43 @@ async function freeField(p) {
   assert.equal(await p.locator('#rangeEvents').isVisible(),false);
   assert.equal(await state(),before);
 }
+async function matrix(p) {
+  await p.goto(url+'#play/timber');await pair(p);
+  const field=async()=>{await p.click('#rangeSweep');await p.waitForSelector('#sweepRun')};
+  const finish=()=>p.waitForSelector('#sweepCompare:enabled',{timeout:30000});
+  await field();await p.selectOption('#sweepY','step');
+  assert.equal(await p.isDisabled('#sweepRun'),true);
+  await p.selectOption('#sweepY','speed');await p.selectOption('#sweepNX','3');await p.selectOption('#sweepNY','3');
+  await p.click('#sweepRun');await finish();
+  assert.equal(await p.locator('.sweepGrid button').count(),9);
+  assert.equal(await p.locator('.sweepGrid .origin').textContent(),'97.1');
+  const click=i=>p.click('.sweepGrid button[data-index="'+i+'"]');
+  await p.selectOption('#sweepMetric','touch');
+  assert.equal(await p.locator('.sweepGrid .origin').textContent(),'—');
+  await p.selectOption('#sweepMetric','lean');
+  await click(2);await click(5);
+  const [file]=await Promise.all([p.waitForEvent('download'),p.click('#sweepExport')]);
+  const saved=JSON.parse(fs.readFileSync(await file.path(),'utf8'));
+  assert.equal(saved.cells.length,9);assert.ok(saved.cells[2].reading.lean>120);
+  for (const width of [320,390,720,1280]) await screen(p,'#sheet',width,840);
+  await p.click('#sweepCompare');await pair(p);
+  assert.match(await p.locator('#pairInfo').innerText(),/起步横速 0 → -0.1/);
+  assert.equal(await p.inputValue('#rangeDial0'),'0.5');
+  assert.equal(await p.inputValue('#rangeDial1'),'0.5');
+  await field();await p.click('#sweepRestore');await finish();
+  assert.equal(await p.locator('.sweepGrid button').count(),9);
+  assert.equal(await p.locator('.sweepGrid [data-side="乙"]').getAttribute('data-index'),'2');
+  await p.selectOption('#sweepSource','1');await p.selectOption('#sweepY','');
+  await p.click('#sweepRun');await finish();
+  assert.equal(await p.locator('.sweepGrid button').count(),3);
+  await p.selectOption('#sweepY','speed');await p.selectOption('#sweepNX','9');await p.selectOption('#sweepNY','9');
+  await p.click('#sweepRun');await p.click('#sweepStop');
+  assert.equal(await p.isDisabled('#sweepCompare'),true);
+  await p.click('#sweepRestore');await finish();
+  assert.equal(await p.locator('.sweepGrid button').count(),3);
+  await p.keyboard.press('Escape');await p.keyboard.press('Escape');
+  await p.waitForURL(/#dive$/);
+}
 async function everyDrawing(p) {
   const report=await p.evaluate(async()=>{
     const I=Workshop,a=I.app,$=I.ui.$;
@@ -349,7 +386,7 @@ async function everyDrawing(p) {
   console.log('检查图纸 '+report.count+' 张，编辑条目 '+report.fields+' 个');
 }
 async function main() {
-  const cases={start,materials,assembly,gallery,freeField,workshop,sets,notebook,...all&&{everyDrawing}};
+  const cases={start,materials,assembly,gallery,freeField,matrix,workshop,sets,notebook,...all&&{everyDrawing}};
   const browser=await chromium.launch({headless:true,executablePath:process.env.ISLANDS_BROWSER||undefined,
     args:['--disable-background-networking']});
   try {
