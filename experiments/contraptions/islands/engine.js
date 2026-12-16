@@ -344,7 +344,7 @@
     };
   }
 
-  async function run(d,id,{record=true,powered=true,unbreakable=false,level=0,free=false,rule,track,range,trial}={}) {
+  async function run(d,id,{record=true,powered=true,unbreakable=false,level=0,free=false,rule,track,range,trial,progress}={}) {
     const custom=id==='studio'&&track!==undefined;
     const bench=id==='range'&&I.range?.compile(range);
     if ((!custom&&!bench&&!Object.hasOwn(I.sites,id))||![-1,0,1].includes(level)) throw Error('未知场地或档位');
@@ -416,6 +416,7 @@
         }
         judge.check();
         if (step%(rate/fps)===0) snap(step*fps/rate);
+        if (progress&&step%(3*rate)===0) await progress(step/(E.seconds*rate));
       }
       const peaks=mech.broken.map(()=>0);
       for (const j of mech.mounts) peaks[j.index]=round(j.peak*(j.factor??1));

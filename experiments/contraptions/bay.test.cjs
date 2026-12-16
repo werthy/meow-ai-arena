@@ -4,6 +4,15 @@ const assert=require('node:assert/strict');
 const map=require('./islands/bay/land.js');
 const B=require('./islands/bay/entry.js');
 
+test('the full terrain, local control language and viewer travel in one offline page',()=>{
+  const pack=require('./pack.cjs'),html=pack.bay();
+  assert.doesNotMatch(html,/<script\s+src=|<link rel="stylesheet"/i);
+  assert.ok(!pack.playerFiles().some(name=>name.includes('bay')));
+  for(const text of ['id="licenses"','StreetKit.freshPhysics','松湾城','Bay.town','B.attempt','B.compile','B.north']){
+    assert.ok(html.includes(text),text);
+  }
+});
+
 test('the bay shares exact ground triangles with the map and has clear settlement greens',()=>{
   const {west,east,north,south,step,faces,points,ground,places,blocks,contains}=map;
   assert.equal((east-west)*(south-north),224*176);

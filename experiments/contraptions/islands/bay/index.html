@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>松湾城 · 奇械群岛</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 52 52" width="45" height="45" aria-hidden="true">
+        <g stroke="#173749" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+          <path fill="#ffbb39" d="M13 38V17L25 8L38 17V38Z"/>
+          <path fill="#fff3ce" d="M4 44V20H10V25H15V20H21V25H31V20H37V25H42V20H48V44Z"/>
+          <path fill="#1d5468" d="M19 44V36A7 7 0 0 1 33 36V44Z"/>
+          <path fill="#f26031" d="M25 12V2L40 6L25 10Z"/>
+          <path fill="none" d="M2 45Q8 40 14 45T26 45T38 45T50 45"/>
+          <path stroke="#068080" d="M8 49H18M24 49H44"/>
+        </g>
+      </svg>
+      <div>松湾城<small>奇械群岛</small></div>
+    </div>
+    <h1>推倒城里的<em>旧风车</em></h1>
+    <nav>
+      <button id="edit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h9a4 4 0 0 1 0 8H9a3 3 0 0 0 0 6h6"/><circle cx="4.5" cy="6" r="2.5"/><circle cx="18" cy="20" r="2.5"/></svg>改路线</button>
+      <button id="code" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6l-5 6 5 6M17 6l5 6-5 6M14 4l-4 16"/></svg>脚本<span>与图纸</span></button>
+      <button id="help" aria-label="规则和操作">?</button>
+    </nav>
+  </header>
+  <section id="box" aria-label="松湾城实景">
+    <canvas id="world" aria-label="三维地形与机械，拖动旋转，滚轮缩放"></canvas>
+    <canvas id="ink" aria-hidden="true"></canvas>
+    <div class="top">
+      <div class="tabs" id="examples" role="group" aria-label="手工方案">
+        <button id="east" disabled>东港直开</button>
+        <button id="south" disabled>南边商路</button>
+        <button id="north" disabled>北坡树林</button>
+      </div>
+      <div class="tabs" id="angles" role="group" aria-label="镜头">
+        <button id="overview" disabled>全景</button>
+        <button id="follow" disabled>跟车</button>
+        <button id="high" disabled>俯视</button>
+      </div>
+    </div>
+    <div id="badge">
+      <strong id="machine">山羊号</strong>
+      <span id="state">装配中</span>
+      <div id="reads" hidden>
+        <span id="distance"></span>
+        <span id="driveSpeed"></span>
+        <div id="outputs"><label>左<i><b></b></i></label><label>右<i><b></b></i></label></div>
+      </div>
+    </div>
+    <button id="radar" title="切换到全景" aria-label="在全景查看行驶轨迹" hidden><canvas width="430" height="284"></canvas></button>
+    <div id="editTips" hidden>点地面加路点，拖动圆点调整。点一下圆点可删除。</div>
+    <div id="busy" role="status">正在铺开松湾城…</div>
+    <div id="error" role="alert" hidden></div>
+    <div id="zoom">
+      <button id="plus" title="放大" aria-label="放大" disabled>+</button>
+      <button id="minus" title="缩小" aria-label="缩小" disabled>−</button>
+    </div>
+  </section>
+  <section id="player">
+    <button class="primary" id="go" disabled><b aria-hidden="true">▶</b><span>出发</span></button>
+    <button id="reset" aria-label="回到起点" title="回到起点" disabled>↶</button>
+    <div class="bar">
+      <input type="range" min="0" max="2700" step="1" value="0" id="seek" aria-label="回放时间" disabled>
+      <output id="clock">0.00 / 45 s</output>
+    </div>
+    <select id="pace" aria-label="回放速度">
+      <option value="auto">自动变速</option><option value="0.25">0.25 ×</option><option value="0.5">0.5 ×</option>
+      <option value="1">原速</option><option value="2">2 ×</option><option value="4">4 ×</option>
+    </select>
+    <button id="sound" aria-pressed="false">音效关</button>
+  </section>
+  <footer id="foot">
+    <p id="hint">牧场出发 · 可以先看地形，也可以直接发车。</p>
+    <div class="actions">
+      <button id="ref" hidden></button>
+      <button id="swap" disabled>对照</button>
+    </div>
+  </footer>
+  <section id="planner" hidden>
+    <div class="pick">
+      <label>出发地<select id="from"></select></label>
+      <label>朝向 <input id="facing" type="number" min="-360" max="360" value="0" step="1">°</label>
+      <span id="count"></span>
+      <button id="undo">撤销</button><button id="clear">清空</button>
+      <label id="followOption" hidden><input type="checkbox" id="usePoints">换循迹脚本</label>
+    </div>
+    <div class="actions"><button id="discard">取消</button><button class="primary" id="apply">用这条路</button></div>
+  </section>
+  <noscript>请使用支持 WebGL 2、WebAssembly 和 JavaScript 的浏览器打开。</noscript>
+</main>
+<dialog id="rules" aria-labelledby="rulesTitle">
+  <div class="cap"><h2 id="rulesTitle">推倒旧风车</h2><button data-close aria-label="关闭规则">×</button></div>
+  <article>
+    <p>给你 45 秒。机器的任何一部分碰过风车，红顶那一层的中心降到起始高度的一半或更低，保持半秒就算成功。散架不扣分。蓝顶城墙、房子和树干固定，只有风车会散开。</p>
+    <h3>路可以自己选</h3>
+    <p>画面里的三种走法都是手工样例。牧场在城后，城门朝东港。路是画在地上的。点「改路线」可以换出发地、拖动路点或直接清空。朝东是 0°，朝南是 90°。海外有海床，这里没有水动力。</p>
+    <h3>谁在开车？</h3>
+    <p>选手自己的脚本每秒读 20 次实况。车身、梁板和轮子每秒模拟 180 步。仪表显示第一对轮的左右指令，橙色表示反转。虚线是打算走的路，实线是实际轨迹。</p>
+    <p>拖动画面转动镜头，滚轮缩放，按空格播放或暂停，左右键逐帧查看，按住 Shift 一次跳半秒。达标后多播几秒再暂停，拖动时间条仍可看满 45 秒。</p>
+  </article>
+</dialog>
+<dialog id="desk" aria-labelledby="deskTitle">
+  <div class="cap"><h2 id="deskTitle">改装山羊号</h2><button data-close aria-label="关闭脚本和图纸">×</button></div>
+  <section class="editor">
+    <div class="tabs" id="pages"><button id="program">驾驶脚本</button><button id="drawing">机械图纸</button></div>
+    <div id="quick"><label>轮半径<input id="radius" type="number" min="0.31" max="0.8" step="0.01" value="0.70"> 格</label></div>
+    <p id="tapeWarning" hidden>这趟回放照用了原车的指令。应用后，新车会实时执行下面的脚本。</p>
+    <textarea spellcheck="false" id="source" aria-label="控制脚本" wrap="off" maxlength="6000"></textarea>
+    <textarea spellcheck="false" id="design" aria-label="机械图纸 JSON" wrap="off" maxlength="32000" hidden></textarea>
+    <details><summary>控制脚本怎么写？</summary>
+      <p>每秒执行 20 次。试试把脚本改成两行 <code>left = 1</code> 和 <code>right = 0.6</code>。左右轮各取 −1 到 1，0 制动，负数反转。未写的动力件照图纸运行。</p>
+      <p><code>dx dz dist</code> 是车到当前路点的向东、向南偏移和距离。<code>point</code> 是编号，<code>last</code> 是末点。改编号后下一次生效。<code>t dt x y z vx vy vz speed heading turnRate pitch up onGround detached</code> 可读取时间、位置、速度、姿态、接触和脱落状态。角度为弧度。</p>
+      <p>单独控制用 <code>left0 right0 fan0 joint0 coil0</code>，序号对应图纸数组，从 0 起。用 <code>m0</code> 到 <code>m7</code> 记住上次结果。支持算术、比较、<code>if / else</code>、<code>let</code>、<code>wrap clamp abs min max atan2 sqrt sin cos hypot sign floor round</code>。只执行数字脚本。</p>
+      <p>图纸可粘贴群岛装配台导出的 JSON。下方导入、导出包含机器、路线和脚本。</p>
+    </details>
+    <div id="problem" role="alert" hidden></div>
+    <div class="actions">
+      <button id="import">导入</button><input id="file" type="file" accept="application/json,.json" hidden>
+      <button id="export">导出</button><button id="try" class="primary">应用并试跑</button>
+    </div>
+  </section>
+</dialog>
+<script src="../../../demolition/street3d/kit.min.js"></script>
+<script src="../../workshop/joints.js"></script>
+<script src="../../workshop/blueprint.js"></script>
+<script src="../../workshop/sim.js"></script>
+<script src="../../workshop/courses.js"></script>
+<script src="../../workshop/fixtures.js"></script>
+<script src="../../workshop/assembly.js"></script>
+<script src="../../workshop/materials.js"></script>
+<script src="../../workshop/models.js"></script>
+<script src="../../workshop/sounds.js"></script>
+<script src="../kit.js"></script>
+<script src="../forces.js"></script>
+<script src="../fields.js"></script>
+<script src="../belts.js"></script>
+<script src="../engine.js"></script>
+<script src="../plans.js"></script>
+<script src="../belt-art.js"></script>
+<script src="../vessel.js"></script>
+<script src="../courtyard/yard.js"></script>
+<script src="../courtyard/diorama.js"></script>
+<script src="land.js"></script>
+<script src="stage.js"></script>
+<script src="control.js"></script>
+<script src="entry.js"></script>
+<script src="landscape.js"></script>
+<script src="town.js"></script>
+<script src="viewer.js"></script>
+<script src="chart.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

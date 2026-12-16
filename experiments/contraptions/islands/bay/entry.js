@@ -73,7 +73,7 @@ if (m1 > 0) {
     B.compile(script,design);
     return {...B.validate(data),design,script};
   }
-  async function attempt(data,{record=true,save,playback}={}){
+  async function attempt(data,{record=true,save,playback,progress}={}){
     const {design,script,...trial}=validateEntry(data);
     const next=B.compile(script,design);
     if(playback&&playback.length!==B.seconds*B.hz)throw Error('录制的指令长度不符');
@@ -84,7 +84,7 @@ if (m1 > 0) {
       frame++;
       return out;
     };
-    return B.run(design,trial,{record});
+    return B.run(design,trial,{record,progress});
   }
   Object.assign(B,{rover,entry,script,north,validateEntry,attempt});
   if(node)module.exports=B;

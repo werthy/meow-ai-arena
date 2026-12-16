@@ -195,15 +195,18 @@
     }
     return p;
   }
+  function paintMill(kit,o,p){
+    if(o.kind==='storey'||o.kind==='millhouse')tower(kit,o,p);
+    else if(o.kind==='sails')sails(kit,o,p);
+    else if(o.kind==='ramp')roof(kit,o,p);
+  }
   function decorate(kit,run,poses){
     yard(kit);
     for(const o of run.shapes){
       const p=poses[o.id];
       if(o.own)trim(kit,o,p,run.design.fans.length>0);
       else if(o.kind==='wall'||o.kind==='gate')masonry(kit,o,p);
-      else if(o.kind==='storey'||o.kind==='millhouse')tower(kit,o,p);
-      else if(o.kind==='sails')sails(kit,o,p);
-      else if(o.kind==='ramp')roof(kit,o,p);
+      else paintMill(kit,o,p);
     }
     const markers=run.events.filter(e=>e.type==='damage').map(({part,tick})=>
       ({id:part,tick,p:mark(kit,run.shapes[part])}));
@@ -215,5 +218,5 @@
       }
     };
   }
-  I.courtyard.decorate=decorate;
+  Object.assign(I.courtyard,{decorate,paintMill});
 })();

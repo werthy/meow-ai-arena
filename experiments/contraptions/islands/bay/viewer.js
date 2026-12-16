@@ -1,0 +1,237 @@
+(function(){
+  'use strict';
+  const T=StreetKit,I=Workshop,M=Bay.map,pi=Math.PI;
+  const clamp=(a,b,c)=>Math.max(b,Math.min(a,c));
+  function prism(s){
+    const g=new T.BoxGeometry().toNonIndexed(),p=g.attributes.position;
+    for(let i=0;i<p.count;i++)if(p.getX(i)*s<0)p.setY(i,-0.5);
+    g.computeVertexNormals();return g;
+  }
+  function kit(){
+    const cube=new T.BoxGeometry(),cyl=new T.CylinderGeometry(0.5,0.5,1,14);
+    const cone=new T.CylinderGeometry(0.01,0.5,1,8),tower=new T.CylinderGeometry(0.055,0.5,1,4);
+    const poly=new T.IcosahedronGeometry(0.5,0),ball=new T.SphereGeometry(0.5,12,9);
+    const tri={1:prism(1),'-1':prism(-1)},pillow=ball.clone();
+    const p=pillow.attributes.position;
+    const puff=v=>Math.sign(v)*0.5*Math.pow(Math.abs(v)*2,0.48);
+    for(let i=0;i<p.count;i++)p.setXYZ(i,puff(p.getX(i)),puff(p.getY(i)),puff(p.getZ(i)));
+    pillow.computeVertexNormals();
+    const materials={
+      solid:new T.MeshStandardMaterial({roughness:0.86,flatShading:true}),
+      mist:new T.MeshBasicMaterial(),flat:new T.MeshBasicMaterial(),
+      glow:new T.MeshBasicMaterial({transparent:true,opacity:0.83,depthWrite:false})
+    };
+    function batch(scene){
+      const entries=new Map(),scratch=new T.Object3D(),product=new T.Matrix4();
+      function put(p,geo,color,x,y,z,w,h,d,rz=0,rx=0,ry=0,style='solid'){
+        const key=geo.id+'/'+style+'/'+Number(!!p);
+        if(!entries.has(key))entries.set(key,{geo,style,items:[],mobile:!!p});
+        scratch.position.set(x,y,z);scratch.rotation.set(rx,ry,rz);scratch.scale.set(w,h,d);
+        scratch.updateMatrix();
+        entries.get(key).items.push({p,matrix:scratch.matrix.clone(),color});
+      }
+      const box=(p,...a)=>put(p,cube,...a);
+      const disc=(p,c,x,y,z,w,d)=>put(p,cyl,c,x,y,z,w,d,w,0,pi/2);
+      const api={box,disc,cyl,cone,poly,put,ball,tower,tri,pillow};
+      function mount(){
+        const c=new T.Color();
+        for(const g of entries.values()){
+          const mesh=g.mesh=new T.InstancedMesh(g.geo,materials[g.style],g.items.length);
+          mesh.castShadow=mesh.receiveShadow=g.style==='solid';mesh.frustumCulled=false;
+          g.items.forEach(({matrix,color},i)=>{
+            if(!g.mobile)mesh.setMatrixAt(i,matrix);
+            mesh.setColorAt(i,c.set(color));
+          });
+          scene.add(mesh);
+        }
+      }
+      function refresh(poses){
+        const updated=new Set(poses);
+        for(const g of entries.values())if(g.mobile){
+          g.items.forEach(({p,matrix},i)=>{
+            if(!updated.has(p)){p.updateMatrix();updated.add(p)}
+            g.mesh.setMatrixAt(i,product.multiplyMatrices(p.matrix,matrix));
+          });
+          g.mesh.instanceMatrix.needsUpdate=true;
+        }
+      }
+      function clear(){
+        for(const {mesh} of entries.values()){scene.remove(mesh);mesh.dispose()}
+        entries.clear();
+      }
+      return {api,mount,refresh,clear};
+    }
+    return batch;
+  }
+  function trim({box},run,poses,lane){
+    const [w,h,d]=run.design.parts[0].size;
+    if(w!==2.6||d!==2.1||h!==0.6)return;
+    const c=lane?0xe55a21:0x009aa9,p=poses[0],ink=0x20394d;
+    box(p,c,0,0,0,2.54,0.635,2.115);
+    box(p,ink,0,0.33,0,1.62,0.044,1.3);
+    box(p,0xffb624,0,0.36,0,1.45,0.034,1.15);
+    for(const s of [-1,1]){
+      box(p,ink,1.296,0,0.71*s,0.06,0.39,0.44);
+      box(p,0xffef99,1.335,0.02,0.71*s,0.051,0.22,0.34);
+      box(p,ink,-1.301,0,0.69*s,0.046,0.43,0.43);
+      box(p,0xff4f2c,-1.328,0.035,0.69*s,0.013,0.22,0.24);
+      box(p,0xfffadb,0.07,0.386,0.156*s,0.52,0.015,0.154,0,0,0.76*s);
+      box(p,0xffedcc,-0.06,0.324,0.86*s,2.16,0.018,0.123);
+    }
+    for(let i=-3;i<=3;i++)box(p,ink,-1.331,0,0.11*i,0.037,0.21,0.055);
+  }
+  function point(run,t,i=0){
+    const a=run.frames,k=clamp(Math.round(t),0,run.ticks)*run.stride+i*7;
+    return [a[k],a[k+1],a[k+2]];
+  }
+  // A low-pass travel direction is precomputed from the recorded positions.
+  // Looking back at a frame produces the same view even after scrubbing.
+  function course(run){
+    const list=[],v=new T.Vector3(),q=new T.Quaternion().fromArray(run.frames,3);
+    v.set(1,0,0).applyQuaternion(q);
+    let yaw=Math.atan2(-v.x,-v.z);
+    for(let n=0;n<=run.ticks;n++){
+      const [x,,z]=point(run,n-12),[u,,a]=point(run,n+30);
+      if(Math.hypot(u-x,a-z)>1.1){
+        q.fromArray(run.frames,n*run.stride+3);
+        v.set(1,0,0).applyQuaternion(q);
+        // Stay on the same side of the car during a reversal.
+        const sign=(u-x)*v.x+(a-z)*v.z<0?-1:1;
+        const e=Math.atan2((x-u)*sign,(z-a)*sign)-yaw;
+        yaw+=Math.sin(e)*0.066;
+      }
+      list.push(yaw);
+    }
+    return list;
+  }
+  function viewer(canvas){
+    const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+    renderer.setPixelRatio(Math.min(1.6,devicePixelRatio||1));
+    renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+    const scene=new T.Scene(),camera=new T.PerspectiveCamera(31,1,0.14,980);
+    scene.background=new T.Color(0xbbe5f1);scene.fog=new T.Fog(0xcde8e4,80,210);
+    scene.add(new T.HemisphereLight(0xfff5e5,0xffe3bc,1.76));
+    const sun=new T.DirectionalLight(0xfff6de,2.22);
+    sun.position.set(-60,115,48);sun.castShadow=true;
+    Object.assign(sun.shadow.camera,{left:-123,right:123,bottom:-110,top:110,near:1,far:290});
+    sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=0.045;sun.shadow.bias=-0.00022;
+    scene.add(sun,sun.target);
+    const overview=Bay.landscape(scene),batch=kit();
+    const land=batch(scene);Bay.town(land.api);land.mount();
+    const target=new T.Vector3(),tmp=new T.Vector3();
+    let sizeX=0,sizeY=0,run,poses,ship,entry,directions,tick=0;
+    let mode='overview',zoom=1,heading=0.25,pitch=0.87,pan=[0,0],locked=false;
+    function load(r,lane=0){
+      if(entry)entry.clear();
+      run=r;entry=batch(scene);directions=course(run);
+      poses=run.shapes.map(()=>new T.Object3D());
+      ship=I.vessel(entry.api,run,poses,lane);
+      for(const o of run.shapes)if(!o.own)I.courtyard.paintMill(entry.api,o,poses[o.id]);
+      trim(entry.api,run,poses,lane);
+      entry.mount();tick=0;
+    }
+    function pose(){
+      let i=run.stride*tick;
+      for(const p of poses){
+        p.position.fromArray(run.frames,i);p.quaternion.fromArray(run.frames,i+3);i+=7;
+        p.updateMatrix();
+      }
+      ship.pose(tick);entry.refresh(poses);
+    }
+    function orient(next){
+      mode=next;zoom=1;locked=false;pan=[0,0];
+      if(mode==='overview'){heading=0.25;pitch=0.87}
+      if(mode==='plan'){heading=0;pitch=pi/2-0.001}
+      if(mode==='follow'){heading=0.7;pitch=0.52}
+      if(mode==='high'){heading=0;pitch=1.29}
+    }
+    function aim(){
+      const aspect=camera.aspect;
+      const plan=mode==='plan',wide=mode==='overview'||plan,follow=mode==='follow';
+      let x=0,y=3,z=0,d;
+      if(wide){
+        x=pan[0];z=pan[1];
+        d=Math.min(778,(plan?Math.max(178,226/aspect):Math.max(116,199/aspect))*zoom/0.555);
+        if(!plan){x-=3;z+=2}
+      }else{
+        [x,y,z]=point(run,tick);
+        // Stay in the scene even if an entry leaves the island.
+        x=clamp(x,M.west,M.east);y=clamp(y,M.sea,110);z=clamp(z,M.north,M.south);
+        let ahead=0,arch=0;
+        if(!locked&&follow){
+          const near=clamp((22-Math.hypot(x-16,z))/14,0,1);
+          // Favour the open side of the island when passing the curtain wall.
+          const side=(z*Math.sin(-directions[tick])+(x-19)*Math.cos(directions[tick]))/17;
+          const raw=directions[tick]+0.72*clamp(side,-1,1);
+          const a=0.24-raw;
+          heading=raw+Math.atan2(Math.sin(a),Math.cos(a))*near;
+          pitch=0.51-0.13*near;
+          // Look down into the grove before the canopy crosses the sight line.
+          let density=0;
+          for(const b of M.blocks)if(b.kind==='tree'){
+            const t=clamp((13-Math.hypot(x-b.x,z-b.z))/11,0,1);
+            density=Math.max(density,t*t*(3-2*t));
+          }
+          pitch+=density*0.58;
+          // Look through a low arch instead of burying the camera in the roof.
+          const k=clamp((20-Math.hypot(x-44,z*2.75))/9,0,1);
+          arch=k*k*(3-2*k);
+          const da=pi/2-heading;
+          heading+=Math.atan2(Math.sin(da),Math.cos(da))*arch;
+          pitch+=(0.145-pitch)*arch;
+          ahead=2.08*(1-near);
+          x-=Math.sin(directions[tick])*ahead;
+          z-=Math.cos(directions[tick])*ahead;
+          x+=(16-x)*near*0.45;z-=z*near*0.48;y+=(2.22-y)*near*0.65;
+        }
+        d=(follow?Math.max(19,24/aspect)*(1-0.25*arch):Math.max(49,60/aspect))*zoom;
+        y+=0.72;
+      }
+      const h=Math.cos(pitch)*d;
+      target.set(x,y,z);
+      camera.position.set(x+Math.sin(heading)*h,y+Math.sin(pitch)*d,z+Math.cos(heading)*h);
+      camera.lookAt(target);camera.updateMatrixWorld();
+      scene.fog.near=d+(wide?49:18);scene.fog.far=d+(wide?186:104);
+    }
+    function draw(at=tick){
+      if(!run)return;
+      const w=Math.round(canvas.clientWidth),h=Math.round(canvas.clientHeight);
+      if(!w||!h)return;
+      if(w!==sizeX||h!==sizeY){
+        sizeX=w;sizeY=h;renderer.setSize(w,h,false);
+        camera.aspect=w/h;camera.updateProjectionMatrix();
+      }
+      tick=clamp(Math.round(at),0,run.ticks);
+      pose();aim();renderer.render(scene,camera);
+    }
+    function project(x,y,z){
+      tmp.set(x,y,z).project(camera);
+      return [(tmp.x+1)*sizeX/2,(1-tmp.y)*sizeY/2,tmp.z];
+    }
+    function ground(x,y){
+      const p=camera.position,ray=tmp.set(x*2/sizeX-1,1-y*2/sizeY,0.5).unproject(camera).sub(p).normalize();
+      if(ray.y>=-0.02)return null;
+      let a=0,b=(p.y+15)/-ray.y;
+      for(let i=0;i<22;i++){
+        const k=(a+b)/2,h=M.ground(p.x+ray.x*k,p.z+ray.z*k);
+        if(p.y+ray.y*k>h)a=k;else b=k;
+      }
+      return [p.x+ray.x*a,p.z+ray.z*a];
+    }
+    function orbit(dx,dy){
+      if(mode==='plan')return;
+      locked=true;heading-=dx*0.006;pitch=clamp(pitch+dy*0.006,0.12,pi/2-0.002);
+    }
+    function move(dx,dz){
+      pan=[clamp(pan[0]+dx,-100,100),clamp(pan[1]+dz,-75,75)];
+    }
+    function scale(delta){
+      zoom=clamp(zoom*Math.exp(delta*0.001),mode==='overview'||mode==='plan'?0.09:0.35,mode==='plan'?1.3:2.9);
+    }
+    return {load,draw,project,ground,orbit,move,scale,orient,overview,
+      get mode(){return mode},get angle(){return heading},get zoom(){return zoom},
+      get unitsPerPixel(){return 2*camera.position.distanceTo(target)*Math.tan(camera.fov*pi/360)/sizeY},
+      stats:()=>({...renderer.info.render})};
+  }
+  Object.assign(Bay,{viewer,point});
+})();
