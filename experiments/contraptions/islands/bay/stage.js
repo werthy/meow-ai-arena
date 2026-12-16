@@ -6,6 +6,7 @@
   const B=node?{map:require('./land.js')}:Bay,M=B.map,{mill}=M.places;
   const places=['pasture','village','wood','quay'],hz=20,seconds=45;
   const channels={left:'left',right:'right',links:'joint',fans:'fan',coil:'coil'};
+  const upright=q=>1-2*(q.x*q.x+q.z*q.z);
   const clamp=(n,lo=-1,hi=1)=>Math.max(lo,Math.min(hi,n));
   function validate({from='pasture',route=[],heading=0}={}){
     if(!places.includes(from))throw Error('请选择地图上的出发地');
@@ -45,7 +46,8 @@
         if(was&&!contact)off={step:e.index,x:p.x,z:p.z};
         if(off&&contact){
           const steps=e.index-off.step;
-          if(entered===null&&steps>(longest?.steps||0))
+          // A jump can begin outdoors and land inside the walls.
+          if((entered===null||off.step<entered)&&steps>(longest?.steps||0))
             longest={start:off.step,steps,span:I.round(Math.hypot(p.x-off.x,p.z-off.z))};
           off=null;
         }
@@ -56,7 +58,7 @@
         const dx=tx-p.x,dz=tz-p.z,fx=1-2*(q.y*q.y+q.z*q.z),fz=2*(q.x*q.z-q.w*q.y);
         return {
           x:p.x,y:p.y,z:p.z,vx:vel.x,vy:vel.y,vz:vel.z,speed:Math.hypot(vel.x,vel.z),
-          heading:Math.atan2(fz,fx),turnRate:-omega.y,up:1-2*(q.x*q.x+q.z*q.z),
+          heading:Math.atan2(fz,fx),turnRate:-omega.y,up:upright(q),
           pitch:Math.asin(clamp(2*(q.x*q.y+q.w*q.z))),pitchRate:omega.z*fx-omega.x*fz,
           t:(e.index-1)/e.rate,dt:1/hz,onGround:+contact,detached:e.parts.size-e.connected.size,
           tx,tz,dx,dz,dist:Math.hypot(dx,dz),goalX:mill.x,goalZ:mill.z,
@@ -83,6 +85,7 @@
         return outputs[key+i]??outputs[key]??1;
       };
       const meter=()=>({distance:I.round(length),near:I.round(progress),point:index,airSteps:off?e.index-off.step+1:0,
+        up:body?I.round(upright(body.rotation())):1,
         left:e.index?outputs.left0??outputs.left??1:0,right:e.index?outputs.right0??outputs.right??1:0,
         speed:body?I.round(Math.hypot(body.linvel().x,body.linvel().z)):0,
         floor,loose,inside:entered!==null,hit:touch!==null,down:fell>=I.courtyard.hold*e.rate});

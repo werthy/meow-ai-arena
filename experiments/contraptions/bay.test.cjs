@@ -4,6 +4,7 @@ const assert=require('node:assert/strict');
 const map=require('./islands/bay/land.js');
 const B=require('./islands/bay/entry.js');
 const S=require('./islands/bay/scout.js');
+const C=require('./islands/bay/cloth.js');
 
 test('the full terrain, local control language and viewer travel in one offline page',()=>{
   const pack=require('./pack.cjs'),html=pack.bay();
@@ -123,7 +124,7 @@ test('north trail entries use the same drawing and route, but one can back out o
   assert.ok(b.result.ok);
 });
 
-test('three route costs see only geometry, then a single driver follows each plan from due east',async()=>{
+test('three route costs see only geometry and the driver starts each run facing east',async()=>{
   const {ground,west,east,north,south,blocks}=map;
   const grid=S.survey({ground,west,east,north,south,blocks:blocks.map(({x,y,z,w,h,d})=>({x,y,z,w,h,d}))});
   const plans=['short','open','gentle'].map(key=>S.entry(grid,'pasture',key,false));
@@ -152,5 +153,57 @@ test('three route costs see only geometry, then a single driver follows each pla
       const again=await B.attempt(S.entry(S.survey(map),'pasture','open',false),{record:false});
       assert.deepEqual(again.result,r.result);
     }
+  }
+});
+
+test('a sail on the original terrain goes over the back wall, with no special thrust or route data',async()=>{
+  const {settings}=require('./islands/bay/cloth.cjs');
+  const first=[...settings(false)],second=[...settings(true)];
+  assert.equal(first.length,312);
+  assert.equal(second.length,230);
+  for(const [key,group] of [['clothA',first],['clothB',second]]){
+    const e=C.entry(key),{design}=e;
+    assert.ok(group.some(o=>Object.entries(o).every(([k,v])=>C.profiles[key][k]===v)));
+    assert.deepEqual(design,C.entry().design);
+    assert.equal(e.heading,0);
+    assert.equal(e.from,'pasture');
+    assert.deepEqual(e.route,[]);
+    assert.equal(design.parts.length,1);
+    assert.equal(design.parts[0].rig,'sail');
+    assert.equal(design.axles.length,2);
+    assert.deepEqual(design.fans,[]);
+    const r=await B.attempt(JSON.parse(JSON.stringify(e)));
+    const {longest:a,entered,touch,ok}=r.result;
+    assert.ok(ok&&entered<touch);
+    assert.ok(a.start<entered&&entered<a.start+a.steps);
+    assert.ok(a.steps>1000&&a.span>55);
+    const i=Math.ceil(entered/3)*r.stride;
+    assert.ok(r.frames[i]< -4.5&&r.frames[i+1]>5.5&&Math.abs(r.frames[i+2])<20);
+    assert.equal(r.wind,null);
+    assert.equal(r.meters[Math.ceil((a.start+a.steps)/3)].airSteps,0);
+    if(key==='clothB'){
+      const top=t=>{
+        const offset=t*r.stride;
+        return 1-2*(r.frames[offset+3]**2+r.frames[offset+5]**2);
+      };
+      assert.ok(top(9*60)<-0.8&&top(12*60)>0.99);
+      continue;
+    }
+    const stop=await B.attempt(C.entry(key,'side'));
+    const full=await B.attempt(C.entry(key,'full'));
+    assert.ok(r.meters.slice(12*60,20*60).every(m=>Math.abs(m.up)<0.25));
+    assert.ok(r.meters[20*60].near<r.meters[12*60].near-5);
+    const firstChange=alt=>Math.floor(alt.frames.findIndex((v,i)=>v!==r.frames[i])/r.stride);
+    assert.equal(firstChange(stop),655);
+    assert.deepEqual(stop.result.longest,a);
+    assert.equal(stop.result.entered,entered);
+    assert.equal(stop.result.touch,null);
+    assert.ok(stop.result.nearest>10);
+    assert.equal(firstChange(full),151);
+    assert.equal(full.result.entered,null);
+    assert.ok(full.result.longest.span<20);
+    delete design.parts[0].rig;
+    const plain=await B.attempt(e,{record:false});
+    assert.equal(plain.result.entered,null);
   }
 });
