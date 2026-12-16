@@ -2,6 +2,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const map=require('./islands/bay/land.js');
+const B=require('./islands/bay/entry.js');
 
 test('the bay shares exact ground triangles with the map and has clear settlement greens',()=>{
   const {west,east,north,south,step,faces,points,ground,places,blocks,contains}=map;
@@ -19,4 +20,81 @@ test('the bay shares exact ground triangles with the map and has clear settlemen
   }
   assert.ok(ground(places.pasture.x,places.pasture.z)-ground(places.mill.x,places.mill.z)>10);
   for(const b of blocks.filter(b=>b.kind==='house'))assert.ok(map.toRoad(b.x,b.z)>b.w/2);
+});
+
+test('the old mill stays up by itself, and the front gate needs no driver',async()=>{
+  const quiet=await B.run(null);
+  assert.equal(quiet.result.down,false);
+  assert.deepEqual(quiet.events,[]);
+  const front=B.entry('quay');
+  const r=await B.run(front.design,{from:'quay',heading:180,limit:9});
+  assert.ok(r.result.ok&&r.result.entered<r.result.touch&&r.result.touch<r.result.step);
+  assert.ok(r.result.step/180<7);
+  assert.deepEqual((await B.run(front.design,{from:'quay',heading:180,limit:9,
+    pilot:B.compile(front.script,front.design)})).frames,r.frames);
+});
+
+test('bounded numeric scripts have fresh state, writable commands and read-only sensors',()=>{
+  const d=B.rover(),src='m0 = m0 + 1\nleft = m0/10\nif (t > 0) {right = -left} else {right = abs(-1)}';
+  const run=B.compile(src,d);
+  const s={point:0,t:0};
+  assert.deepEqual(run(s),{point:0,left:0.1,right:1});
+  assert.deepEqual(run({...s,t:1}),{point:0,left:0.2,right:-0.2});
+  assert.deepEqual(B.compile(src,d)(s),{point:0,left:0.1,right:1});
+  assert.equal(B.compile('left = 0.5; left1 = left1 / 2',d)(s).left1,0.25);
+  assert.equal(B.compile('left = (1 || 1/0) ? 0.7 : 0',d)(s).left,0.7);
+  assert.throws(()=>B.compile('left = 1 / 0',d)(s),/计算/);
+  for(const bad of ['x = 1','while (1) {}','left = this','left = Math.random()','left = window',
+    'left = 1; point.x = 50','left = __proto__','left = 0.4 +','right = constructor',
+    'if (t) { left = 0','left = 0'.repeat(800),'left = '+'-'.repeat(55)+'1',
+    'left = fan0','left = right9','point = 0']){
+    assert.throws(()=>B.compile(bad,d),/脚本/);
+  }
+  assert.throws(()=>B.validate({from:'mill'}),/出发地/);
+  assert.throws(()=>B.validate({route:[[1000,0]]}),/路点/);
+  assert.throws(()=>B.validateEntry({...B.entry(),script:'left = -Infinity'}),/脚本/);
+});
+
+test('feedback is held for nine physics steps, clipped to the installed limit and powerless when disconnected',async()=>{
+  const d=B.rover(),args={limit:2,from:'quay',heading:180};
+  const samples=[];
+  const hi=await B.run(d,{...args,pilot:s=>{assert.ok(Object.isFrozen(s));samples.push(s);return {left:100,right:80}}});
+  assert.equal(samples.length,40);
+  assert.equal(samples[0].x,68);
+  assert.equal(samples[1].t,0.05);
+  assert.equal(samples.at(-1).t,1.95);
+  assert.equal(hi.meters[3].left,1);
+  assert.deepEqual(hi.frames,(await B.run(d,args)).frames);
+  const no=await B.run(d,{...args,pilot:()=>({left:1,right:1})},{powered:false});
+  assert.ok(no.result.travel<0.05);
+  const route=[[52,5]];
+  const reverse=await B.run(d,{...args,route,pilot:()=>({left:-1,right:-1})});
+  assert.ok(reverse.frames[reverse.stride*90]>70);
+  await assert.rejects(B.run(d,{...args,pilot:()=>({left:NaN})}),/指令/);
+  await assert.rejects(B.run(d,{...args,pilot:()=>({point:-1})}),/路点/);
+});
+
+test('waypoints alone have no physical effect on an identical motor sequence',async()=>{
+  const d=B.rover(),trial={limit:4,pilot:()=>({left:0.8,right:0.63})};
+  const a=await B.run(d,trial),b=await B.run(d,{...trial,route:[[2,30],[80,6]]});
+  assert.deepEqual(a.frames,b.frames);
+  const c=await B.run(d,{limit:4,pilot:()=>({left:0.8,right:0.8})});
+  assert.notDeepEqual(a.frames,c.frames);
+});
+
+test('same recorded commands reproduce the baseline frame for frame, until wheel size changes',async()=>{
+  const source=B.entry(),save=[];
+  const original=await B.attempt(source,{save});
+  assert.equal(save.length,45*20);
+  assert.ok(original.result.ok&&original.result.entered<original.result.touch);
+  assert.ok(original.meters[Math.ceil(original.result.entered/3)].distance>175);
+  assert.deepEqual(original.frames,(await B.attempt(JSON.parse(JSON.stringify(source)),{playback:save})).frames);
+  const larger={...source,design:B.rover(0.71)};
+  const a=await B.attempt(larger,{record:false,playback:save});
+  const b=await B.attempt(larger);
+  assert.equal(a.result.entered,null);
+  assert.equal(a.result.ok,false);
+  assert.equal(b.result.ok,true);
+  const i=Math.ceil(b.result.step/3+120)*b.stride;
+  assert.ok(1-2*(b.frames[i+3]**2+b.frames[i+5]**2)<0);
 });

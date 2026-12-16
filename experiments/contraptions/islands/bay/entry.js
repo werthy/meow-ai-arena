@@ -1,0 +1,59 @@
+// Participant files. Nothing in the map or referee refers to this drawing,
+// its waypoints or its control program.
+(function(){
+  'use strict';
+  const node=typeof module!=='undefined',B=node?require('./control.js'):Bay,I=node?B.I:Workshop;
+  function rover(radius=0.70){
+    const y=Number((radius+0.01).toFixed(6));
+    const d=I.plans.hull('山羊号','beech',2.6,0.6,2.1,0,y);
+    return I.plans.wheels(d,[-0.8,0.8],y,radius,20);
+  }
+  const script=`// 每秒运行 20 次。正前方指东时，朝向是 0。
+let error = wrap(atan2(dz, dx) - heading)
+let turn = clamp(1.45 * error - 0.26 * turnRate, -1, 1)
+let gas = 0.85 * max(0, 1 - abs(error) * 0.8)
+
+// 弯急时降速。左右轮可以反转。
+let limit = abs(error) > 0.55 ? 5 : 30
+gas = gas - max(0, speed - limit) * 0.07
+left = gas + turn
+right = gas - turn
+
+// 提前看向下一点，最后一点是风车
+if (dist < 6 && point < last) {
+  point = point + 1
+}`;
+  const stops={
+    pasture:[[-62,17],[-48,34],[-25,44],[16,39],[40,38],[56,29],[62,15],[61,2],[54,0],[37,0],[28,0]],
+    village:[[-12,44],[16,39],[40,38],[56,29],[62,15],[61,2],[54,0],[37,0],[28,0]],
+    wood:[[35,-44],[49,-39],[57,-28],[61,-16],[61,-1],[53,0],[36,0],[27,0]],
+    quay:[]
+  };
+  function entry(from='pasture'){
+    const heading=from==='quay'?180:0;
+    return {from,heading,route:stops[from].map(p=>p.slice()),design:rover(),
+      script:from==='quay'?'// 车头朝向城门，全程直开。\nleft = 1\nright = 1':script};
+  }
+  function validateEntry(data){
+    if(!data||typeof data!=='object')throw Error('缺少参赛作品');
+    const design=I.parse(JSON.stringify(data.design));
+    const {script}=data;
+    B.compile(script,design);
+    return {...B.validate(data),design,script};
+  }
+  async function attempt(data,{record=true,save,playback}={}){
+    const {design,script,...trial}=validateEntry(data);
+    const next=B.compile(script,design);
+    if(playback&&playback.length!==B.seconds*B.hz)throw Error('录制的指令长度不符');
+    let frame=0;
+    trial.pilot=s=>{
+      const out=playback?playback[frame]:next(s);
+      if(save)save.push({...out});
+      frame++;
+      return out;
+    };
+    return B.run(design,trial,{record});
+  }
+  Object.assign(B,{rover,entry,script,validateEntry,attempt});
+  if(node)module.exports=B;
+})();

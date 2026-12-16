@@ -11,24 +11,7 @@
     return Math.hypot(x-o.at[0],y-o.at[1],z-o.at[2]);
   };
   const sideNames={gate:'院门',wall:'后墙'};
-  function build(e){
-    e.floor(-12,32,0,0,30,'meadow');
-    const protectedBlocks=[],mill=[];
-    // Surface and geometry, not a path check, determine what gets through.
-    function stone(side,x,y,z,h,d,style){
-      const a=e.item(side,[x,y,z],[1,h,d],{style,density:1.1,friction:0.7});
-      protectedBlocks.push(a);
-    }
-    for(const z of [-2.25,2.25]){
-      for(let j=0;j<2;j++)stone('gate',gateX,j+0.5,z,1,1.5,'post');
-    }
-    stone('gate',gateX,2.35,0,0.7,6,'arch');
-    for(const z of [-2,0,2]){
-      for(let j=0;j<3;j++)stone('wall',farX,0.45+0.9*j,z,0.9,2,'course');
-    }
-    for(const side of ['gate','wall'])for(const z of [-2.5,-1.25,0,1.25,2.5]){
-      stone(side,side==='gate'?gateX:farX,2.95,z,0.5,0.75,'crown');
-    }
+  function raiseMill(e,millX,mill){
     function piece(kind,at,size,opts={}){
       const o=e.item(kind,at,size,{density:0.42,friction:0.58,...opts});
       mill.push(o);return o;
@@ -51,6 +34,27 @@
     e.clamp(...blades,axis).setContactsEnabled(false);
     e.pin(top,blades[0],axis);
     for(const blade of blades)blade.b.setAngvel({x:0,y:0,z:-0.75},true);
+    return top;
+  }
+  function build(e){
+    e.floor(-12,32,0,0,30,'meadow');
+    const protectedBlocks=[],mill=[];
+    // Surface and geometry, not a path check, determine what gets through.
+    function stone(side,x,y,z,h,d,style){
+      const a=e.item(side,[x,y,z],[1,h,d],{style,density:1.1,friction:0.7});
+      protectedBlocks.push(a);
+    }
+    for(const z of [-2.25,2.25]){
+      for(let j=0;j<2;j++)stone('gate',gateX,j+0.5,z,1,1.5,'post');
+    }
+    stone('gate',gateX,2.35,0,0.7,6,'arch');
+    for(const z of [-2,0,2]){
+      for(let j=0;j<3;j++)stone('wall',farX,0.45+0.9*j,z,0.9,2,'course');
+    }
+    for(const side of ['gate','wall'])for(const z of [-2.5,-1.25,0,1.25,2.5]){
+      stone(side,side==='gate'?gateX:farX,2.95,z,0.5,0.75,'crown');
+    }
+    const top=raiseMill(e,millX,mill);
 
     const fallen=new Set(),notes=new Map();
     let firstLow=null,firstFall=null,firstDamage=null,shift=0,lowest=height;
@@ -107,6 +111,6 @@
     };
   }
   I.sites.courtyard={title:'风车小院',seconds,view:[6.7,2.45,21.4],height:9.8,angle:0.26,build};
-  I.courtyard={height,gateX,millX,farX,slip,hold};
+  I.courtyard={height,gateX,millX,farX,slip,hold,raiseMill};
   if(node)module.exports=I;
 })();

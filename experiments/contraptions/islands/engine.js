@@ -86,6 +86,20 @@
       floor(x1,x2,top=0,z=0,depth=12,kind='land',style) {
         return E.item(kind,[(x1+x2)/2,top-0.3,z],[x2-x1,0.6,depth],{fixed:true,style});
       },
+      // Static scenery need not occupy a replay slot for every tree in every frame.
+      terrain({points,faces,blocks}) {
+        const b=w.createRigidBody(R.RigidBodyDesc.fixed());
+        const add=(shape,kind,style)=>{
+          const c=w.createCollider(shape.setFriction(0.62),b);
+          byCollider.set(c.handle,{b,c,kind,style,own:false,fixed:true});
+        };
+        add(R.ColliderDesc.trimesh(points,faces,R.TriMeshFlags.FIX_INTERNAL_EDGES),'ground');
+        for(const {x,y,z,w:width,h,d,kind,style} of blocks){
+          const shape=kind==='tree'?R.ColliderDesc.cylinder(h/2,width/2):
+            R.ColliderDesc.cuboid(width/2,h/2,d/2);
+          add(shape.setTranslation(x,y+h/2,z),kind,style);
+        }
+      },
       pin(a,b,at,limits=null,axis=v(0,0,1)) {
         const j=w.createImpulseJoint(R.JointData.revolute(origin(at,a),origin(at,b),axis),a.b,b.b,true);
         if (limits) j.setLimits(...limits);
@@ -159,14 +173,15 @@
       if (control?.type==='loose') sense.set(control.sensor,false);
       drives.push({type,index,name,active:0,update(){
         if (!powered||!available()) {this.active=0;return}
-        const signal=clock(E.index-1,(event,id)=>{
+        let signal=clock(E.index-1,(event,id)=>{
           if (event==='loose') return sense.get(id);
           const sensor=parts.get(id);
           return event==='water'?sensor.wet>0.02:E.contacts(sensor,o=>!o.own);
         });
+        if (E.command&&['links','fans','coil'].includes(type)) signal*=E.command(type,index);
         if (signal!==this.active) {
           this.active=signal;
-          if (control&&type!=='release') {
+          if (control&&type!=='release'&&!E.command) {
             const note=type==='coil'?(signal?signal*E.design.parts[index].coil.pole>0?' 红极':' 蓝极':' 断电'):
               signal<0?' 反转':signal?control.pattern?' 正转':' 开启':' 停止';
             E.event('power',name+note,{typeId:type,index,signal});
@@ -287,6 +302,12 @@
             pair.driven=!!on;
             if (on) motorize(pair.joint,-pair.speed,on);
           }
+        },on=>{
+          if (!E.command) return;
+          // A live command sets the motor's target, never the wheel velocity.
+          // Zero means brake. A disconnected timer still lets the axle coast.
+          for (const k of [0,1]) if (pairs[k].speed)
+            motorize(pairs[k].joint,-pairs[k].speed*E.command(k?'right':'left',i),on);
         });
       });
       fans.forEach((f,i)=>{
@@ -323,11 +344,12 @@
     };
   }
 
-  async function run(d,id,{record=true,powered=true,unbreakable=false,level=0,free=false,rule,track,range}={}) {
+  async function run(d,id,{record=true,powered=true,unbreakable=false,level=0,free=false,rule,track,range,trial}={}) {
     const custom=id==='studio'&&track!==undefined;
     const bench=id==='range'&&I.range?.compile(range);
     if ((!custom&&!bench&&!Object.hasOwn(I.sites,id))||![-1,0,1].includes(level)) throw Error('未知场地或档位');
-    const site=bench||(custom?I.yard.compile(track):I.sites[id]),kit=I.kit(rule||site.kit);
+    const base=bench||(custom?I.yard.compile(track):I.sites[id]);
+    const site=base.prepare?base.prepare(trial,d):base,kit=I.kit(rule||site.kit);
     if (bench) {
       powered=powered&&!bench.range.off;
       unbreakable=unbreakable||bench.range.safe;
@@ -349,7 +371,7 @@
       const magnets=I.fields.field(E.all,dt);
       const ticks=E.seconds*fps,stride=E.all.length*7,n=d?.links.length||0,k=mech.drives.length;
       const samples=(stride,C=Float32Array)=>record?new C((ticks+1)*stride):null;
-      const frames=samples(stride),loads=samples(n),lengths=samples(n),signals=samples(k,Int8Array);
+      const frames=samples(stride),loads=samples(n),lengths=samples(n),signals=samples(k,E.command?Float32Array:Int8Array);
       const pressure=rigs.length?samples(rigs.length*3):null;
       const fields=magnets?samples(magnets.ids.length*4):null;
       const transfers=mech.belts.length?samples(mech.belts.length*4):null;
