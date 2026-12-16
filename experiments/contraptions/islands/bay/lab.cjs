@@ -19,11 +19,25 @@ async function comparison(){
     const e=B.entry(id);
     table.push(line(B.map.places[id].name,await B.attempt(e,{record:false})));
   }
+  for(const live of [false,true])table.push(line(live?'北路·尝试脱困':'北路·只追路点',
+    await B.attempt(B.north(live),{record:false})));
+  console.table(table);
+}
+async function escapeSweep(){
+  const table=[];
+  for(const [reverse,turn,forward] of [[1.2,0.32,1],[1.4,0.25,0.8],[1.3,0.48,1],[1.5,0.4,1.25],[1.15,0.3,1.4]]){
+    for(const side of [-1,1]){
+      const e=B.north(true,{reverse,turn,forward,side});
+      table.push(line([reverse,turn,forward,side].join(' / '),await B.attempt(e,{record:false})));
+    }
+  }
   console.table(table);
 }
 async function main(command,arg){
   if(command==='compare')return comparison();
+  if(command==='sweep')return escapeSweep();
   if(command==='example'){
+    if(arg==='ridge'){console.log(JSON.stringify(B.north(),null,2));return}
     if(arg&&!B.places.includes(arg))throw Error('出发地可选 '+B.places.join(' / '));
     console.log(JSON.stringify(B.entry(arg),null,2));return;
   }
@@ -32,7 +46,7 @@ async function main(command,arg){
     const r=await B.attempt(e,{record:false});
     console.log(JSON.stringify({result:r.result,events:r.events},null,2));return;
   }
-  throw Error('node lab.cjs compare | example [pasture|quay|wood|village] | run <entry.json>');
+  throw Error('node lab.cjs compare | sweep | example [pasture|ridge|quay|wood|village] | run <entry.json>');
 }
 if(require.main===module)main(...process.argv.slice(2)).catch(err=>{console.error(err.message);process.exitCode=1});
 module.exports={comparison};

@@ -98,3 +98,17 @@ test('same recorded commands reproduce the baseline frame for frame, until wheel
   const i=Math.ceil(b.result.step/3+120)*b.stride;
   assert.ok(1-2*(b.frames[i+3]**2+b.frames[i+5]**2)<0);
 });
+
+test('north trail entries use the same drawing and route, but one can back out of a jam',async()=>{
+  const stuck=B.north(false),retry=B.north();
+  assert.deepEqual(stuck.design,retry.design);
+  assert.deepEqual(stuck.route,retry.route);
+  const a=await B.attempt(stuck),b=await B.attempt(retry);
+  const first=b.meters.findIndex((m,i)=>m.left!==a.meters[i].left);
+  assert.ok(first>12*b.fps&&first<13*b.fps);
+  assert.equal(b.frames.findIndex((v,i)=>v!==a.frames[i])/b.stride|0,first);
+  assert.equal(a.result.entered,null);
+  assert.ok(a.meters.at(-1).speed<0.1);
+  assert.ok(b.meters[14*60].left<0&&b.meters[14*60].right<0);
+  assert.ok(b.result.ok);
+});
