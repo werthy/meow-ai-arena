@@ -1,5 +1,7 @@
 # AI 奇械大赛
 
+**单关试玩 · [风车小院](islands/courtyard/index.html)**　推倒风车，保住蓝墙。矮脚车和双翼小蜂在两座一样的院子里同时启动。可以改轮速和风扇时长。看完再读[试跑记录](islands/courtyard/NOTES.md)。
+
 **当前可玩版 · [奇械群岛](islands/index.html)**　40 关、120 档条件、69 张样机、17 个可拆的组合件。先逛[样机图鉴](islands/index.html#gallery)，或直接试[枕木反而越高越好过？](islands/index.html#play/timber)和[断十根弹簧接住玻璃箱](islands/index.html#try/pillow)。[游玩与搭建](islands/README.md) · [实验复盘](islands/RESULTS.md) · [实测读数](islands/MEASUREMENTS.md)。
 
 这一阶段把精力放在机械、关卡和自由实验上。按题限制允许的材料、部件和额度。散架不扣分，也不用来打破平局。先保留现有模型与订阅配置，暂停重复盲赛。下文记录早期原型，彼此独立。
@@ -32,6 +34,7 @@
 在本目录运行 `node pack.cjs`，会在忽略目录 `.local/` 下新建独立版本并打印路径。
 
 - `islands.html` 是当前的离线游戏。单个文件包含建造、地图、自由场、图鉴、材料台、造关、试验册和联试。
+- `courtyard.html` 是风车小院的单文件离线版，包含两台手工样机和本地物理模拟。
 - `arena.html` 是可单独复制的离线观众版，内含所有样车和十组对照。
 - `workshop.html` 从常规工坊开始，`blind.html` 从四席盲造开始。两份独立离线版都有改装台、四关和盲造回放。两份都是观众版。工坊盲造只向选手发送 [B01 题面](workshop/blind/B01.md)。
 - `player/` 是不含样车、搜索程序和结果的试车包。完整复制这个目录，进入 `experiments/contraptions/` 阅读 `PLAYER.md`、运行 `trial.cjs`。包内的 `SHA256SUMS` 便于对比各席拿到的文件。生成器只复制列出的文件，不会带上本地交卷。

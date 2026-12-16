@@ -469,7 +469,7 @@
     new ResizeObserver(()=>draw()).observe(canvas);
     return {load,draw,orient,clear,mode:()=>mode,get tick(){return tick},
       camera:()=>({mode,yaw,pitch,scale}),
-      sync:state=>{({mode,yaw,pitch,scale}=state);draw()},
+      sync:(state,at=tick)=>{({mode,yaw,pitch,scale}=state);draw(at)},
       stats:()=>({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles})};
   }
   I.view=view;

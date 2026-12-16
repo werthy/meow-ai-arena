@@ -6,6 +6,16 @@ const {designs,translated,classify}=require('./islands/courtyard/lab.cjs');
 const {cart,kite}=I.courtyard;
 const run=(d,options)=>I.run(d,'courtyard',options);
 
+test('the courtyard can travel as a single offline file with the same solver',()=>{
+  const {courtyard,playerFiles}=require('./pack.cjs');
+  const html=courtyard();
+  assert.doesNotMatch(html,/<script\s+src=|<link rel="stylesheet"/i);
+  assert.ok(!playerFiles().some(p=>p.includes('courtyard')));
+  for(const tag of ['id="licenses"','StreetKit.freshPhysics','推倒','C.kite(','C.cart(','C.decorate(']){
+    assert.ok(html.includes(tag),tag);
+  }
+});
+
 test('unattended windmill turns without collapsing or moving the masonry',async()=>{
   const r=await run(null);
   assert.equal(r.ticks,8*60);

@@ -23,6 +23,7 @@ const standalone=()=>offline('.');
 const workshop=()=>offline('workshop');
 const islands=()=>offline('islands');
 const discoveries=()=>offline('islands/discoveries');
+const courtyard=()=>offline('islands/courtyard');
 const blind=()=>workshop().replace('<body>','<body data-start="blind">')
   .replace('<title>奇械工坊 · AI 奇械大赛</title>','<title>盲造 B01 · 鸣铃出关</title>');
 
@@ -39,6 +40,7 @@ function pack() {
   fs.writeFileSync(path.join(out,'arena.html'),standalone());
   fs.writeFileSync(path.join(out,'workshop.html'),workshop());
   fs.writeFileSync(path.join(out,'islands.html'),islands());
+  fs.writeFileSync(path.join(out,'courtyard.html'),courtyard());
   fs.writeFileSync(path.join(out,'blind.html'),blind());
   const player=path.join(out,'player');
   const hashes=[];
@@ -53,5 +55,5 @@ function pack() {
   fs.mkdirSync(path.join(player,'experiments','contraptions','.local'));
   return out;
 }
-module.exports={pack,standalone,workshop,islands,discoveries,blind,playerFiles};
+module.exports={pack,standalone,workshop,islands,discoveries,courtyard,blind,playerFiles};
 if (require.main===module) console.log(pack());

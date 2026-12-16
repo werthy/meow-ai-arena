@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>风车小院 · 奇械群岛</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 40 40" width="37" height="37" aria-hidden="true">
+        <path d="M9 37 12 17H26L30 37Z" fill="#ffdda2" stroke="#17384a" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M8 17 19 7 30 17Z" fill="#df4925" stroke="#17384a" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M16 37v-7a3.5 3.5 0 0 1 7 0v7" fill="#15374a"/>
+        <g fill="#de5324" stroke="#163a4e" stroke-linejoin="round" stroke-width="1.9" transform="rotate(-38 19 17)">
+          <path d="M19 17V1h6v11h-6M19 17h16v6H24v-6M19 17v16h-6V22h6M19 17H3v-6h11v6"/>
+          <circle cx="19" cy="17" r="3.7" fill="#ffbd3c"/>
+        </g>
+      </svg>
+      奇械群岛<span>风车小院</span>
+    </div>
+    <div class="tools">
+      <button id="rules"><span aria-hidden="true">?</span>判定规则</button>
+      <button id="audio" aria-pressed="false">音效关</button>
+    </div>
+  </header>
+  <div class="heading">
+    <h1>推倒<em>风车</em>，保住<b>蓝墙</b></h1>
+    <div class="camera" role="group" aria-label="联动镜头">
+      <button id="closeup" aria-pressed="false">看机器</button>
+      <button id="cinema" aria-pressed="true">看全场</button>
+      <button id="above" aria-pressed="false">俯视</button>
+    </div>
+  </div>
+  <div id="match">
+    <section class="lane cart" aria-labelledby="carTitle">
+      <div class="head">
+        <h2 id="carTitle"><i>A</i>矮脚车</h2>
+        <div class="adjust" role="group" aria-label="轮速调节">
+          <span>轮速</span>
+          <div class="counter">
+            <button type="button" data-step="-1" aria-label="降低轮速" disabled>−</button>
+            <output class="value" title="弧度每秒">18</output>
+            <button type="button" data-step="1" aria-label="提高轮速" disabled>+</button>
+          </div>
+        </div>
+      </div>
+      <div class="stage">
+        <canvas class="world" aria-label="榉木轮车和院子，拖动可同时旋转两个视角"></canvas>
+        <canvas class="overlay" aria-hidden="true"></canvas>
+      </div>
+      <div class="verdict" role="status">
+        <strong>装配中</strong>
+        <span>一块榉木板，四只轮子</span>
+      </div>
+    </section>
+    <section class="lane kite" aria-labelledby="airTitle">
+      <div class="head">
+        <h2 id="airTitle"><i>B</i>双翼小蜂</h2>
+        <div class="adjust" role="group" aria-label="风扇运行时间调节">
+          <span>风扇时间</span>
+          <div class="counter">
+            <button type="button" data-step="-1" aria-label="缩短风扇时间" disabled>−</button>
+            <output class="value" title="开机秒数">0.44 s</output>
+            <button type="button" data-step="1" aria-label="延长风扇时间" disabled>+</button>
+          </div>
+        </div>
+      </div>
+      <div class="stage">
+        <canvas class="world" aria-label="双翼飞行器和院子，拖动可同时旋转两个视角"></canvas>
+        <canvas class="overlay" aria-hidden="true"></canvas>
+      </div>
+      <div class="verdict" role="status">
+        <strong>装配中</strong>
+        <span>两片软木翼，四台风扇</span>
+      </div>
+    </section>
+  </div>
+  <div id="controls">
+    <button id="play" class="primary" disabled>一起启动</button>
+    <div class="timeline">
+      <input id="seek" type="range" min="0" max="480" step="1" value="0" aria-label="两台同步回放" disabled>
+      <output id="clock">0.00 / 8 s</output>
+    </div>
+    <select id="speed" aria-label="播放速度">
+      <option value="auto">自动变速</option>
+      <option value="1">原速</option>
+      <option value="0.5">半速</option>
+      <option value="0.25">四分之一速</option>
+    </select>
+    <button id="restart" aria-label="回到开场" title="回到开场" disabled>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 4h3v16H3zM20 4 8 12l12 8Z"/></svg>
+    </button>
+  </div>
+  <footer>
+    <p id="hint">手工样机 · 机械可以散架，掉下的零件也可能碰坏墙。</p>
+    <div class="actions">
+      <button id="restore" hidden>恢复初始参数</button>
+      <button id="change" disabled>两边都加把劲</button>
+    </div>
+  </footer>
+  <noscript>需要打开 JavaScript，才能在本机运行物理模拟。</noscript>
+</main>
+<dialog id="judge" aria-labelledby="ruleTitle">
+  <form method="dialog"><button aria-label="关闭规则">×</button></form>
+  <h2 id="ruleTitle">八秒后，看两件事</h2>
+  <h3>风车倒了吗？</h3>
+  <p>看红顶那一层。最后半秒，它的中心要一直低于原高度的一半或正好在一半处。只碰到叶片不算。</p>
+  <h3>院门和后墙还好吗？</h3>
+  <p>轻碰没关系。蓝砖在任何时候偏离原位半格，或倾斜到 45°，就算损坏。墙厚一格，受损砖会标出橙边。风车倒下后也要等碎块落定。</p>
+  <p>如果整场连蓝砖都没碰过，会单独标明。机器自身散架不扣分。</p>
+  <div class="keys">两台手工样机在相同的独立场地上运行。A 调轮速（弧度每秒），B 调风扇开机时间。用鼠标拖动、滚轮缩放，按空格播放或暂停，左右键逐帧查看。</div>
+</dialog>
+<script src="../../../demolition/street3d/kit.min.js"></script>
+<script src="../../workshop/joints.js"></script>
+<script src="../../workshop/blueprint.js"></script>
+<script src="../../workshop/sim.js"></script>
+<script src="../../workshop/courses.js"></script>
+<script src="../../workshop/fixtures.js"></script>
+<script src="../../workshop/assembly.js"></script>
+<script src="../../workshop/materials.js"></script>
+<script src="../../workshop/models.js"></script>
+<script src="../../workshop/sounds.js"></script>
+<script src="../kit.js"></script>
+<script src="../forces.js"></script>
+<script src="../fields.js"></script>
+<script src="../belts.js"></script>
+<script src="../engine.js"></script>
+<script src="../bench.js"></script>
+<script src="../atlas.js"></script>
+<script src="../water.js"></script>
+<script src="../air.js"></script>
+<script src="../plans.js"></script>
+<script src="../belt-art.js"></script>
+<script src="../vessel.js"></script>
+<script src="../view.js"></script>
+<script src="yard.js"></script>
+<script src="models.js"></script>
+<script src="diorama.js"></script>
+<script src="play.js"></script>
+</body>
+</html>
