@@ -38,6 +38,18 @@
       let last=body?.translation(),index=0,outputs={},floor=(last?.y??startY)-startY,loose=0,hi=0;
       if(body)progress=Math.hypot(last.x-mill.x,last.z-mill.z);
       const grounded=()=>own.some(a=>e.connectedTo(a)&&e.contacts(a,b=>!b.own));
+      let contact=false,off=null,longest=null;
+      function observe(p){
+        const was=contact;
+        contact=grounded();
+        if(was&&!contact)off={step:e.index,x:p.x,z:p.z};
+        if(off&&contact){
+          const steps=e.index-off.step;
+          if(entered===null&&steps>(longest?.steps||0))
+            longest={start:off.step,steps,span:I.round(Math.hypot(p.x-off.x,p.z-off.z))};
+          off=null;
+        }
+      }
       function sense(){
         const p=body.translation(),q=body.rotation(),vel=body.linvel(),omega=body.angvel();
         const [tx,tz]=path[index];
@@ -46,7 +58,7 @@
           x:p.x,y:p.y,z:p.z,vx:vel.x,vy:vel.y,vz:vel.z,speed:Math.hypot(vel.x,vel.z),
           heading:Math.atan2(fz,fx),turnRate:-omega.y,up:1-2*(q.x*q.x+q.z*q.z),
           pitch:Math.asin(clamp(2*(q.x*q.y+q.w*q.z))),pitchRate:omega.z*fx-omega.x*fz,
-          t:(e.index-1)/e.rate,dt:1/hz,onGround:+grounded(),detached:e.parts.size-e.connected.size,
+          t:(e.index-1)/e.rate,dt:1/hz,onGround:+contact,detached:e.parts.size-e.connected.size,
           tx,tz,dx,dz,dist:Math.hypot(dx,dz),goalX:mill.x,goalZ:mill.z,
           point:index,last:path.length-1
         };
@@ -70,7 +82,7 @@
         const key=channels[type];
         return outputs[key+i]??outputs[key]??1;
       };
-      const meter=()=>({distance:I.round(length),near:I.round(progress),point:index,
+      const meter=()=>({distance:I.round(length),near:I.round(progress),point:index,airSteps:off?e.index-off.step+1:0,
         left:e.index?outputs.left0??outputs.left??1:0,right:e.index?outputs.right0??outputs.right??1:0,
         speed:body?I.round(Math.hypot(body.linvel().x,body.linvel().z)):0,
         floor,loose,inside:entered!==null,hit:touch!==null,down:fell>=I.courtyard.hold*e.rate});
@@ -82,6 +94,7 @@
           if(top.b.translation().y<=I.courtyard.height/2)fell++;else fell=0;
           if(!body)return;
           const p=body.translation();
+          observe(p);
           progress=Math.hypot(p.x-mill.x,p.z-mill.z);
           minDistance=Math.min(progress,minDistance);
           length+=Math.hypot(p.x-last.x,p.z-last.z);
@@ -100,7 +113,7 @@
           if(touch!==null&&fell>=I.courtyard.hold*e.rate)e.win('旧风车倒下');
         },
         meter,
-        result:()=>({entered,touch,nearest:body?I.round(minDistance):null,travel:I.round(length),
+        result:()=>({entered,touch,longest,nearest:body?I.round(minDistance):null,travel:I.round(length),
           highAboveGround:hi,down:fell>=I.courtyard.hold*e.rate})
       };
     }};

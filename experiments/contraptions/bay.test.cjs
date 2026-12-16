@@ -3,12 +3,13 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const map=require('./islands/bay/land.js');
 const B=require('./islands/bay/entry.js');
+const S=require('./islands/bay/scout.js');
 
 test('the full terrain, local control language and viewer travel in one offline page',()=>{
   const pack=require('./pack.cjs'),html=pack.bay();
   assert.doesNotMatch(html,/<script\s+src=|<link rel="stylesheet"/i);
   assert.ok(!pack.playerFiles().some(name=>name.includes('bay')));
-  for(const text of ['id="licenses"','StreetKit.freshPhysics','松湾城','Bay.town','B.attempt','B.compile','B.north']){
+  for(const text of ['id="licenses"','StreetKit.freshPhysics','松湾城','Bay.town','B.attempt','B.compile','B.north','B.scout.survey','慢看离地']){
     assert.ok(html.includes(text),text);
   }
 });
@@ -120,4 +121,36 @@ test('north trail entries use the same drawing and route, but one can back out o
   assert.ok(a.meters.at(-1).speed<0.1);
   assert.ok(b.meters[14*60].left<0&&b.meters[14*60].right<0);
   assert.ok(b.result.ok);
+});
+
+test('three route costs see only geometry, then a single driver follows each plan from due east',async()=>{
+  const {ground,west,east,north,south,blocks}=map;
+  const grid=S.survey({ground,west,east,north,south,blocks:blocks.map(({x,y,z,w,h,d})=>({x,y,z,w,h,d}))});
+  const plans=['short','open','gentle'].map(key=>S.entry(grid,'pasture',key,false));
+  const [short,open,gentle]=plans;
+  for(const {route,...same} of plans){
+    assert.deepEqual(same,{from:'pasture',heading:0,design:B.rover(),script:B.driver(true)});
+    assert.ok(route.length&&route.length<=40);
+  }
+  assert.ok(open.route.some(([x,z])=>Math.abs(x)<10&&z< -25));
+  assert.ok(gentle.route.some(([x,z])=>Math.abs(x)<10&&z>25));
+  const miss=await B.attempt(short);
+  assert.equal(miss.result.entered,null);
+  assert.equal(miss.result.ok,false);
+  for(const plan of [open,gentle]){
+    const r=await B.attempt(JSON.parse(JSON.stringify(plan)));
+    const {ok,entered,longest}=r.result;
+    assert.ok(ok&&entered>0);
+    // Both pass the eastern arch at street level, even though one drove north.
+    const i=Math.ceil(entered/3)*r.stride;
+    assert.ok(r.frames[i]>42&&r.frames[i+1]<1&&Math.abs(r.frames[i+2])<5.5);
+    assert.ok(longest.steps>0&&longest.start+longest.steps<entered);
+    assert.equal(r.meters[Math.ceil((longest.start+longest.steps)/3)].airSteps,0);
+    if(plan===open){
+      assert.equal(longest.steps,108);
+      assert.ok(Math.abs(longest.span-7.67)<0.01);
+      const again=await B.attempt(S.entry(S.survey(map),'pasture','open',false),{record:false});
+      assert.deepEqual(again.result,r.result);
+    }
+  }
 });

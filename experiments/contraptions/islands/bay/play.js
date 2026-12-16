@@ -3,6 +3,8 @@
   const B=Bay,$=id=>document.getElementById(id);
   const world=$('world'),box=$('box'),seek=$('seek'),pace=$('pace'),planHelp=$('editTips').textContent;
   const examples=['east','south','north'],angles=['overview','follow','high'];
+  const scouting=location.hash==='#routes',strategies=['open','gentle','short'];
+  const colors=['#006766','#c24818','#7446a0'],races=[];
   const title=(a,t)=>{if(a.textContent!==t)a.textContent=t};
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduced)pace.value='1';
@@ -13,12 +15,20 @@
   let view,chart,data,film,soundTrack,other,example,variant,edit,lane=0;
   let raf=0,last=0,cursor=0,tick=0,stop=0,speed=0,locked=true,auto=false,drag=null;
   const cache=new Map();
-  let tape;
+  let tape,watch=false,clip=null;
+  const contest=()=>scouting&&strategies.includes(example);
+  function endClip(){
+    if(!clip)return;
+    pace.value=clip.previous;
+    pace.disabled=false;
+    clip=null;
+  }
   function angle(id){
+    endClip();
     view.orient(id);buttons(angles,id);
   }
   function runner(){
-    for(const id of [...examples,...angles,'go','reset','seek','plus','minus','swap','ref','edit','code','apply']){
+    for(const id of [...examples,...strategies,...angles,'go','reset','seek','plus','minus','swap','ref','edit','code','apply']){
       $(id).disabled=locked;
     }
     $('busy').hidden=!locked;
@@ -37,6 +47,17 @@
   }
   function page(){
     buttons(examples,example);
+    buttons(strategies,example);
+    box.classList.toggle('multi',contest());
+    if(contest()){
+      $('ref').hidden=!film.result.longest;
+      title($('ref'),'慢看离地');
+      $('swap').hidden=false;
+      title($('swap'),example==='short'?'从头跟车':'重看进城');
+      title($('machine'),$(example).textContent);
+      title($('hint'),'同一台车，朝东出发。点左上角切换路线。');
+      return;
+    }
     $('ref').hidden=example!=='south'||variant==='base';
     $('swap').hidden=example==='east'||example==='custom';
     if(example==='north')title($('swap'),variant==='base'?'对照 · 去掉倒车':'对照 · 恢复倒车');
@@ -59,19 +80,27 @@
     const before=tick;
     tick=clamp(Math.round(frame),0,film.ticks);
     view.draw(tick);
-    chart.show(data,film,tick,edit,other,lane);
+    chart.show(data,film,tick,edit,other,lane,contest()?races:null);
+    $('ranks').hidden=!contest()||!!edit||view.mode!=='overview'||!tick;
+    if(!$('ranks').hidden)for(const item of races){
+      const r=item.film,m=r.meters[tick];
+      title(item.status,r.result.ok&&tick*3>=r.result.step?(r.result.step/180).toFixed(2)+' 秒':
+        tick===r.ticks?'未达成':m.inside?'进城':'已行 '+Math.round(m.distance)+' 格');
+    }
     const m=film.meters[tick],t=tick/60;
     if(speak&&tick>before)audio([{run:soundTrack}],before,tick);
     seek.value=tick;
     title($('clock'),t.toFixed(2)+' / '+B.seconds+' s');
     seek.setAttribute('aria-valuetext',t.toFixed(2)+' 秒');
     const won=film.result.ok&&tick*3>=film.result.step;
-    const start=variant==='tape'?'原车指令':example==='east'?'直开':example==='north'&&lane?'只追路点':'主动控制';
-    const drive=m.left<-.1&&m.right<-.1?'倒车中':m.speed<0.22&&t>1?'停住了':'行驶中';
+    const start=contest()?'程序选路':variant==='tape'?'原车指令':example==='east'?'直开':example==='north'&&lane?'只追路点':'主动控制';
+    const drive=m.airSteps>27?'离地 '+(m.airSteps/180).toFixed(2)+' 秒':m.left<-.1&&m.right<-.1?'倒车中':m.speed<0.22&&t>1?'停住了':'行驶中';
     const label=won?'已推倒 · '+(film.result.step/180).toFixed(2)+' 秒':tick===film.ticks?'未达成':
       !tick?start:m.hit?'已碰到风车':m.inside?'已进城':drive;
     $('badge').dataset.state=won?'pass':tick===film.ticks?'miss':'';
-    title($('state'),label);
+    const gap=film.result.longest;
+    title($('state'),clip&&tick*3>=gap.start+gap.steps?
+      '离地 '+(gap.steps/180).toFixed(2)+' 秒 · '+gap.span.toFixed(2)+' 格':label);
     $('reads').hidden=!tick;
     title($('distance'),m.distance.toFixed(1)+' 格');
     title($('driveSpeed'),m.speed.toFixed(1)+' 格/秒');
@@ -90,21 +119,32 @@
     speed+=(factor-speed)*0.24;
     cursor+=Math.min(Math.max(0,now-last),160)*0.06*speed;
     last=now;
-    const n=Math.min(stop,Math.floor(cursor));
+    const until=clip?.end??stop,n=Math.min(until,Math.floor(cursor));
+    if(watch&&view.mode==='overview'&&film.result.entered&&n>=film.result.entered/3-105){
+      angle('follow');watch=false;
+    }
     if(n!==tick)draw(n,true);
-    if(n>=stop){pause();return}
+    if(n>=until){pause();return}
     raf=requestAnimationFrame(advance);
   }
   function play(){
     if(locked||edit||!film)return;
     if(raf){pause();return}
-    if(tick>=stop)draw(0);
-    if(auto&&view.mode==='overview'&&!reduced){angle('follow');draw()}
+    if(clip&&tick>=clip.end){angle('follow');draw()}
+    if(tick>=stop){
+      if(contest()){auto=true;angle('overview')}
+      draw(0);
+    }
+    if(auto&&view.mode==='overview'&&!reduced){
+      if(contest())watch=true;
+      else{angle('follow');draw()}
+    }
     auto=false;cursor=tick;last=performance.now();speed=pace.value==='auto'?1:+pace.value;
     raf=requestAnimationFrame(advance);runner();
   }
   function jump(t){
     if(edit||locked||!film)return;
+    if(clip&&(t<clip.begin||t>clip.end))angle('follow');
     pause();draw(t);runner();
   }
   function start(name,version){
@@ -119,7 +159,7 @@
   }
   async function race(name,version='base',{custom,go=false,at=0}={}){
     if(locked)return;
-    pause();moving(true);
+    pause();watch=false;moving(true);
     try{
       const group=name+'/'+version;
       const item=custom||start(name,version);
@@ -159,7 +199,61 @@
     title($('error'),film?e.message:'无法开始。请用支持 WebGL 2 和 WebAssembly 的浏览器打开。\n'+e.message);
     console.error(e);
   }
+  async function compare(){
+    const grid=B.scout.survey(B.map);
+    for(const [i,key] of strategies.entries()){
+      const style=colors[i],btn=$(key),name=btn.textContent;
+      btn.style.setProperty('--c',style);
+      const item=B.scout.entry(grid,'pasture',key,false);
+      const progress=async value=>{
+        title($('busy'),'试算三种走法 · '+Math.round((i+value)*100/strategies.length)+'%');
+        await schedule();
+      };
+      const r=await B.attempt(item,{progress});
+      const row=document.createElement('div'),status=document.createElement('strong');
+      row.style.setProperty('--c',style);
+      row.append(document.createElement('i'),name,status);
+      $('ranks').append(row);
+      races.push({key,data:item,film:r,color:style,status});
+      if(!i){
+        view.load(r);view.draw();
+      }
+    }
+    locked=false;select('open');
+  }
+  function select(key){
+    if(locked||edit)return;
+    const item=races.find(x=>x.key===key);
+    const fromRun=contest();
+    if(clip)angle('follow');
+    data=item.data;film=item.film;example=key;variant='base';other=null;
+    lane=+(key==='gentle');
+    stop=film.result.ok?Math.min(film.ticks,Math.ceil(film.result.step/3)+165):film.ticks;
+    soundTrack=line(film);view.load(film,lane,key==='short'?0x8754ad:undefined);
+    if(!fromRun){
+      pause();tick=0;angle('overview');auto=true;
+    }
+    if(tick>=stop)pause();
+    page();draw(tick);runner();
+  }
+  function slowMotion(){
+    if(!contest())return race('south');
+    const a=film.result.longest;
+    if(!a)return;
+    pause();endClip();watch=false;auto=false;
+    const begin=Math.max(0,Math.floor(a.start/3)-24),end=Math.min(film.ticks,Math.ceil((a.start+a.steps)/3)+22);
+    clip={begin,end,previous:pace.value};
+    pace.value='0.25';pace.disabled=true;
+    buttons(angles,'');
+    view.side(a.start/3,(a.start+a.steps)/3);
+    draw(begin);play();
+  }
   function switchRun(){
+    if(contest()){
+      pause();angle('follow');watch=false;auto=false;
+      jump(example==='short'?0:Math.max(0,Math.round(film.result.entered/3)-125));play();
+      return;
+    }
     if(example==='north')race('north',lane?'base':'stuck',{go:true,at:660});
     else if(example==='south')race('south',variant==='plus'?'tape':'plus',{go:true});
   }
@@ -168,7 +262,7 @@
   let history=[],previousView,priorAuto;
   function editing(enabled){
     box.classList.toggle('editing',enabled);
-    for(const id of ['badge','angles','examples','player','foot'])$(id).hidden=enabled;
+    for(const id of ['badge','angles',scouting?'strategies':'examples','player','foot'])$(id).hidden=enabled;
     for(const id of ['planner','editTips'])$(id).hidden=!enabled;
     for(const id of ['edit','code'])$(id).disabled=enabled;
   }
@@ -183,7 +277,7 @@
   }
   function save(){history.push(structuredClone(edit));if(history.length>80)history.shift()}
   function begin(){
-    pause();history=[];previousView=view.mode;priorAuto=auto;
+    pause();history=[];previousView=clip?'follow':view.mode;priorAuto=auto;
     edit=B.validate(data);
     $('usePoints').checked=false;
     editing(true);angle('plan');planUi();
@@ -228,7 +322,7 @@
       const a=view.ground(drag.u,drag.v),b=view.ground(x,y);
       if(a&&b)view.move(a[0]-b[0],a[1]-b[1]);
     }else if(!edit){
-      auto=false;view.orbit(dx,dy);
+      auto=false;watch=false;view.orbit(dx,dy);
       buttons(angles,'');
     }
     drag.moved=true;drag.u=x;drag.v=y;draw();
@@ -259,7 +353,7 @@
   }
   function zoom(delta){
     if(locked)return;
-    auto=false;view.scale(delta);draw();
+    auto=false;watch=false;view.scale(delta);draw();
   }
   function planner(){
     world.oncontextmenu=e=>e.preventDefault();
@@ -352,13 +446,20 @@
     };
   }
   function controls(){
+    $('examples').hidden=scouting;$('strategies').hidden=!scouting;
+    $('searchHelp').hidden=!scouting;$('handHelp').hidden=scouting;
+    if(scouting){
+      title($('scout'),'看手绘方案');$('scout').href='#north';
+      $('strategies').querySelectorAll('button').forEach(b=>b.onclick=()=>select(b.id));
+    }
+    window.addEventListener('hashchange',()=>{if((location.hash==='#routes')!==scouting)location.reload()});
     for(const id of examples)$(id).onclick=()=>race(id);
-    for(const id of angles)$(id).onclick=()=>{auto=false;angle(id);draw()};
-    $('radar').onclick=()=>{auto=false;angle('overview');draw()};
-    $('reset').onclick=()=>{auto=true;angle('overview');jump(0)};
+    for(const id of angles)$(id).onclick=()=>{auto=false;watch=false;angle(id);draw()};
+    $('radar').onclick=()=>{auto=false;watch=false;angle('overview');draw()};
+    $('reset').onclick=()=>{auto=true;watch=false;angle('overview');jump(0)};
     $('go').onclick=play;
     $('swap').onclick=switchRun;
-    $('ref').onclick=()=>race('south');
+    $('ref').onclick=slowMotion;
     seek.oninput=()=>jump(+seek.value);
     window.addEventListener('keydown',e=>{
       if(document.querySelector('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey||locked)return;
@@ -380,6 +481,7 @@
       view=B.viewer(world);
       chart=B.chart(view,$('ink'),$('radar'));
       planner();controls();editor();
+      if(scouting)return await compare();
       locked=false;
       await race('north');
     }catch(error){fail(error)}

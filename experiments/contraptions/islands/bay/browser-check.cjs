@@ -51,8 +51,25 @@ async function main(){
     await click('undo');assert.match(await $('count').innerText(),/^0 /);
     await click('undo');assert.match(await $('count').innerText(),/^14 /);
     await click('apply');await check(34,'33.10');
+    await click('scout');
+    await p.waitForFunction(()=>!document.getElementById('strategies').hidden&&!document.getElementById('open').disabled);
+    await check(29,'26.26');
+    await click('gentle');await check(29,'27.53');
+    await click('short');await check(45,'未达成');
+    await click('open');await $('pace').selectOption('2');await click('ref');
+    await check(6.6,'离地');await check(7.13,'7.67');
+    assert.equal(await $('pace').inputValue(),'0.25');
+    assert.ok(await $('pace').isDisabled());
+    await click('high');
+    assert.equal(await $('pace').inputValue(),'2');
+    assert.ok(await $('pace').isEnabled());
+    await click('overview');await check(45,'26.26');
+    assert.match(await $('ranks').innerText(),/26.26[\s\S]*27.53[\s\S]*未达成/);
+    await click('scout');
+    await p.waitForFunction(()=>!document.getElementById('examples').hidden&&!document.getElementById('north').disabled);
+    await check(14,'倒车');
     assert.deepEqual(errors,[]);
-    console.log('松湾城 · 离线回放、方案对照、脚本校验、改路与五种窗口尺寸通过');
+    console.log('松湾城 · 离线回放、方案对照、脚本校验、改路、程序寻路、离地慢放与五种窗口尺寸通过');
   }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

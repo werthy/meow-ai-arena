@@ -52,8 +52,11 @@ if (m1 > 0) {
 }`;
   const ridge=[[-74,-23],[-58,-32],[-43,-32],[-28,-26],[-14,-27],[0,-30],[26,-28],
     [43,-28],[53,-30],[61,-18],[61,-5],[55,0],[39,0],[28,0]];
+  function driver(rescue,settings){
+    return rescue?script+'\n\n'+recovery(settings):script;
+  }
   function north(rescue=true,settings){
-    return {...entry(),route:ridge.map(p=>p.slice()),script:rescue?script+'\n\n'+recovery(settings):script};
+    return {...entry(),route:ridge.map(p=>p.slice()),script:driver(rescue,settings)};
   }
   const stops={
     pasture:[[-62,17],[-48,34],[-25,44],[16,39],[40,38],[56,29],[62,15],[61,2],[54,0],[37,0],[28,0]],
@@ -86,6 +89,6 @@ if (m1 > 0) {
     };
     return B.run(design,trial,{record,progress});
   }
-  Object.assign(B,{rover,entry,script,north,validateEntry,attempt});
+  Object.assign(B,{rover,entry,script,north,driver,validateEntry,attempt});
   if(node)module.exports=B;
 })();

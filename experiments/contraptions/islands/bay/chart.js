@@ -53,7 +53,12 @@
       line(ctx,trail,white,wide+2.4);line(ctx,trail,c,wide);
       dot(ctx,...tip.slice(0,2),wide+3,c,white,wide*0.58);
     }
-    function thumbnail(entry,run,tick,other,lane){
+    function traces(ctx,project,runs,run,tick,width){
+      for(const f of runs)if(f.film!==run)track(ctx,project,f.film,tick,f.color,width-0.4);
+      const current=runs.find(f=>f.film===run);
+      track(ctx,project,run,tick,current.color,width+0.6);
+    }
+    function thumbnail(entry,run,tick,other,lane,runs){
       const w=mini.width,h=mini.height;
       q.clearRect(0,0,w,h);
       q.drawImage(v.overview,0,0,w,h);
@@ -61,6 +66,7 @@
       const pts=routePoints(entry).map(([x,z])=>project(x,0,z));
       line(q,pts,'#153b4c',3,[6,7]);
       dot(q,...pts.at(-1),8,red,white,3);
+      if(runs)return traces(q,project,runs,run,tick,4);
       track(q,project,other,tick,lane?teal:red,4);
       track(q,project,run,tick,lane?red:teal,5);
     }
@@ -95,15 +101,17 @@
       const ticks=[[x-n,y-5],[x-n,y],[x,y],[x,y-5]];
       line(g,ticks,white,6);line(g,ticks,ink,2.5);
     }
-    function show(entry,run,tick,edit,other,lane){
+    function show(entry,run,tick,edit,other,lane,runs){
       resize();
       const overview=v.mode==='overview';
       radar.hidden=overview||!!edit;
       if(edit){plans(edit);scaleBar();return}
-      if(!overview){thumbnail(entry,run,tick,other,lane);return}
+      if(!overview){thumbnail(entry,run,tick,other,lane,runs);return}
       const main=M.places[entry.from],goal=M.places.mill,small=W<600||H<325;
       const project=(x,y,z)=>v.project(x,y,z);
-      if(tick){
+      if(tick&&runs){
+        traces(g,project,runs,run,tick,small?2.4:3.5);
+      }else if(tick){
         const pts=routePoints(entry).map(([x,z])=>coord(v,x,z));
         line(g,pts,'#133d4bd6',small?1.4:2.3,[6,6]);
         track(g,project,other,tick,lane?teal:red,2.6);
@@ -124,6 +132,7 @@
       }
       if(!run.result.ok||tick*3<run.result.step)
         label(g,coord(v,goal.x,goal.z,5.8),'旧风车',red,W,H,true,9);
+      if(tick&&runs)return;
       if(tick&&other){
         const legend=lane?'橙色为当前，青色为对照':'青色为当前，橙色为对照';
         g.font='bold 13px "Microsoft YaHei",system-ui';g.textAlign='right';g.textBaseline='bottom';

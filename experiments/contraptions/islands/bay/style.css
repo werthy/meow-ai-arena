@@ -67,6 +67,12 @@ footer{justify-content:space-between;margin-top:11px;min-height:41px;font-size:1
 footer p{margin:0;line-height:1.6;font-weight:530;color:#385258}
 #swap{background:var(--sea);color:#fff;border-color:#075b5f}
 #swap:hover{background:#015551}
+#scout{color:#155b67;font-size:14px;white-space:nowrap;text-underline-offset:4px;font-weight:700;padding:6px}
+#strategies button:before,#ranks i{content:'';width:10px;height:10px;border-radius:50%;border:1.5px solid #fff9dd;background:var(--c);margin-right:6px;box-shadow:0 0 0 1px #27425245}
+#strategies button[aria-pressed=true]{background:var(--c)}
+#ranks{position:absolute;bottom:15px;right:15px;display:grid;gap:6px;background:#fffdf3f0;border-radius:12px;border:1px solid #25425866;padding:9px 12px;font-size:14px}
+#ranks div{display:flex;align-items:center;gap:3px;font-weight:700}
+#ranks strong{color:var(--c);font-size:13px;margin-left:auto;padding-left:10px;font-variant-numeric:tabular-nums}
 #planner,.pick{flex-wrap:wrap}
 #planner .actions,#quick,#try{margin-left:auto}
 #planner label,#quick label,#count{font-size:14px;font-weight:600;gap:6px}
@@ -109,6 +115,8 @@ code{background:#e1ecdc;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere
   h1{font-size:21px}
   .top{top:7px;left:7px;right:7px}
   .tabs button{font-size:13px;padding:5px 8px;min-height:29px}
+  #ranks{bottom:8px;right:8px;font-size:12px;gap:4px;padding:5px 8px}
+  #ranks strong{font-size:12px;padding-left:4px}
   #zoom{right:7px;top:52px}
   #badge{left:8px;bottom:8px;padding:7px 10px;font-size:12px}
   #badge strong{font-size:14px}
@@ -141,6 +149,15 @@ code{background:#e1ecdc;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere
   #outputs{width:100%}
   #radar{width:25%}
   #box #editTips{font-size:12px}
+  #scout{font-size:12px;padding:3px}
+  #strategies button:before{display:none}
+  #strategies button{border-bottom:3px solid var(--c)}
+  #ranks{font-size:11px;padding:4px;gap:2px}
+  #ranks strong{font-size:10px;padding-left:1px}
+  #ranks i{width:7px;height:7px;border:0;margin:0}
+  #box.multi #badge{max-width:58%;padding:5px 6px}
+  #box.multi #outputs{display:none}
+  #box.multi #reads{font-size:10px}
   #busy,#error{width:max-content;font-size:13px;top:44%}
   #planner,.pick{gap:6px}
   #planner button,#planner input,#planner select,.editor button,.editor input{min-height:32px;font-size:13px;padding:5px 9px}
@@ -155,6 +172,8 @@ code{background:#e1ecdc;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere
   .top{flex-wrap:wrap;gap:4px}
   #angles{margin-left:auto}
   #reads{font-size:10px}
+  .actions button{font-size:12px;padding:5px 7px}
+  #scout{font-size:11px}
 }
 @media(max-height:520px) and (min-width:581px){
   header{margin:0 0 5px}main{padding:4px 0}

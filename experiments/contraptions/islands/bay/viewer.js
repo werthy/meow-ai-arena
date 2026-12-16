@@ -63,10 +63,10 @@
     }
     return batch;
   }
-  function trim({box},run,poses,lane){
+  function trim({box},run,poses,lane,accent){
     const [w,h,d]=run.design.parts[0].size;
     if(w!==2.6||d!==2.1||h!==0.6)return;
-    const c=lane?0xe55a21:0x009aa9,p=poses[0],ink=0x20394d;
+    const c=accent??(lane?0xe55a21:0x009aa9),p=poses[0],ink=0x20394d;
     box(p,c,0,0,0,2.54,0.635,2.115);
     box(p,ink,0,0.33,0,1.62,0.044,1.3);
     box(p,0xffb624,0,0.36,0,1.45,0.034,1.15);
@@ -121,13 +121,13 @@
     const target=new T.Vector3(),tmp=new T.Vector3();
     let sizeX=0,sizeY=0,run,poses,ship,entry,directions,tick=0;
     let mode='overview',zoom=1,heading=0.25,pitch=0.87,pan=[0,0],locked=false;
-    function load(r,lane=0){
+    function load(r,lane=0,accent){
       if(entry)entry.clear();
       run=r;entry=batch(scene);directions=course(run);
       poses=run.shapes.map(()=>new T.Object3D());
       ship=I.vessel(entry.api,run,poses,lane);
       for(const o of run.shapes)if(!o.own)I.courtyard.paintMill(entry.api,o,poses[o.id]);
-      trim(entry.api,run,poses,lane);
+      trim(entry.api,run,poses,lane,accent);
       entry.mount();tick=0;
     }
     function pose(){
@@ -144,6 +144,28 @@
       if(mode==='plan'){heading=0;pitch=pi/2-0.001}
       if(mode==='follow'){heading=0.7;pitch=0.52}
       if(mode==='high'){heading=0;pitch=1.29}
+    }
+    function side(a,b){
+      const [x,,z]=point(run,a),[u,,v]=point(run,b);
+      orient('side');
+      const yaw=Math.atan2(z-v,u-x);
+      // Look across the local slope. Avoid a post or a nearby hill on the
+      // camera side of the wheels. Both views use just the recorded poses.
+      let best=Infinity;
+      for(const offset of [0,pi,-0.23,0.23,pi-0.23,pi+0.23]){
+        const angle=yaw+offset,s=Math.sin(angle),c=Math.cos(angle);
+        let rise=-0.36,cost=0;
+        for(let n=a-23;n<=b+23;n+=5){
+          const [xx,yy,zz]=point(run,n);
+          for(let t=1;t<=11;t++){
+            const px=xx+s*t,pz=zz+c*t;
+            rise=Math.max(rise,(M.ground(px,pz)+0.45-yy)/t);
+            for(const o of M.blocks)if(M.contains(o,px,pz,0.7))cost+=0.14;
+          }
+        }
+        const score=rise+cost+Math.abs(Math.sin(offset))*0.45;
+        if(score<best){heading=angle;pitch=Math.atan(rise)+0.055;best=score}
+      }
     }
     function aim(){
       const aspect=camera.aspect;
@@ -184,8 +206,8 @@
           z-=Math.cos(directions[tick])*ahead;
           x+=(16-x)*near*0.45;z-=z*near*0.48;y+=(2.22-y)*near*0.65;
         }
-        d=(follow?Math.max(19,24/aspect)*(1-0.25*arch):Math.max(49,60/aspect))*zoom;
-        y+=0.72;
+        d=(mode==='side'?Math.max(10,10.4/aspect):follow?Math.max(19,24/aspect)*(1-0.25*arch):Math.max(49,60/aspect))*zoom;
+        if(mode!=='side')y+=0.72;
       }
       const h=Math.cos(pitch)*d;
       target.set(x,y,z);
@@ -228,7 +250,7 @@
     function scale(delta){
       zoom=clamp(zoom*Math.exp(delta*0.001),mode==='overview'||mode==='plan'?0.09:0.35,mode==='plan'?1.3:2.9);
     }
-    return {load,draw,project,ground,orbit,move,scale,orient,overview,
+    return {load,draw,project,ground,orbit,move,scale,orient,side,overview,
       get mode(){return mode},get angle(){return heading},get zoom(){return zoom},
       get unitsPerPixel(){return 2*camera.position.distanceTo(target)*Math.tan(camera.fov*pi/360)/sizeY},
       stats:()=>({...renderer.info.render})};
