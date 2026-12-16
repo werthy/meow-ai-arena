@@ -44,6 +44,11 @@
         <button id="gentle" disabled>避陡坡</button>
         <button id="short" disabled>最短路</button>
       </div>
+      <div class="tabs" id="cloths" role="group" aria-label="同地出发" hidden>
+        <button id="around" disabled>绕城走</button>
+        <button id="clothA" disabled>帆布甲</button>
+        <button id="clothB" disabled>帆布乙</button>
+      </div>
       <div class="tabs" id="angles" role="group" aria-label="镜头">
         <button id="overview" disabled>全景</button>
         <button id="follow" disabled>跟车</button>
@@ -54,7 +59,7 @@
       <strong id="machine">山羊号</strong>
       <span id="state">装配中</span>
       <div id="reads" hidden>
-        <span id="distance"></span>
+        <span id="distance" title="累计水平路程，离地时显示主梁中心到地形的垂直距离"></span>
         <span id="driveSpeed"></span>
         <div id="outputs"><label>左<i><b></b></i></label><label>右<i><b></b></i></label></div>
       </div>
@@ -85,6 +90,7 @@
   <footer id="foot">
     <p id="hint">牧场出发 · 可以先看地形，也可以直接发车。</p>
     <div class="actions">
+      <a id="clothLink" href="#cloth">看帆布车</a>
       <a id="scout" href="#routes">让程序选路</a>
       <button id="ref" hidden></button>
       <button id="swap" disabled>对照</button>
@@ -109,7 +115,9 @@
     <h3>路可以自己选</h3>
     <p><span id="handHelp">这三条示例路线是手工画的。</span>牧场在城后，城门朝东港。路面颜色不影响车速。点「改路线」可以换出发地、拖动路点或直接清空。朝东是 0°，朝南是 90°。海底有地形，这里没有水动力。</p>
     <h3>谁在开车？</h3>
-    <p id="searchHelp" hidden>三次都用同一辆山羊号和同一份驾驶脚本，从牧场朝东出发。程序用地表高度和建筑、树干的轮廓找路，不读路面颜色。「最短路」只算路程，「走宽处」会多避让，「避陡坡」还会考虑坡度。三趟各自模拟，共用时间条。点左上角可切换主画面。「慢看离地」回放进城前主车连续脱离所有外物最久的一段。</p>
+    <p id="clothHelp" hidden>三趟都从牧场朝东出发。「绕城走」用程序选路里的「走宽处」。甲乙是同一张图纸，没有中间路点。车只靠两个轮对驱动，板上蒙着工坊原有的帆布。无风时，帆布运动也会受到空气作用。两份脚本只改了转向力度、目标俯仰和空中轮速基准。两趟都从试跑中挑出。</p>
+    <p id="switchHelp" hidden>「侧翻停轮」让车顶朝上分量低于 0.25 时的轮速指令变为零。「离地全速」让连续无外部接触超过 0.25 秒的车改用全速。对照从动作出现分歧前开始播放，点左下方的回到起点可以重看整趟。</p>
+    <p id="searchHelp" hidden>三次都用同一辆山羊号和同一份驾驶脚本，从牧场朝东出发。程序用地表高度和建筑、树干的轮廓找路，不读路面颜色。「最短路」只算路程，「走宽处」会多避让，「避陡坡」还会考虑坡度。三趟各自模拟，共用时间条。点左上角可切换主画面。「慢看离地」回放从城外开始、主车连续脱离所有外物最久的一段。</p>
     <p>选手自己的脚本每秒读 20 次实况。车身、梁板和轮子每秒模拟 180 步。仪表显示第一对轮的左右指令，橙色表示反转。虚线是打算走的路，实线是实际轨迹。</p>
     <p>拖动画面转动镜头，滚轮缩放，按空格播放或暂停，左右键逐帧查看，按住 Shift 一次跳半秒。达标后多播几秒再暂停，拖动时间条仍可看满 45 秒。</p>
   </article>
@@ -125,6 +133,7 @@
     <details><summary>控制脚本怎么写？</summary>
       <p>每秒执行 20 次。试试把脚本改成两行 <code>left = 1</code> 和 <code>right = 0.6</code>。左右轮各取 −1 到 1，0 制动，负数反转。未写的动力件照图纸运行。</p>
       <p><code>dx dz dist</code> 是车到当前路点的向东、向南偏移和距离。<code>point</code> 是编号，<code>last</code> 是末点。改编号后下一次生效。<code>t dt x y z vx vy vz speed heading turnRate pitch up onGround detached</code> 可读取时间、位置、速度、姿态、接触和脱落状态。角度为弧度。</p>
+      <p><code>up</code> 是车顶朝上的分量，正着是 1，完全侧躺是 0，倒扣是 −1。<code>pitchRate</code> 是俯仰角速度分量。<code>onGround</code> 表示与主梁连着的部分碰到外物，也包括墙和树干。</p>
       <p>单独控制用 <code>left0 right0 fan0 joint0 coil0</code>，序号对应图纸数组，从 0 起。用 <code>m0</code> 到 <code>m7</code> 记住上次结果。支持算术、比较、<code>if / else</code>、<code>let</code>、<code>wrap clamp abs min max atan2 sqrt sin cos hypot sign floor round</code>。只执行数字脚本。</p>
       <p>图纸可粘贴群岛装配台导出的 JSON。下方导入、导出包含机器、路线和脚本。</p>
     </details>
@@ -160,6 +169,7 @@
 <script src="control.js"></script>
 <script src="entry.js"></script>
 <script src="scout.js"></script>
+<script src="cloth.js"></script>
 <script src="landscape.js"></script>
 <script src="town.js"></script>
 <script src="viewer.js"></script>

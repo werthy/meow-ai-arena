@@ -68,8 +68,27 @@ async function main(){
     await click('scout');
     await p.waitForFunction(()=>!document.getElementById('examples').hidden&&!document.getElementById('north').disabled);
     await check(14,'倒车');
+    await click('clothLink');
+    await p.waitForFunction(()=>!document.getElementById('cloths').hidden&&!document.getElementById('clothA').disabled);
+    await click('follow');await check(6,'离地');assert.match(await $('distance').innerText(),/距地/);
+    await check(12,'侧翻');await check(28,'27.51');
+    await click('ref');await ready();
+    assert.equal(await $('ref').innerText(),'恢复转轮');
+    await check(45,'未达成');
+    await click('swap');await ready();
+    assert.equal(await $('swap').innerText(),'恢复调速');
+    await check(45,'未达成');
+    await click('swap');await check(28,'27.51');
+    await click('around');await check(27,'26.26');
+    await click('clothB');await check(9,'倒扣');await check(12,'已进城');await check(18,'17.41');
+    await click('code');
+    const drawing=JSON.parse(await $('design').inputValue());
+    assert.equal(drawing.parts[0].rig,'sail');assert.deepEqual(drawing.fans,[]);
+    await $('source').fill((await $('source').inputValue())+'\nif (up < 0.25) {left = 0; right = 0}');
+    await click('try');await check(45,'未达成');
+    assert.equal(await $('machine').innerText(),'帆布车');
     assert.deepEqual(errors,[]);
-    console.log('松湾城 · 离线回放、方案对照、脚本校验、改路、程序寻路、离地慢放与五种窗口尺寸通过');
+    console.log('松湾城 · 离线回放、方案对照、修改脚本与路线、程序寻路、离地慢放、帆布车与五种窗口尺寸通过');
   }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

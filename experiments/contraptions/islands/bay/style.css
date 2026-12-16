@@ -30,7 +30,7 @@ button svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;str
 .tabs{gap:1px;width:fit-content}
 .tabs button,#zoom button{background:transparent;border:0;min-height:34px;font-size:15px;border-radius:10px;padding:6px 14px}
 .tabs button[aria-pressed=true],.tabs button[aria-pressed=true]:hover{color:#fffdf2;background:var(--ink)}
-#examples button[aria-pressed=true]{background:var(--sea)}
+#examples button[aria-pressed=true],#cloths button[aria-pressed=true]{background:var(--sea)}
 #zoom{display:grid;position:absolute;right:15px;top:71px;gap:2px}
 #zoom button{font:600 23px/1 system-ui;width:33px;padding:0}
 #zoom button+button{border-top:1px solid #a9bdb8;border-top-left-radius:2px;border-top-right-radius:2px}
@@ -67,7 +67,11 @@ footer{justify-content:space-between;margin-top:11px;min-height:41px;font-size:1
 footer p{margin:0;line-height:1.6;font-weight:530;color:#385258}
 #swap{background:var(--sea);color:#fff;border-color:#075b5f}
 #swap:hover{background:#015551}
-#scout{color:#155b67;font-size:14px;white-space:nowrap;text-underline-offset:4px;font-weight:700;padding:6px}
+footer a{color:#155b67;font-size:14px;white-space:nowrap;text-underline-offset:4px;font-weight:700;padding:6px}
+footer a:hover{color:var(--burn)}
+.cloth #swap,.cloth #ref{background:var(--paper);border-color:#72958b;color:#0c6058}
+.cloth #swap:hover,.cloth #ref:hover{background:#e3f3e9;color:#004240}
+.cloth #swap.active,.cloth #ref.active{background:var(--sea);color:white;border-color:var(--sea)}
 #strategies button:before,#ranks i{content:'';width:10px;height:10px;border-radius:50%;border:1.5px solid #fff9dd;background:var(--c);margin-right:6px;box-shadow:0 0 0 1px #27425245}
 #strategies button[aria-pressed=true]{background:var(--c)}
 #ranks{position:absolute;bottom:15px;right:15px;display:grid;gap:6px;background:#fffdf3f0;border-radius:12px;border:1px solid #25425866;padding:9px 12px;font-size:14px}
@@ -149,7 +153,7 @@ code{background:#e1ecdc;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere
   #outputs{width:100%}
   #radar{width:25%}
   #box #editTips{font-size:12px}
-  #scout{font-size:12px;padding:3px}
+  footer a{font-size:12px;padding:3px}
   #strategies button:before{display:none}
   #strategies button{border-bottom:3px solid var(--c)}
   #ranks{font-size:11px;padding:4px;gap:2px}
@@ -173,7 +177,7 @@ code{background:#e1ecdc;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere
   #angles{margin-left:auto}
   #reads{font-size:10px}
   .actions button{font-size:12px;padding:5px 7px}
-  #scout{font-size:11px}
+  footer a{font-size:11px}
 }
 @media(max-height:520px) and (min-width:581px){
   header{margin:0 0 5px}main{padding:4px 0}
@@ -198,4 +202,10 @@ code{background:#e1ecdc;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere
 }
 @media(min-width:581px) and (max-height:760px){
   main{padding-bottom:3px}
+}
+@media(min-width:581px) and (max-width:780px) and (max-height:520px){
+  #box{height:max(177px,100svh - 166px)}
+  footer{flex-wrap:nowrap}
+  footer p{font-size:12px;line-height:1.35}
+  footer a{font-size:12px;padding:3px}
 }

@@ -1,5 +1,7 @@
 # AI 奇械大赛
 
+**先看一趟 · [只有四个轮子和一块蒙帆的板](islands/bay/index.html#cloth)**　看「帆布甲」从城后出发。再点「侧翻停轮」，从两次回放分岔前看起。「绕城走」是同处出发的普通车。
+
 **大地图试玩 · [松湾城](islands/bay/index.html)**　从城后牧场出发，推倒广场上的旧风车。先[让程序自己选路](islands/bay/index.html#routes)，在同一张地图看三条轨迹分开。也可看手绘路线的「对照 · 去掉倒车」，自己画路线、改驾驶脚本、导入群岛图纸。结果和脚本格式见[试跑记录](islands/bay/NOTES.md)。
 
 **单关试玩 · [风车小院](islands/courtyard/index.html)**　推倒风车，保住蓝墙。矮脚车和双翼小蜂在两座一样的院子里同时启动。可以改轮速和风扇时长。看完再读[试跑记录](islands/courtyard/NOTES.md)。

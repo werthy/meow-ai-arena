@@ -3,7 +3,9 @@
   const B=Bay,$=id=>document.getElementById(id);
   const world=$('world'),box=$('box'),seek=$('seek'),pace=$('pace'),planHelp=$('editTips').textContent;
   const examples=['east','south','north'],angles=['overview','follow','high'];
-  const scouting=location.hash==='#routes',strategies=['open','gentle','short'];
+  const pageKey=()=>location.hash==='#routes'?'strategies':location.hash==='#cloth'?'cloths':'examples';
+  const groupId=pageKey(),scouting=groupId==='strategies',cloth=groupId==='cloths';
+  const strategies=['open','gentle','short'],cloths=['around','clothA','clothB'];
   const colors=['#006766','#c24818','#7446a0'],races=[];
   const title=(a,t)=>{if(a.textContent!==t)a.textContent=t};
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -17,6 +19,7 @@
   const cache=new Map();
   let tape,watch=false,clip=null;
   const contest=()=>scouting&&strategies.includes(example);
+  const canvasCart=()=>Object.hasOwn(B.cloth.profiles,example);
   function endClip(){
     if(!clip)return;
     pace.value=clip.previous;
@@ -28,7 +31,7 @@
     view.orient(id);buttons(angles,id);
   }
   function runner(){
-    for(const id of [...examples,...strategies,...angles,'go','reset','seek','plus','minus','swap','ref','edit','code','apply']){
+    for(const id of [...examples,...strategies,...cloths,...angles,'go','reset','seek','plus','minus','swap','ref','edit','code','apply']){
       $(id).disabled=locked;
     }
     $('busy').hidden=!locked;
@@ -48,7 +51,22 @@
   function page(){
     buttons(examples,example);
     buttons(strategies,example);
+    buttons(cloths,example);
     box.classList.toggle('multi',contest());
+    $('foot').classList.toggle('cloth',canvasCart());
+    if(canvasCart()){
+      $('ref').hidden=false;
+      $('swap').hidden=false;
+      $('ref').classList.toggle('active',variant==='side');
+      $('swap').classList.toggle('active',variant==='full');
+      title($('ref'),variant==='side'?'恢复转轮':'侧翻停轮');
+      title($('swap'),variant==='full'?'恢复调速':'离地全速');
+      title($('hint'),variant==='side'?'只加了一条判断。车快翻倒时，左右轮一起制动。':
+        variant==='full'?'连续离地超过 0.25 秒，左右轮都改成全速。':
+        '软木板蒙帆，四个轮子。甲乙只差三个参数。');
+      title($('machine'),$(example).textContent+(lane?' · 对照':''));
+      return;
+    }
     if(contest()){
       $('ref').hidden=!film.result.longest;
       title($('ref'),'慢看离地');
@@ -59,13 +77,14 @@
       return;
     }
     $('ref').hidden=example!=='south'||variant==='base';
-    $('swap').hidden=example==='east'||example==='custom';
+    $('swap').hidden=example==='east'||example==='custom'||example==='around';
     if(example==='north')title($('swap'),variant==='base'?'对照 · 去掉倒车':'对照 · 恢复倒车');
     if(example==='south'){
       title($('swap'),variant==='base'?'试试大 0.01 格的轮子':variant==='plus'?'照放原车的指令':'切回主动控制');
       title($('ref'),'原车');
     }
     const cues={
+      around:'同一地点朝东出发。山羊号自己找宽敞的路。',
       north:variant==='base'?'从牧场出发，穿过北坡树林。路点和驾驶脚本都可以改。':'相同的车和路点，去掉处理低速卡住的那段脚本。',
       south:variant==='base'?'牧场出发，沿商路去港口。轮半径 0.70 格。':
         variant==='plus'?'轮半径 0.71 格。脚本每秒读 20 次车况，现场调节轮速。':'同样的 0.71 格轮子，照放 0.70 格原车的左右轮指令。',
@@ -93,16 +112,17 @@
     title($('clock'),t.toFixed(2)+' / '+B.seconds+' s');
     seek.setAttribute('aria-valuetext',t.toFixed(2)+' 秒');
     const won=film.result.ok&&tick*3>=film.result.step;
-    const start=contest()?'程序选路':variant==='tape'?'原车指令':example==='east'?'直开':example==='north'&&lane?'只追路点':'主动控制';
-    const drive=m.airSteps>27?'离地 '+(m.airSteps/180).toFixed(2)+' 秒':m.left<-.1&&m.right<-.1?'倒车中':m.speed<0.22&&t>1?'停住了':'行驶中';
+    const start=contest()||example==='around'?'程序选路':variant==='tape'?'原车指令':example==='east'?'直开':example==='north'&&lane?'只追路点':'主动控制';
+    const drive=m.up< -0.65?'倒扣':m.up<0.25?'侧翻':m.left<-.1&&m.right<-.1?'倒车中':m.speed<0.22&&t>1?'停住了':'行驶中';
     const label=won?'已推倒 · '+(film.result.step/180).toFixed(2)+' 秒':tick===film.ticks?'未达成':
-      !tick?start:m.hit?'已碰到风车':m.inside?'已进城':drive;
+      !tick?start:m.hit?'已碰到风车':m.airSteps>27?'离地 '+(m.airSteps/180).toFixed(2)+' 秒':
+      m.inside?(m.up<0.25?'城内 · '+drive:'已进城'):drive;
     $('badge').dataset.state=won?'pass':tick===film.ticks?'miss':'';
     const gap=film.result.longest;
     title($('state'),clip&&tick*3>=gap.start+gap.steps?
       '离地 '+(gap.steps/180).toFixed(2)+' 秒 · '+gap.span.toFixed(2)+' 格':label);
     $('reads').hidden=!tick;
-    title($('distance'),m.distance.toFixed(1)+' 格');
+    title($('distance'),m.airSteps>27?'距地 '+m.floor.toFixed(1)+' 格':'已行 '+m.distance.toFixed(1)+' 格');
     title($('driveSpeed'),m.speed.toFixed(1)+' 格/秒');
     for(const [i,b] of Array.from($('outputs').querySelectorAll('b')).entries()){
       const v=i?m.right:m.left;
@@ -114,7 +134,7 @@
   function advance(now){
     if(!raf)return;
     const m=film.meters[tick];
-    const slow=m.inside||m.hit||m.left<0&&m.right<0||m.speed<5;
+    const slow=m.inside||m.hit||m.left<0&&m.right<0||m.speed<5||m.airSteps>45;
     const factor=pace.value==='auto'?(m.speed<0.25&&tick>110&&!m.hit?3:slow?0.95:2.05):+pace.value;
     speed+=(factor-speed)*0.24;
     cursor+=Math.min(Math.max(0,now-last),160)*0.06*speed;
@@ -148,6 +168,8 @@
     pause();draw(t);runner();
   }
   function start(name,version){
+    if(name==='around')return B.scout.entry(B.scout.survey(B.map),'pasture','open',false);
+    if(Object.hasOwn(B.cloth.profiles,name))return B.cloth.entry(name,version);
     if(name==='north')return B.north(version==='base');
     if(name==='east')return B.entry('quay');
     const e=B.entry();
@@ -177,9 +199,15 @@
       other=null;
       if(example===name&&name==='north'&&version!==variant)other=film;
       if(name==='south'&&version!=='base')other=cache.get('south/'+(version==='plus'?'tape':'plus'));
+      const previous=film;
       data=item;film=next;example=name;variant=version;
       soundTrack=line(film);
-      lane=+(version==='stuck'||version==='tape');
+      lane=+(version==='stuck'||version==='tape'||version==='side'||version==='full');
+      if(canvasCart()&&go){
+        other=lane?cache.get(name+'/base'):previous;
+        const first=other?.frames.findIndex((v,i)=>v!==film.frames[i])??-1;
+        at=Math.max(0,Math.floor(first/film.stride)-90);
+      }
       view.load(film,lane);
       stop=film.result.ok?Math.min(film.ticks,Math.ceil(film.result.step/3)+165):film.ticks;
       auto=true;
@@ -237,6 +265,7 @@
     page();draw(tick);runner();
   }
   function slowMotion(){
+    if(canvasCart())return race(example,variant==='side'?'base':'side',{go:true});
     if(!contest())return race('south');
     const a=film.result.longest;
     if(!a)return;
@@ -249,6 +278,7 @@
     draw(begin);play();
   }
   function switchRun(){
+    if(canvasCart())return race(example,variant==='full'?'base':'full',{go:true});
     if(contest()){
       pause();angle('follow');watch=false;auto=false;
       jump(example==='short'?0:Math.max(0,Math.round(film.result.entered/3)-125));play();
@@ -262,7 +292,7 @@
   let history=[],previousView,priorAuto;
   function editing(enabled){
     box.classList.toggle('editing',enabled);
-    for(const id of ['badge','angles',scouting?'strategies':'examples','player','foot'])$(id).hidden=enabled;
+    for(const id of ['badge','angles',groupId,'player','foot'])$(id).hidden=enabled;
     for(const id of ['planner','editTips'])$(id).hidden=!enabled;
     for(const id of ['edit','code'])$(id).disabled=enabled;
   }
@@ -446,14 +476,16 @@
     };
   }
   function controls(){
-    $('examples').hidden=scouting;$('strategies').hidden=!scouting;
-    $('searchHelp').hidden=!scouting;$('handHelp').hidden=scouting;
+    for(const id of ['examples','strategies','cloths'])$(id).hidden=id!==groupId;
+    $('searchHelp').hidden=!scouting;$('handHelp').hidden=scouting||cloth;
+    $('clothHelp').hidden=$('switchHelp').hidden=!cloth;
+    $('clothLink').hidden=cloth;
     if(scouting){
       title($('scout'),'看手绘方案');$('scout').href='#north';
       $('strategies').querySelectorAll('button').forEach(b=>b.onclick=()=>select(b.id));
     }
-    window.addEventListener('hashchange',()=>{if((location.hash==='#routes')!==scouting)location.reload()});
-    for(const id of examples)$(id).onclick=()=>race(id);
+    window.addEventListener('hashchange',()=>{if(pageKey()!==groupId)location.reload()});
+    for(const id of [...examples,...cloths])$(id).onclick=()=>race(id);
     for(const id of angles)$(id).onclick=()=>{auto=false;watch=false;angle(id);draw()};
     $('radar').onclick=()=>{auto=false;watch=false;angle('overview');draw()};
     $('reset').onclick=()=>{auto=true;watch=false;angle('overview');jump(0)};
@@ -483,7 +515,7 @@
       planner();controls();editor();
       if(scouting)return await compare();
       locked=false;
-      await race('north');
+      await race(cloth?'clothA':'north');
     }catch(error){fail(error)}
   }
   open();

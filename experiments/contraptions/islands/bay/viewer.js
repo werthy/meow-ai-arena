@@ -64,9 +64,28 @@
     return batch;
   }
   function trim({box},run,poses,lane,accent){
-    const [w,h,d]=run.design.parts[0].size;
-    if(w!==2.6||d!==2.1||h!==0.6)return;
+    const part=run.design.parts[0],[w,h,d]=part.size;
     const c=accent??(lane?0xe55a21:0x009aa9),p=poses[0],ink=0x20394d;
+    if(part.rig==='sail'&&I.shapeOf(part)==='box'&&h<d&&d<w&&w>=3){
+      // The covering has two similar faces. Paint a chevron above and
+      // mark the underside and wheel rims so rolls and spin are legible.
+      box(p,ink,0,h/2+0.035,0,d*0.69,0.018,d*0.77);
+      box(p,c,0,h/2+0.052,0,d*0.61,0.02,d*0.69);
+      for(const s of [-1,1]){
+        box(p,0xfff9c7,0,h/2+0.073,d*0.089*s,d*0.33,0.025,d*0.104,0,0,0.73*s);
+        box(p,0x754423,0,-h/2-0.05,d*0.28*s,w,0.034,0.09);
+        box(p,ink,s*(w/2-0.03),0,0,0.085,h+0.086,d+0.08);
+      }
+      for(const axle of run.design.axles)if(axle.on===part.id){
+        box(p,ink,axle.at[0]-part.at[0],-h/2-0.071,0,0.13,0.03,d);
+      }
+      for(const o of run.shapes)if(o.own&&o.kind==='wheel'){
+        const s=Math.sign(o.at[2]-part.at[2]),dia=o.size[0];
+        box(poses[o.id],0xffcb42,dia*0.291,0,s*(o.size[2]/2+0.055),dia*0.13,dia*0.062,0.02);
+      }
+      return;
+    }
+    if(w!==2.6||d!==2.1||h!==0.6||part.rig||I.shapeOf(part)!=='box')return;
     box(p,c,0,0,0,2.54,0.635,2.115);
     box(p,ink,0,0.33,0,1.62,0.044,1.3);
     box(p,0xffb624,0,0.36,0,1.45,0.034,1.15);
@@ -104,6 +123,22 @@
     }
     return list;
   }
+  // A long glide needs a horizon. Choose the side from the recorded motion,
+  // then watch the landing from inside the town instead of chasing a spin.
+  function crossing(run){
+    const {longest:air,entered}=run.result;
+    if(!air||air.steps<270||air.span<12)return null;
+    const a=air.start/3,b=(air.start+air.steps)/3;
+    const [x,,z]=point(run,a),[u,,v]=point(run,b);
+    const across=Math.atan2(z-v,u-x);
+    const town=entered&&entered/3>=a&&entered/3<=b+20?entered/3:null;
+    return {a,b,across,town};
+  }
+  function smooth(t){
+    const u=clamp(t,0,1);
+    return u*u*(3-2*u);
+  }
+  function blend(a,b,t){return a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t}
   function viewer(canvas){
     const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
     renderer.setPixelRatio(Math.min(1.6,devicePixelRatio||1));
@@ -119,11 +154,11 @@
     const overview=Bay.landscape(scene),batch=kit();
     const land=batch(scene);Bay.town(land.api);land.mount();
     const target=new T.Vector3(),tmp=new T.Vector3();
-    let sizeX=0,sizeY=0,run,poses,ship,entry,directions,tick=0;
+    let sizeX=0,sizeY=0,run,poses,ship,entry,directions,flight,tick=0;
     let mode='overview',zoom=1,heading=0.25,pitch=0.87,pan=[0,0],locked=false;
     function load(r,lane=0,accent){
       if(entry)entry.clear();
-      run=r;entry=batch(scene);directions=course(run);
+      run=r;entry=batch(scene);directions=course(run);flight=crossing(run);
       poses=run.shapes.map(()=>new T.Object3D());
       ship=I.vessel(entry.api,run,poses,lane);
       for(const o of run.shapes)if(!o.own)I.courtyard.paintMill(entry.api,o,poses[o.id]);
@@ -179,7 +214,7 @@
         [x,y,z]=point(run,tick);
         // Stay in the scene even if an entry leaves the island.
         x=clamp(x,M.west,M.east);y=clamp(y,M.sea,110);z=clamp(z,M.north,M.south);
-        let ahead=0,arch=0;
+        let ahead=0,arch=0,expand=1;
         if(!locked&&follow){
           const near=clamp((22-Math.hypot(x-16,z))/14,0,1);
           // Favour the open side of the island when passing the curtain wall.
@@ -205,8 +240,29 @@
           x-=Math.sin(directions[tick])*ahead;
           z-=Math.cos(directions[tick])*ahead;
           x+=(16-x)*near*0.45;z-=z*near*0.48;y+=(2.22-y)*near*0.65;
+          if(flight){
+            const {a,b,across,town}=flight;
+            const [u,h,v]=point(run,tick);
+            if(town&&tick>=town){
+              const end=smooth((12-Math.hypot(u-16,v))/9);
+              const street=smooth((u-9)/12)*smooth((v-2)/9);
+              heading=1.92+1.56*street-0.88*end;
+              pitch=0.7-0.2*end-0.09*street;
+              expand=1.17-0.15*end;
+              x=u+(16-u)*end*0.4;z=v*(1-0.4*end);y=h+(2-h)*end*0.6;
+            }else{
+              const fade=smooth((tick-a+48)/88)*(1-smooth((tick-b+20)/65));
+              const phase=smooth((tick-a)/Math.max(1,b-a));
+              heading=blend(heading,across-0.45+0.39*phase,fade);
+              pitch+=(0.22+0.15*phase-pitch)*fade;
+              expand+=0.62*fade;
+              x+=(u+Math.cos(across)*2-x)*fade;
+              y+=(h-2.65-y)*fade;
+              z+=(v-Math.sin(across)*2-z)*fade;
+            }
+          }
         }
-        d=(mode==='side'?Math.max(10,10.4/aspect):follow?Math.max(19,24/aspect)*(1-0.25*arch):Math.max(49,60/aspect))*zoom;
+        d=(mode==='side'?Math.max(10,10.4/aspect):follow?Math.max(19,24/aspect)*(1-0.25*arch):Math.max(49,60/aspect))*zoom*expand;
         if(mode!=='side')y+=0.72;
       }
       const h=Math.cos(pitch)*d;
