@@ -410,6 +410,7 @@
   function tab(which){
     buttons(['program','drawing'],which);
     $('source').hidden=which!=='program';$('design').hidden=which!=='drawing';
+    $('estimate').hidden=which!=='program';
   }
   let draft;
   function fill(item){
@@ -421,13 +422,22 @@
     const r=d.axles[0]?.radius;
     $('quick').hidden=!r||JSON.stringify(B.rover(r))!==JSON.stringify(d);
     if(r)$('radius').value=r.toFixed(2);
-    tab('program');problem('');
+    tab('program');problem('');quote();
   }
   function readDesk(){
     if(!$('quick').hidden&&(!$('radius').checkValidity()||!$('radius').value))
       throw Error('山羊号轮半径可调范围为 0.31 到 0.80 格');
     const board=Workshop.parse($('design').value);
     return B.validateEntry({...draft,design:board,script:$('source').value});
+  }
+  function quote(){
+    try{
+      const {lines,logic,parts,code,points,total}=B.estimate(readDesk());
+      title($('bill'),'控制费试算 · 脚本 '+code+' ＋ 路线 '+2*points+' ＝ '+total+' 点');
+      title($('breakdown'),lines+' 行脚本，含 '+logic+' 个操作和 '+parts.numbers+' 个数字。另有 '+points+' 个中间路点。');
+    }catch(e){
+      title($('bill'),'控制费试算 · 待校验');title($('breakdown'),e.message);
+    }
   }
   function editor(){
     const desk=$('desk');
@@ -445,9 +455,10 @@
     $('radius').onchange=()=>{
       const r=Number($('radius').value);
       if(!$('radius').checkValidity()||r<0.31){problem('山羊号轮半径可调范围为 0.31 到 0.80 格');return}
-      $('design').value=JSON.stringify(B.rover(r),null,2);problem('');
+      $('design').value=JSON.stringify(B.rover(r),null,2);problem('');quote();
     };
-    $('design').oninput=()=>{$('quick').hidden=true};
+    $('source').oninput=quote;
+    $('design').oninput=()=>{$('quick').hidden=true;quote()};
     $('try').onclick=()=>{
       try{
         const custom=readDesk();

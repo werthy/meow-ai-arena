@@ -42,6 +42,7 @@ async function main(){
     assert.ok(await $('tapeWarning').isVisible());
     await $('source').fill('x = 7');await click('try');
     assert.ok(await $('problem').isVisible());
+    assert.match(await $('bill').innerText(),/待校验/);
     await p.keyboard.press('Escape');
     await click('north');await ready();await click('edit');
     await click('clear');
@@ -80,11 +81,15 @@ async function main(){
     await check(45,'未达成');
     await click('swap');await check(28,'27.51');
     await click('around');await check(27,'26.26');
+    await click('code');assert.match(await $('bill').innerText(),/115.*34.*149/);
+    await p.keyboard.press('Escape');
     await click('clothB');await check(9,'倒扣');await check(12,'已进城');await check(18,'17.41');
     await click('code');
     const drawing=JSON.parse(await $('design').inputValue());
+    assert.match(await $('bill').innerText(),/52.*0.*52/);
     assert.equal(drawing.parts[0].rig,'sail');assert.deepEqual(drawing.fans,[]);
     await $('source').fill((await $('source').inputValue())+'\nif (up < 0.25) {left = 0; right = 0}');
+    assert.match(await $('bill').innerText(),/59.*0.*59/);
     await click('try');await check(45,'未达成');
     assert.equal(await $('machine').innerText(),'帆布车');
     assert.deepEqual(errors,[]);

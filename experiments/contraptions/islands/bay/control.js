@@ -32,10 +32,13 @@
     return list;
   }
   // Compile to a tree of pure functions. Compile again to start a fresh trial.
-  function compile(source,d){
+  function compile(source,d,bill){
     const outputs=[...B.controls(d),'point'],keys=[...outputs,...registers];
     const known=new Set([...keys,...sensors]);
     const stream=tokens(source);
+    // Count the submitted syntax once, including both arms of every branch.
+    // Nothing in the pilot or the judge reads the bill during a trial.
+    const cost={writes:0,branches:0,operators:0,calls:0,numbers:0};
     let at=0,commands=0;
     const here=()=>stream[at].word;
     const eat=s=>here()===s?(at++,true):false;
@@ -52,16 +55,19 @@
       const word=here(),line=stream[at].line;
       if(eat('(')){const f=expr(depth+1);need(')');return f}
       if(['-','+','!'].includes(word)){
+        cost.operators++;
         at++;
         const f=expr(depth+1,7);
         return word==='!'?v=>+!f(v):word==='-'?v=>-f(v):f;
       }
       if(/^[\d.]/.test(word)){
+        cost.numbers++;
         const n=Number(word);
         if(!Number.isFinite(n))fail('数值过大');
         at++;return ()=>n;
       }
       if(Object.hasOwn(math,word)){
+        cost.calls++;
         at++;need('(');
         const fn=math[word],args=[];
         for(let i=0;i<fn.length;i++){if(i)need(',');args.push(expr(depth+1))}
@@ -76,12 +82,14 @@
       if(depth>32)fail('表达式嵌套太深');
       let left=value(depth);
       while(Object.hasOwn(ops,here())&&ops[here()][0]>=p){
+        cost.operators++;
         const word=here(),line=stream[at].line,[prec,fn]=ops[word],a=left;
         at++;
         const b=expr(depth+1,prec+1);
         left=word==='&&'?v=>a(v)?+!!b(v):0:word==='||'?v=>a(v)?1:+!!b(v):checked(v=>fn(a(v),b(v)),line);
       }
       if(!p&&eat('?')){
+        cost.branches++;
         const a=left,yes=expr(depth+1);need(':');
         const no=expr(depth+1);
         left=v=>a(v)?yes(v):no(v);
@@ -95,6 +103,7 @@
       while(here()&&here()!=='}'){
         if(eat(';'))continue;
         if(eat('if')){
+          cost.branches++;
           need('(');const test=expr();need(')');
           const yes=group(depth+1),no=eat('else')?group(depth+1):null;
           lines.push(v=>test(v)?yes(v):no?.(v));continue;
@@ -106,6 +115,7 @@
           if(known.has(name)||Object.hasOwn(math,name)||['let','if','else'].includes(name))fail('变量名已使用 '+name);
         }else if(!known.has(name)||sensors.includes(name))fail('不能写入 '+name+'，新变量用 let 声明');
         at++;need('=');
+        cost.writes++;
         const fn=expr();
         if(!eat(';')&&here()&&here()!=='}'&&stream[at].line===stream[at-1].line)fail('请换行或使用分号');
         if(local)known.add(name);
@@ -118,6 +128,7 @@
     const step=group();
     if(here())fail('多余的 }');
     if(!commands)fail('请给至少一个电机赋值');
+    if(bill)Object.assign(bill,cost);
     const memory=Object.fromEntries(registers.map(k=>[k,0]));
     return snapshot=>{
       const env=Object.assign(Object.create(null),memory,snapshot,{pi:Math.PI,left:1,right:1});
@@ -129,6 +140,14 @@
       return out;
     };
   }
-  Object.assign(B,{compile,math,sensors});
+  function estimate(data){
+    const {route}=B.validate(data),{script,design}=data,parts={};
+    compile(script,design,parts);
+    const lines=script.split(/\r?\n/).filter(line=>line.split('//')[0].trim()).length;
+    const logic=parts.writes+parts.branches+parts.operators+parts.calls;
+    const points=route.length,code=logic+parts.numbers;
+    return {lines,parts,logic,code,points,total:code+2*points};
+  }
+  Object.assign(B,{compile,math,sensors,estimate});
   if(node)module.exports=B;
 })();

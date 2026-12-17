@@ -130,6 +130,12 @@
     <p id="tapeWarning" hidden>这趟回放照用了原车的指令。应用后，新车会实时执行下面的脚本。</p>
     <textarea spellcheck="false" id="source" aria-label="控制脚本" wrap="off" maxlength="6000"></textarea>
     <textarea spellcheck="false" id="design" aria-label="机械图纸 JSON" wrap="off" maxlength="32000" hidden></textarea>
+    <details id="estimate">
+      <summary id="bill">控制费试算</summary>
+      <p id="breakdown"></p>
+      <p>试算时，赋值、运算符、函数调用、条件分支和每个数字常量各算 1 点。中间路点有两个坐标，各算 1 点。注释、排版、变量名和自动提供的终点免费。两侧分支都算，运行次数不加价。</p>
+      <p>只看提交的脚本和路线。造车、试车和赛前规划另算。试算不影响成绩，散架也不扣分。</p>
+    </details>
     <details><summary>控制脚本怎么写？</summary>
       <p>每秒执行 20 次。试试把脚本改成两行 <code>left = 1</code> 和 <code>right = 0.6</code>。左右轮各取 −1 到 1，0 制动，负数反转。未写的动力件照图纸运行。</p>
       <p><code>dx dz dist</code> 是车到当前路点的向东、向南偏移和距离。<code>point</code> 是编号，<code>last</code> 是末点。改编号后下一次生效。<code>t dt x y z vx vy vz speed heading turnRate pitch up onGround detached</code> 可读取时间、位置、速度、姿态、接触和脱落状态。角度为弧度。</p>
