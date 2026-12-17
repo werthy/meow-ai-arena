@@ -139,6 +139,57 @@
     return u*u*(3-2*u);
   }
   function blend(a,b,t){return a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t}
+  // Cut to the front of the sails just before contact. Fit the car and moving
+  // mill together, even if the roof goes flying. Keep this a function of the
+  // recorded poses so the framing also works when scrubbing backwards.
+  function square(run){
+    if(run.result.touch==null)return null;
+    const hit=Math.ceil(run.result.touch*run.fps/run.rate);
+    const approach=Math.max(0,hit-Math.round(run.fps*0.78));
+    const [u,,v]=point(run,approach),mill=M.places.mill;
+    const side=Math.sign(u-mill.x)||1,along=Math.abs(v-mill.z)>Math.abs(u-mill.x);
+    const start=along?Math.max(0,hit-Math.round(run.fps*2.2)):approach;
+    const turns=run.shapes.map(o=>({id:o.id,own:o.own,
+      half:new T.Vector3(...o.size).multiplyScalar(0.5)}));
+    const q=new T.Quaternion(),p=new T.Vector3(),local=new T.Vector3(),frames=new Map();
+    function extent(n){
+      if(frames.has(n))return frames.get(n);
+      const time=(n-hit)/run.fps,late=smooth((time-2.2)/3.4);
+      const yaw=side*(along?-0.62+1.24*smooth((time+0.15)/2.8)-0.78*late:0.16-0.47*late);
+      const tilt=0.34+0.3*late;
+      const a=Math.sin(yaw),b=Math.cos(yaw),c=Math.sin(tilt),d=Math.cos(tilt);
+      const axes=[new T.Vector3(b,0,-a),new T.Vector3(-a*c,d,-b*c),new T.Vector3(a*d,c,b*d)];
+      const lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x);
+      for(const {id,own,half} of turns){
+        const i=n*run.stride+7*id;
+        p.fromArray(run.frames,i);
+        if(id&&own&&Math.hypot(p.x-mill.x,p.z-mill.z)>13)continue;
+        q.fromArray(run.frames,i+3).invert();
+        axes.forEach((axis,j)=>{
+          const center=p.dot(axis);
+          local.copy(axis).applyQuaternion(q).multiply(half);
+          const radius=Math.abs(local.x)+Math.abs(local.y)+Math.abs(local.z);
+          lo[j]=Math.min(lo[j],center-radius);hi[j]=Math.max(hi[j],center+radius);
+        });
+      }
+      const target=new T.Vector3();
+      axes.forEach((axis,i)=>target.addScaledVector(axis,(lo[i]+hi[i])/2));
+      const shot=[...target.toArray(),yaw,tilt,...hi.map((x,i)=>x-lo[i])];
+      frames.set(n,shot);
+      return shot;
+    }
+    return (tick,aspect)=>{
+      if(tick<start)return null;
+      const avg=Array(8).fill(0);
+      for(let t=-10;t<=10;t+=2){
+        const shot=extent(clamp(tick+t,0,run.ticks));
+        for(let i=0;i<8;i++)avg[i]+=shot[i]/11;
+      }
+      const [x,y,z,yaw,tilt,w,h,depth]=avg;
+      const distance=Math.max(13.8,Math.max(h,w/aspect)*2.08+depth*0.31+1.4*smooth((depth-8)/4));
+      return {x,y,z,yaw,tilt,distance};
+    };
+  }
   function viewer(canvas){
     const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
     renderer.setPixelRatio(Math.min(1.6,devicePixelRatio||1));
@@ -154,11 +205,12 @@
     const overview=Bay.landscape(scene),batch=kit();
     const land=batch(scene);Bay.town(land.api);land.mount();
     const target=new T.Vector3(),tmp=new T.Vector3();
-    let sizeX=0,sizeY=0,run,poses,ship,entry,directions,flight,tick=0;
+    let sizeX=0,sizeY=0,run,poses,ship,entry,directions,flight,closeup,tick=0;
     let mode='overview',zoom=1,heading=0.25,pitch=0.87,pan=[0,0],locked=false;
     function load(r,lane=0,accent){
       if(entry)entry.clear();
       run=r;entry=batch(scene);directions=course(run);flight=crossing(run);
+      closeup=square(run);
       poses=run.shapes.map(()=>new T.Object3D());
       ship=I.vessel(entry.api,run,poses,lane);
       for(const o of run.shapes)if(!o.own)I.courtyard.paintMill(entry.api,o,poses[o.id]);
@@ -264,6 +316,11 @@
         }
         d=(mode==='side'?Math.max(10,10.4/aspect):follow?Math.max(19,24/aspect)*(1-0.25*arch):Math.max(49,60/aspect))*zoom*expand;
         if(mode!=='side')y+=0.72;
+        const shot=follow&&!locked&&closeup?.(tick,aspect);
+        if(shot){
+          ({x,y,z,yaw:heading,tilt:pitch}=shot);
+          d=shot.distance*zoom;
+        }
       }
       const h=Math.cos(pitch)*d;
       target.set(x,y,z);

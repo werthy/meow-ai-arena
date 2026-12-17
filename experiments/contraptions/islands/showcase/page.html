@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="给机器装好零件，写下指令，然后就只能看着了。四次玩具物理试车，十段可以转动镜头的实录。">
+<title>AI 奇械大赛 · 四场试车</title>
+<style>@@style@@</style>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 80 54">
+    <g stroke="#142e41" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" fill="none">
+      <path d="M13 19H5m10 9H1m14 9H8"/>
+      <g transform="rotate(-12 43 27)">
+        <path d="M27 23V6l8 5h12l8-5v17" fill="#fdf9df"/>
+        <path d="M36 16v2m10-2v2"/>
+        <path d="M14 23h44l14 8-3 9H17z" fill="#ff633e"/>
+        <path d="M61 25l6-13h10L67 29" fill="#ffc943"/>
+        <path d="M39 25h5l-2 4h5l-9 8 2-5h-5z" fill="#ffe363" stroke="none"/>
+        <circle cx="26" cy="40" r="10" fill="#264b60"/><circle cx="59" cy="40" r="10" fill="#264b60"/>
+        <circle cx="26" cy="40" r="5.8" fill="#ffdd72"/><circle cx="59" cy="40" r="5.8" fill="#ffdd72"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3.7a1 1 0 0 1 1.5-.8l13 8.3a1 1 0 0 1 0 1.6l-13 8.3A1 1 0 0 1 6 20.3Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM15 4h4v16h-4z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.4 8.4 0 1 1 1.2 7.3"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M9 9a3 3 0 1 1 4.3 2.7c-1.1.5-1.3 1.1-1.3 2.1m0 3v.1"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q6 7 0 14"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
+  <symbol id="i-slow" viewBox="0 0 24 24"><path d="M6 5v14m5-14 9 7-9 7z"/></symbol>
+</svg>
+<main id="app">
+  <header>
+    <div class="brand"><svg class="logo" viewBox="0 0 80 54" aria-hidden="true"><use href="#mark"/></svg><h1>AI 奇械大赛</h1><span>四场试车</span></div>
+    <nav aria-label="选一场">
+      <button data-page="0" aria-current="page"><i>01</i>卸货</button>
+      <button data-page="1"><i>02</i>过桥</button>
+      <button data-page="2"><i>03</i>靠岸</button>
+      <button data-page="3"><i>04</i>攻城</button>
+    </nav>
+    <button id="help" class="icon" title="关于试车和操作" aria-label="关于试车和操作"><svg><use href="#i-help"/></svg></button>
+  </header>
+  <section id="screen" aria-label="回放">
+    <div id="brief">
+      <div><h2 id="title">车不停，怎么卸货？</h2><p id="goal">把箱子留在绿色卸货区，离开车身，停稳半秒。</p></div>
+      <button id="series" class="primary" disabled title="从头连播，约 1 分半钟"><svg><use href="#i-play"/></svg><span>连播四场</span><small>约 1′30″</small></button>
+    </div>
+    <div id="stage">
+      <canvas id="world" aria-label="试车场，可以拖动旋转视角"></canvas>
+      <canvas id="hud" aria-hidden="true"></canvas>
+      <canvas id="side" aria-label="同一帧的另一趟试跑" hidden></canvas>
+      <canvas id="sideHud" aria-hidden="true" hidden></canvas>
+      <span id="other" class="chip" hidden></span>
+      <canvas id="city" hidden aria-label="松湾城，可以拖动旋转视角"></canvas>
+      <canvas id="trail" hidden aria-hidden="true"></canvas>
+      <div id="top">
+        <span id="label" class="chip" hidden></span>
+        <span id="rate" hidden></span>
+        <button id="home" class="chip" hidden><svg><use href="#i-camera"/></svg>复位</button>
+        <button id="view" class="chip" hidden>俯瞰</button>
+      </div>
+      <div id="pin" hidden>旧风车</div>
+      <div id="readout" hidden></div>
+      <div id="loader" role="status">正在布置试车场…</div>
+      <noscript>请用开启 JavaScript 的浏览器打开这个文件。</noscript>
+    </div>
+    <div id="deck">
+      <button id="play" class="player" disabled><svg><use href="#i-play"/></svg><span>播放</span></button>
+      <button id="again" class="icon" title="从头重放这趟" aria-label="从头重放这趟"><svg><use href="#i-replay"/></svg></button>
+      <output id="time" for="seek">0.00</output>
+      <input type="range" id="seek" min="0" max="1" step="1" value="0" aria-label="回放进度" disabled>
+      <span id="total"></span>
+      <select id="speed" aria-label="回放速度" title="回放速度">
+        <option value="auto">自动变速</option><option value="0.25">0.25 ×</option><option value="0.5">0.5 ×</option>
+        <option value="1">原速</option><option value="2">2 ×</option><option value="4">4 ×</option>
+      </select>
+      <button id="sound" class="icon" aria-pressed="false" aria-label="音效" title="音效"><svg><use href="#i-mute"/></svg><span id="audio">音效关</span></button>
+      <button id="full" class="icon" aria-label="全屏" title="全屏"><svg><use href="#i-expand"/></svg></button>
+    </div>
+    <div id="note">
+      <div class="message"><b id="verdict">看点</b><span id="caption" role="status">司机只管加油。猜猜货箱会从哪一头出去？</span></div>
+      <button id="next" disabled><span>下一场</span><svg><use href="#i-next"/></svg></button>
+    </div>
+    <div id="options">
+      <div id="variants" role="group" aria-label="对照试跑"></div>
+      <div class="clips"><button id="flight" hidden><svg><use href="#i-slow"/></svg>慢看进城</button><button id="slow"><svg><use href="#i-slow"/></svg><span>关键慢放</span></button></div>
+    </div>
+  </section>
+  <footer><span>先造机器，再放手。散架也能赢。</span><span id="tips">拖动画面转镜头　空格暂停　← → 逐帧</span></footer>
+  <dialog id="about" aria-labelledby="aboutTitle">
+    <button class="icon" id="close" aria-label="关闭">×</button>
+    <h2 id="aboutTitle">这些机器，谁在开？</h2>
+    <p>这是 AI 奇械大赛的开发试车集。出发前装好零件、设定动力，攻城的车还会按脚本自己调轮速。发车后没有人接管。只要完成任务，散架也能赢。</p>
+    <p>四场都从本地物理模拟里挑出。机器每秒算 180 步，回放每秒记录 60 帧。画面可以换角度，试跑结果已经固定。它们是玩具物理里的发现，未举办正式对赛。</p>
+    <p>点「连播四场」从头看。靠岸会跑两遍，可点「并排慢放」逐帧对照。攻城先看绕城车，再看帆布车。也能点下方按钮切换对照，或拖动进度条看清一瞬间。</p>
+    <p>拖动画面旋转镜头，滚轮缩放。空格播放或暂停，左右方向键逐帧。文件可直接转发，用支持 WebGL 2 的现代浏览器离线打开。</p>
+    <details><summary>制作与许可</summary><pre id="credits"></pre></details>
+  </dialog>
+</main>
+<template id="licenses">@@licenses@@</template>
+<script id="poses" type="application/octet-stream">@@tape@@</script>
+<script>@@renderer@@</script>
+<script>@@player@@</script>
+</body>
+</html>
