@@ -66,13 +66,14 @@ async function compare(entries){
   }
   return rows;
 }
+const angles=[-1,-0.5,0,0.5,1];
 async function headings(){
   const {open,clothA,clothB,simple,four}=examples(),grid=sweep();
   const pilots={open,simple,four,road:grid['ground-1.45-0.26-0.85'],clothA,clothB,sail:grid['air-0.4-0-0.98']};
   const rows=[];
   for(const [name,e] of Object.entries(pilots)){
     const row={name,total:B.estimate(e).total};
-    for(const heading of [-1,-0.5,0,0.5,1]){
+    for(const heading of angles){
       const {result}=await B.attempt({...e,heading},{record:false});
       row[heading+'°']=seconds(result.step);
     }
@@ -80,10 +81,43 @@ async function headings(){
   }
   return rows;
 }
+// Drive the same machines with the exact command sequence from the 0° run.
+// Keep all waypoints and the public judge. Only the feedback is disconnected.
+async function feedback(){
+  const {open,simple,clothA}=examples(),rows=[];
+  for(const [name,e] of Object.entries({open,simple,clothA})){
+    const save=[],r=await B.attempt(e,{save});
+    for(const heading of angles){
+      const test={...e,heading};
+      const replay=await B.attempt(test,{playback:save,record:heading===0});
+      const live=heading===0?r:await B.attempt(test,{record:false});
+      if(heading===0&&!Buffer.from(r.frames.buffer).equals(Buffer.from(replay.frames.buffer)))
+        throw Error(name+' 原点指令重放不一致');
+      rows.push({name,heading,commands:save.length,liveEntry:seconds(live.result.entered),
+        liveWin:seconds(live.result.step),replayEntry:seconds(replay.result.entered),
+        replayWin:seconds(replay.result.step)});
+    }
+  }
+  return rows;
+}
+async function swap(){
+  const e=examples(),rows=[];
+  for(const pilot of ['open','simple','four','clothA','clothB']){
+    for(const machine of ['open','clothA']){
+      const trial={...e[pilot],design:e[machine].design};
+      const {result}=await B.attempt(trial,{record:false});
+      rows.push({pilot,machine,airSpan:result.longest?.span,entered:seconds(result.entered),
+        touch:seconds(result.touch),win:seconds(result.step)});
+    }
+  }
+  return rows;
+}
 async function main([cmd='compare',name]){
   if(cmd==='cut')console.log(await cut());
   else if(cmd==='compare')console.table(await compare(examples()));
   else if(cmd==='headings')console.table(await headings());
+  else if(cmd==='feedback')console.table(await feedback());
+  else if(cmd==='swap')console.table(await swap());
   else if(cmd==='sweep'){
     const rows=await compare(sweep());
     for(const kind of ['ground','air']){
@@ -97,7 +131,7 @@ async function main([cmd='compare',name]){
     const options={...examples(),...sweep()};
     if(!Object.hasOwn(options,name))throw Error('可用作品名见 compare 或 sweep');
     console.log(JSON.stringify(options[name],null,2));
-  }else throw Error('node cost.cjs compare | cut | sweep | headings | example <name>');
+  }else throw Error('node cost.cjs compare | cut | sweep | headings | feedback | swap | example <name>');
 }
 if(require.main===module)main(process.argv.slice(2)).catch(e=>{console.error(e);process.exitCode=1});
 module.exports={examples,cut,sweep,compare};

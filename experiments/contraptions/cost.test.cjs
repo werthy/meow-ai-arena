@@ -38,3 +38,22 @@ test('both compact sweep examples still win in the unmodified referee',async()=>
   assert.deepEqual(rows.map(r=>[r.lines,r.code,r.points,r.total,r.win]),
     [[6,36,4,44,32.55],[9,39,0,39,23.84]]);
 });
+test('feedback recovers a one-degree departure error that the nominal commands cannot',async()=>{
+  const save=[];
+  await B.attempt(e.open,{save,record:false});
+  assert.equal(save.length,900);
+  const turned={...e.open,heading:1};
+  const live=await B.attempt(turned,{record:false});
+  const tape=await B.attempt(turned,{record:false,playback:save});
+  assert.ok(live.result.ok);
+  assert.equal(tape.result.entered,null);
+  assert.equal(tape.result.ok,false);
+});
+test('swapping the two submissions’ controllers and routes does not move the win to the other chassis',async()=>{
+  for(const [pilot,hardware] of [[e.open,e.clothA],[e.clothA,e.open]]){
+    const trial={...pilot,design:hardware.design};
+    const {result}=await B.attempt(trial,{record:false});
+    assert.equal(result.entered,null);
+    assert.equal(result.ok,false);
+  }
+});
