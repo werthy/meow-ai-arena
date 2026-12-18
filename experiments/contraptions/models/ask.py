@@ -63,7 +63,7 @@ def command(args, cwd, timeout=20):
     return result.stdout.strip()
 
 
-def kimi(prompt=None, model=None):
+def kimi(prompt=None, model=None, *, timeout=300):
     exe = Path.home() / ".kimi-code" / "bin" / "kimi.exe"
     if not exe.is_file():
         raise Unavailable("未找到用户目录中的 Kimi Code CLI。")
@@ -81,7 +81,7 @@ def kimi(prompt=None, model=None):
         profile.write_text(KIMI_AGENT, encoding="utf-8")
         (base / "empty").mkdir()
         result = command([exe, "--agent-file", profile, "--skills-dir", base / "empty",
-                          "-m", match[1], "--output-format", "text", "-p", prompt], base, 300)
+                          "-m", match[1], "--output-format", "text", "-p", prompt], base, timeout)
         return kimi_text(result)
 
 
@@ -341,16 +341,16 @@ def manage(action, alias, calls):
             print(describe(profile))
 
 
-def ask(alias, prompt, *, model=None, paid=False, agy_timeout=300):
+def ask(alias, prompt, *, model=None, paid=False, cli_timeout=300):
     if (not prompt.strip() or len(prompt) > PROMPT_LIMIT or "\0" in prompt
             or prompt.lstrip().startswith(("-", "/"))):
         raise Unavailable("题面应为 1 至 12000 个字符的普通文本，不以横杠或斜杠开头。")
     if alias in SUBSCRIPTIONS:
         if paid:
             raise Unavailable("订阅 CLI 不接受 --allow-paid。")
-        if not 30 <= agy_timeout <= 1200:
+        if not 30 <= cli_timeout <= 1200:
             raise Unavailable("等待时间必须介于 30 和 1200 秒之间。")
-        answer = kimi(prompt, model) if alias == "kimi" else agy(prompt, model, timeout=agy_timeout)
+        answer = (kimi if alias == "kimi" else agy)(prompt, model, timeout=cli_timeout)
     else:
         if not paid:
             raise Unavailable("付费 API 需要先获授权，再显式传入 --allow-paid。未发出请求。")
@@ -387,7 +387,7 @@ def main():
     query = actions.add_parser("ask", help="向单个服务发出一条提示，默认读标准输入", allow_abbrev=False)
     query.add_argument("alias")
     query.add_argument("--model")
-    query.add_argument("--agy-timeout", type=int, default=300)
+    query.add_argument("--cli-timeout", "--agy-timeout", type=int, default=300)
     query.add_argument("--file", type=Path)
     query.add_argument("--allow-paid", action="store_true")
     args = parser.parse_args()
@@ -416,7 +416,7 @@ def main():
         else:
             data = sys.stdin.buffer.read(4 * PROMPT_LIMIT + 4)
         prompt = data.decode("utf-8-sig")
-        print(ask(args.alias, prompt, model=args.model, paid=args.allow_paid, agy_timeout=args.agy_timeout))
+        print(ask(args.alias, prompt, model=args.model, paid=args.allow_paid, cli_timeout=args.cli_timeout))
 
 
 if __name__ == "__main__":

@@ -14,9 +14,9 @@ function ask(seat,prompt){
   const [provider,model]=seats[seat];
   const dir=path.resolve(__dirname,'../../models');
   const args=provider==='dsh'?['dsh.py']:['ask.py','ask',provider,'--model',model];
-  if(provider==='agy')args.push('--agy-timeout','900');
+  if(provider!=='dsh')args.push('--cli-timeout','900');
   const result=spawnSync('python',['-I','-X','utf8','-B',...args],{
-    input:prompt,encoding:'utf8',cwd:dir,timeout:provider==='agy'?970000:360000,windowsHide:true,maxBuffer:2000000
+    input:prompt,encoding:'utf8',cwd:dir,timeout:provider==='dsh'?360000:970000,windowsHide:true,maxBuffer:2000000
   });
   if(result.status!==0||!result.stdout?.trim()){
     throw Error(result.stderr?.trim().slice(-250)||'模型未返回内容，检查本机入口或超时情况');

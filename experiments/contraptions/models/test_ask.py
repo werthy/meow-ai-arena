@@ -126,6 +126,9 @@ class Offline(Isolated):
                 return "yes"
             call.side_effect = fake
             self.assertEqual(app.kimi("text"), "yes")
+            self.assertEqual(call.call_args.args[-1], 300)
+            self.assertEqual(app.ask("kimi", "text", cli_timeout=900), "yes")
+            self.assertEqual(call.call_args.args[-1], 900)
         with patch.dict(os.environ, {"MY_API_KEY": FAKE, "GEMINI_API_KEY": FAKE, "KIMI_CODE_HOME": FAKE}):
             self.assertNotIn(FAKE, app.cli_env().values())
 
@@ -146,11 +149,11 @@ class Offline(Isolated):
             self.assertIn("--disable-slash-commands", args)
             self.assertIn("290s", args)
             call.side_effect = ["gemini-test-low", '{"status":"SUCCESS","response":"yes"}']
-            app.ask("agy", "q", model="gemini-test-low", agy_timeout=900)
+            app.ask("agy", "q", model="gemini-test-low", cli_timeout=900)
             self.assertIn("890s", call.call_args.args[0])
             self.assertEqual(call.call_args.args[-1], 900)
             with self.assertRaises(app.Unavailable):
-                app.ask("agy", "q", model="gemini-test-low", agy_timeout=0)
+                app.ask("agy", "q", model="gemini-test-low", cli_timeout=0)
 
     def test_install_does_not_replace_an_existing_file(self):
         with redirect_stdout(StringIO()):

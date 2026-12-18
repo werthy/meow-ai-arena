@@ -32,7 +32,7 @@ python -I $ask ask agy --model claude-sonnet-5-5-medium --file .\task.txt
 
 - Kimi 查找用户目录下的 `.kimi-code/bin/kimi.exe`，使用[无工具的临时角色](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/agents)和空技能目录。只用于 [Kimi Code 会员适用的编程场景](https://www.kimi.com/en/help/kimi-code/membership-guide)。批量产品调用应使用合适的开发者 API。Kimi 自己的[加油包开关](https://www.kimi.com/help/kimi-code/benefits)需要本人管理。
 - Google 查找用户目录的 `.local/bin/agy.exe` 或 WinGet 的链接。用 [print 模式](https://antigravity.google/docs/cli/headless/)和[仅本次有效的设置](https://antigravity.google/docs/settings/?tab=cli)，选择 strict 工具权限、禁止自动花费额外 AI Credits、关闭工作区外访问，不传 Gemini API 环境变量。1.5.27 未提供 `login --status`，所以 `status` 只检查版本。在线列出模型不保证有剩余额度。
-- 若长输出遇到等待超时，仓库版支持给 agy 指定 `--agy-timeout 900`，单位秒，范围 30 至 1200，默认 300。Kimi 文本模式对整段 JSON 对象添加的行首显示符号会去除。
+- 若长输出遇到等待超时，仓库版支持给 agy 或 kimi 指定 `--cli-timeout 900`，单位秒，范围 30 至 1200，默认 300。Kimi 文本模式对整段 JSON 对象添加的行首显示符号会去除。
 - 两种 CLI 都在单独临时目录启动，不续接以前的会话。CLI 的用户设置、插件、服务端留存及本机历史仍由原产品控制。题面以官方 CLI 参数传入，本机进程检查也可能看见。不要用于机密输入。这里没有隔离任意第三方程序的承诺。
 
 ## 使用已登录的 DeepSeek 桌面版
