@@ -32,7 +32,22 @@ python -I $ask ask agy --model claude-sonnet-5-5-medium --file .\task.txt
 
 - Kimi 查找用户目录下的 `.kimi-code/bin/kimi.exe`，使用[无工具的临时角色](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/agents)和空技能目录。只用于 [Kimi Code 会员适用的编程场景](https://www.kimi.com/en/help/kimi-code/membership-guide)。批量产品调用应使用合适的开发者 API。Kimi 自己的[加油包开关](https://www.kimi.com/help/kimi-code/benefits)需要本人管理。
 - Google 查找用户目录的 `.local/bin/agy.exe` 或 WinGet 的链接。用 [print 模式](https://antigravity.google/docs/cli/headless/)和[仅本次有效的设置](https://antigravity.google/docs/settings/?tab=cli)，选择 strict 工具权限、禁止自动花费额外 AI Credits、关闭工作区外访问，不传 Gemini API 环境变量。1.5.27 未提供 `login --status`，所以 `status` 只检查版本。在线列出模型不保证有剩余额度。
+- 若长输出遇到等待超时，仓库版支持给 agy 指定 `--agy-timeout 900`，单位秒，范围 30 至 1200，默认 300。Kimi 文本模式对整段 JSON 对象添加的行首显示符号会去除。
 - 两种 CLI 都在单独临时目录启动，不续接以前的会话。CLI 的用户设置、插件、服务端留存及本机历史仍由原产品控制。题面以官方 CLI 参数传入，本机进程检查也可能看见。不要用于机密输入。这里没有隔离任意第三方程序的承诺。
+
+## 使用已登录的 DeepSeek 桌面版
+
+本轮新增独立入口 [dsh.py](dsh.py)。它直接找用户目录下的 `DSH/resources/runtime/cli/bin/dsh.cmd`，无须改 PATH 或导出凭据。与下面的兼容 API 配置相互独立。本机在 0.2.2-rc.5 上通过实际投稿验证。
+
+```powershell
+Get-Content -Raw -Encoding utf8 .\公开题面.txt | python -I -X utf8 -B .\experiments\contraptions\models\dsh.py
+```
+
+以上命令在仓库根目录执行，输入需要 UTF-8 管道。在 Windows PowerShell 5.1 可先设置 `$OutputEncoding = [Text.UTF8Encoding]::new($false)`。一次命令发起一次文本任务，消耗账号额度。题面上限 12000 字符，勿传私密内容。不要用这个接口测试未经授权的输入。
+
+- [官方无界面模式](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/headless/README.zh.md)的默认模型通道和桌面登录不同。脚本仅在本次进程应用临时补丁，选用[账号通道](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/llm/llm-deepseek-account/README.md)和 deepseek-flash，禁用 API Key 通道与第三方模型。不自动登录、充值或改写默认账号设置。
+- 在空临时目录用只读模式运行，禁用内置文件、终端、网页、子任务等工具。正文走标准输入，只取标准输出中的最终回答。脚本不转发错误日志、凭据或推理过程。登录、余额、服务历史和本地会话留存由 DSH 管理。只在信任的本机官方安装与配置下使用。
+- 失败时停止，不回退到付费 API。用 `python -I -B .\experiments\contraptions\models\test_dsh.py` 检查离线行为，不发真实请求。
 
 ## DeepSeek 与其它兼容接口
 

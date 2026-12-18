@@ -104,6 +104,11 @@ class Offline(Isolated):
         with self.assertRaises(app.Unavailable):
             app.completion(config(), "test")
 
+    def test_kimi_json_display_envelope(self):
+        self.assertEqual(app.kimi_text('• {"name":"• {inside}"}'), '{"name":"• {inside}"}')
+        for text in ['{"name":"test"}', '• hello', '• {"a":', 'leading {"a":1}']:
+            self.assertEqual(app.kimi_text(text), text)
+
     def test_kimi_requires_managed_subscription_and_no_other_keys(self):
         with patch.object(app, "command") as call, patch.object(Path, "is_file", return_value=True):
             call.return_value = "custom type=kimi source=api\nDefault model: kimi-code/example"
@@ -139,6 +144,13 @@ class Offline(Isolated):
             self.assertFalse(settings["allowNonWorkspaceAccess"])
             self.assertEqual(settings["modelProvider"], "")
             self.assertIn("--disable-slash-commands", args)
+            self.assertIn("290s", args)
+            call.side_effect = ["gemini-test-low", '{"status":"SUCCESS","response":"yes"}']
+            app.ask("agy", "q", model="gemini-test-low", agy_timeout=900)
+            self.assertIn("890s", call.call_args.args[0])
+            self.assertEqual(call.call_args.args[-1], 900)
+            with self.assertRaises(app.Unavailable):
+                app.ask("agy", "q", model="gemini-test-low", agy_timeout=0)
 
     def test_install_does_not_replace_an_existing_file(self):
         with redirect_stdout(StringIO()):

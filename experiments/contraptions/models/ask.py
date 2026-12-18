@@ -51,7 +51,8 @@ def command(args, cwd, timeout=20):
     if result.returncode:
         log = result.stderr + result.stdout
         for pattern, msg in [
-            ("no such host|ENOTFOUND|timed out|connection refused", "请检查网络连接。"),
+            ("TIMEOUT|DEADLINE_EXCEEDED|timed out", "CLI 等待超时，未收到完整回复。"),
+            ("no such host|ENOTFOUND|connection refused", "请检查网络连接。"),
             ("429|quota|rate limit", "请在原服务检查可用额度。"),
             ("401|403|oauth|login|sign in", "请在本机检查订阅登录。"),
             ("connect|network|fetch failed|resolve", "请检查网络连接。"),
@@ -79,8 +80,17 @@ def kimi(prompt=None, model=None):
         profile = base / "designer.md"
         profile.write_text(KIMI_AGENT, encoding="utf-8")
         (base / "empty").mkdir()
-        return command([exe, "--agent-file", profile, "--skills-dir", base / "empty",
-                        "-m", match[1], "--output-format", "text", "-p", prompt], base, 300)
+        result = command([exe, "--agent-file", profile, "--skills-dir", base / "empty",
+                          "-m", match[1], "--output-format", "text", "-p", prompt], base, 300)
+        return kimi_text(result)
+
+
+def kimi_text(result):
+    # Kimi Code text mode adds a display bullet and hangs subsequent
+    # lines by two spaces. Remove only that envelope around a JSON object.
+    if result.startswith("• {") and result.endswith("}"):
+        return result[2:]
+    return result
 
 
 def valid_model(model):
@@ -108,7 +118,7 @@ def agy_models():
     return names
 
 
-def agy(prompt=None, model=None):
+def agy(prompt=None, model=None, *, timeout=300):
     exe = agy_exe()
     with tempfile.TemporaryDirectory(prefix="model-seat-") as folder:
         if prompt is None:
@@ -122,7 +132,7 @@ def agy(prompt=None, model=None):
                     "enableTerminalSandbox": True}
         result = command([exe, "--settings", json.dumps(settings), "--disable-slash-commands",
                           "--model", model, "--output-format", "json",
-                          "--print-timeout", "290s", "-p", prompt], folder, 300)
+                          "--print-timeout", f"{timeout-10}s", "-p", prompt], folder, timeout)
         reply = json.loads(result)
         if not isinstance(reply, dict) or reply.get("status") != "SUCCESS":
             raise Unavailable("Antigravity 未正常完成。请核对登录、模型和额度。")
@@ -331,14 +341,16 @@ def manage(action, alias, calls):
             print(describe(profile))
 
 
-def ask(alias, prompt, *, model=None, paid=False):
+def ask(alias, prompt, *, model=None, paid=False, agy_timeout=300):
     if (not prompt.strip() or len(prompt) > PROMPT_LIMIT or "\0" in prompt
             or prompt.lstrip().startswith(("-", "/"))):
         raise Unavailable("题面应为 1 至 12000 个字符的普通文本，不以横杠或斜杠开头。")
     if alias in SUBSCRIPTIONS:
         if paid:
             raise Unavailable("订阅 CLI 不接受 --allow-paid。")
-        answer = (kimi if alias == "kimi" else agy)(prompt, model)
+        if not 30 <= agy_timeout <= 1200:
+            raise Unavailable("等待时间必须介于 30 和 1200 秒之间。")
+        answer = kimi(prompt, model) if alias == "kimi" else agy(prompt, model, timeout=agy_timeout)
     else:
         if not paid:
             raise Unavailable("付费 API 需要先获授权，再显式传入 --allow-paid。未发出请求。")
@@ -375,6 +387,7 @@ def main():
     query = actions.add_parser("ask", help="向单个服务发出一条提示，默认读标准输入", allow_abbrev=False)
     query.add_argument("alias")
     query.add_argument("--model")
+    query.add_argument("--agy-timeout", type=int, default=300)
     query.add_argument("--file", type=Path)
     query.add_argument("--allow-paid", action="store_true")
     args = parser.parse_args()
@@ -403,7 +416,7 @@ def main():
         else:
             data = sys.stdin.buffer.read(4 * PROMPT_LIMIT + 4)
         prompt = data.decode("utf-8-sig")
-        print(ask(args.alias, prompt, model=args.model, paid=args.allow_paid))
+        print(ask(args.alias, prompt, model=args.model, paid=args.allow_paid, agy_timeout=args.agy_timeout))
 
 
 if __name__ == "__main__":

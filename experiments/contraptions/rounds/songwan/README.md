@@ -25,6 +25,23 @@ node rounds/songwan/trial.cjs demo timber draft.json
 
 反馈含本席本题各批成绩、主梁终态和事件概况。另给上批代表作及其轨迹，按输入长度限制抽样或截短。全批无有效稿时回送该席原回包。各席分开工作，没有独立的机器级隔离。三题演示车只在[回归测试](../../tests/songwan.test.cjs)里做正负对照，不参赛。
 
+## 已授权的本机模型投递
+
+[host.cjs](host.cjs) 使用项目内的[模型入口](../../models/README.md)。命令会向所选服务发出真实请求，消耗该账号的可用额度。请先确认授权范围。一次只启动一席，可明确列出一题或多题，按顺序运行。不要对同一席并发启动。例子从奇械大赛目录执行。
+
+```sh
+node rounds/songwan/host.cjs dsh timber bell mill
+```
+
+| 席号 | 请求的型号 | 登录 |
+| --- | --- | --- |
+| kimi | kimi-code/k3.1-pro | Kimi Code |
+| neon | gemini-4-neon-high | Antigravity |
+| opus | claude-opus-5-5-high | Antigravity |
+| dsh | deepseek-flash | DeepSeek 桌面账号 |
+
+每次只发当前题面与本席在该题的记录。各批单独启动官方 CLI。程序不选择其他型号、不请求额外 AI Credits、不自动重发失败请求。CLI 报错不视为有效投稿，收到过回包却中断时应先核对本地记录，禁止为了替换低分稿重发。Kimi 文本模式在对象前加的显示符号 `• ` 由适配器剥离，保留对象内的原文。参赛工具所用的是仓库内的脚本，无需替换用户已安装的旧版。
+
 ## 复算
 
 [contest.js](contest.js) 的 run(task, raw) 接收展开后的单稿 JSON 文本，返回物理记录。feedback(run) 生成计分与轨迹。图纸和自定义语言分别通过原工坊校验与有限数值解释器执行。裁判不执行稿件中的 JavaScript。运行所有测试用 `node --test "tests/*.test.cjs"`。
