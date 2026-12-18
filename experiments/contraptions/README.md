@@ -4,6 +4,10 @@
 
 第二版在 `codex/contraptions-v2` 开发。要验证的问题是，独立设计者面对陌生任务，能否在相同试跑预算下造出原理不同、观众看得懂的机器。
 
+## 松湾城三题盲造
+
+[三题赛制与复跑方法](rounds/songwan/README.md) · [通用选手手册](rounds/songwan/PLAYER.md) · [逐题条件](rounds/songwan/tasks.json)
+
 ## 开发入口
 
 直接双击本目录的 `index.html`。切换「绕城走」和「帆布甲」，在「脚本与图纸」里修改作品。用 `node pack.cjs` 生成可独立分享的 `.local/dist/bay.html`，下次打包会更新同一份文件。保留的个人作品请另存。

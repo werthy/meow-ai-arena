@@ -45,13 +45,14 @@
     for(const blade of blades)blade.b.setAngvel({x:0,y:0,z:-0.75},true);
     return top;
   }
-  function prepare(options={},design){
+  function prepare(options={},design,mission){
     const {from,heading,route}=validate(options),spawn=M.places[from];
     const {pilot,limit=seconds}=options;
     if(!Number.isInteger(limit)||limit<1||limit>seconds)throw Error('模拟时长超出范围');
     if(pilot!=null&&typeof pilot!=='function')throw Error('控制脚本格式错误');
-    const path=route.concat([[mill.x,mill.z]]),keys=controls(design);
-    return {id:'bay',seconds:limit,build(e){
+    const goal=mission?.goal??mill;
+    const path=route.concat([[goal.x,goal.z]]),keys=controls(design);
+    return {id:mission?.id??'bay',seconds:limit,build(e){
       const own=e.all.slice(),body=e.main?.b,theta=heading*Math.PI/180;
       const startY=M.ground(spawn.x,spawn.z),c=Math.cos(theta),s=Math.sin(theta);
       for(const o of own){
@@ -60,10 +61,11 @@
         o.b.setRotation({x:0,y:-Math.sin(theta/2),z:0,w:Math.cos(theta/2)},true);
       }
       e.terrain(M);
-      const millParts=[],top=raiseMill(e,mill.x,millParts);
+      const objective=mission?.build(e,{spawn,startY,c,s});
+      const millParts=[],top=objective?null:raiseMill(e,mill.x,millParts);
       let fell=0,touch=null,entered=null,minDistance=Infinity,length=0,progress=0;
       let last=body?.translation(),index=0,outputs={},floor=(last?.y??startY)-startY,loose=0,hi=0;
-      if(body)progress=Math.hypot(last.x-mill.x,last.z-mill.z);
+      if(body)progress=Math.hypot(last.x-goal.x,last.z-goal.z);
       const grounded=()=>own.some(a=>e.connectedTo(a)&&e.contacts(a,b=>!b.own));
       let contact=false,off=null,longest=null;
       function observe(p){
@@ -87,7 +89,7 @@
           heading:Math.atan2(fz,fx),turnRate:-omega.y,up:upright(q),
           pitch:Math.asin(clamp(2*(q.x*q.y+q.w*q.z))),pitchRate:omega.z*fx-omega.x*fz,
           t:(e.index-1)/e.rate,dt:1/hz,onGround:+contact,detached:e.parts.size-e.connected.size,
-          tx,tz,dx,dz,dist:Math.hypot(dx,dz),goalX:mill.x,goalZ:mill.z,
+          tx,tz,dx,dz,dist:Math.hypot(dx,dz),goalX:goal.x,goalZ:goal.z,
           point:index,last:path.length-1
         };
       }
@@ -114,17 +116,18 @@
         up:body?I.round(upright(body.rotation())):1,
         left:e.index?outputs.left0??outputs.left??1:0,right:e.index?outputs.right0??outputs.right??1:0,
         speed:body?I.round(Math.hypot(body.linvel().x,body.linvel().z)):0,
-        floor,loose,inside:entered!==null,hit:touch!==null,down:fell>=hold*e.rate});
+        floor,loose,inside:entered!==null,...(objective?objective.meter():{hit:touch!==null,down:fell>=hold*e.rate})});
       return {
         before(){
           if(e.command&&(e.index-1)%(e.rate/hz)===0)drive();
         },
         check(){
-          if(top.b.translation().y<=height/2)fell++;else fell=0;
+          if(objective)objective.check();
+          else if(top.b.translation().y<=height/2)fell++;else fell=0;
           if(!body)return;
           const p=body.translation();
           observe(p);
-          progress=Math.hypot(p.x-mill.x,p.z-mill.z);
+          progress=Math.hypot(p.x-goal.x,p.z-goal.z);
           minDistance=Math.min(progress,minDistance);
           length+=Math.hypot(p.x-last.x,p.z-last.z);
           last=p;
@@ -136,6 +139,7 @@
           if(entered===null&&p.x>-5&&p.x<43&&Math.abs(p.z)<22){
             entered=e.index;e.event('enter','进入城内');
           }
+          if(objective)return;
           if(touch===null&&millParts.some(b=>e.touched(b))){
             touch=e.index;e.event('touch','碰到风车');
           }
@@ -143,11 +147,11 @@
         },
         meter,
         result:()=>({entered,touch,longest,nearest:body?I.round(minDistance):null,travel:I.round(length),
-          highAboveGround:hi,down:fell>=hold*e.rate})
+          highAboveGround:hi,...(objective?objective.result():{down:fell>=hold*e.rate})})
       };
     }};
   }
-  const run=(design,trial,options)=>I.run(design,prepare(trial,design),options);
+  const run=(design,trial,options,mission)=>I.run(design,prepare(trial,design,mission),options);
   Object.assign(B,{places,hz,seconds,controls,validate,run});
   if(node)module.exports=Object.assign(B,{I});
 })();

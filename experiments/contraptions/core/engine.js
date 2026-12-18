@@ -28,7 +28,7 @@
   }
   function hull(R,p,size,kind) {
     const [w,h,d]=size.map(n=>n/2);
-    if (kind==='wheel') return R.ColliderDesc.cylinder(d,w)
+    if (kind==='wheel'||kind==='log') return R.ColliderDesc.cylinder(d,w)
       .setRotation({x:Math.SQRT1_2,y:0,z:0,w:Math.SQRT1_2});
     if (kind==='orb') return R.ColliderDesc.ball(w);
     if (p&&I.shapeOf(p)!=='box') {
