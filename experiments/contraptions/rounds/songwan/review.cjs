@@ -96,6 +96,28 @@ async function beamHeight(entry){
 }
 async function main(){
   const book=ledger.read();
+  if(process.argv[2]==='--pace'){
+    // Post-race sensitivity check. Change one numeric literal in each
+    // controller. Keep the drawing, route and every other instruction.
+    for(const [seat,batch,slot,needle,base] of [
+      ['dsh',2,4,'-0.4,1.8',1.8],
+      ['opus',3,1,'thr = 0.35',0.35]
+    ]){
+      const g=book.find(g=>g.seat===seat&&g.task==='bell');
+      const a=g.attempts.find(a=>a.batch===batch&&a.slot===slot);
+      const rows=[];
+      for(let i=6;i<=17;i++){
+        const setting=+(base*i/10).toFixed(3);
+        const script=a.entry.script.replace(needle,needle.replace(String(base),String(setting)));
+        if((i===10)!==(script===a.entry.script))throw Error('原稿参数不匹配');
+        const {result:r}=await C.run('bell',JSON.stringify({...a.entry,script}));
+        if(i===10&&(r.step!==a.score.step||r.nearest!==a.nearest))throw Error('原稿复算不符');
+        rows.push({setting,touch:r.touch,step:r.step,nearest:r.nearest});
+      }
+      console.log(seat,n(rows,r=>r.step!==null),'/',rows.length,JSON.stringify(rows));
+    }
+    return;
+  }
   if(process.argv[2]==='--dock'){
     for(const g of book.filter(g=>g.task==='timber'))for(const a of g.attempts){
       if(!a.error)console.log(JSON.stringify({seat:g.seat,batch:a.batch,slot:a.slot,
