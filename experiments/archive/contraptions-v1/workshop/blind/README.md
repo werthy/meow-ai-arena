@@ -24,7 +24,7 @@ node judge.cjs prompt 首稿.json 二稿.json
 
 ## 再开一个独立席位
 
-先按[本机模型入口](../../models/README.md)设置账户。以下在本目录运行，默认只预览，核对裁判，不联网、不写入交卷。
+先按[本机模型入口](../../../../contraptions/models/README.md)设置账户。以下在本目录运行，默认只预览，核对裁判，不联网、不写入交卷。
 
 ```powershell
 node seat.cjs --seat kimi --model kimi-code/k3.1-pro
@@ -35,4 +35,4 @@ node seat.cjs --seat deepseek --model deepseek-flash
 
 请按账户实际型号选一条。获得授权后，给该行追加 `--run` 才发送题面，计费 API 必须另外明确给出 `--allow-paid`。可用 `--attempts 1` 只收首稿，默认三稿内过关即停。一次命令只新开一席。运行时使用用户目录的脚本，向模型提供公开文本和本席已有反馈，不提供任何样车。图纸无效会收到校验反馈。遇到服务错误或下一次提示过长则停止，不自动重试或切换模型。
 
-每次真实试跑都会在 `experiments/contraptions/.local/b01-*` 新建独立目录。里面保存本席参数、回复正文和裁判回执。请在分享前检查内容。既有的 [B01 记录](record.json) 和观众版不会自动更新。模型再次生成的图纸可以不同，固定的只是裁判。
+每次真实试跑都会在 `experiments/archive/contraptions-v1/.local/b01-*` 新建独立目录。里面保存本席参数、回复正文和裁判回执。请在分享前检查内容。既有的 [B01 记录](record.json) 和观众版不会自动更新。模型再次生成的图纸可以不同，固定的只是裁判。

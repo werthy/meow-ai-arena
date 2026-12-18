@@ -163,7 +163,7 @@ B 的隐藏双船离港时装了 88.59%，过线时仅剩 62.82%，平水能带�
 
 ## 离线运行与复核
 
-浏览器需要 WebGL 2 和 WebAssembly。仓库含依赖，保留目录结构即可离线打开两个页面。以下命令在 `experiments/demolition` 下用 Node 24 运行。Rapier 初始化可能有一条兼容提示。
+浏览器需要 WebGL 2 和 WebAssembly。仓库含依赖，保留目录结构即可离线打开两个页面。以下命令在 `experiments/archive/demolition` 下用 Node 24 运行。Rapier 初始化可能有一条兼容提示。
 
 ```sh
 node --test harbor/harbor.test.cjs harbor/cup.test.cjs harbor/rematch.test.cjs harbor/trim.test.cjs harbor/height.test.cjs yard/yard.test.cjs festival/festival.test.cjs tour/tour.test.cjs street3d/contract.test.cjs street3d/world.test.cjs lab.test.js

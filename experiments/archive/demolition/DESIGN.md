@@ -20,15 +20,15 @@
 
 | 比赛 | 可以核实的材料 | 借鉴点 |
 |---|---|---|
-| 第 8 期足球 | [历史选手包清单](../../soccer/packages/player_pack_manifest.json#L178)列出 viewer.html 和原始哈希 | 核实赛时发放用清单 |
-| 第 9 期造桥 | [来源清单](../../bridge/source_manifest.json#L37)标的是 player_pack，[说明](../../bridge/workspace/README.md#L12)支持自带数据的网页和拖入 JSON | 同一份回放给程序和人 |
-| 第 10 期纸上谈兵 | [选手包](../../battle/workspace/README.md#L53)提供命令行摘要、指定时刻战场和死因 | 批量测试时不用打开网页 |
-| 第 11 期回旋镖 | [选手包说明](../../boomerang/workspace/README.md#L88)同时提供网页、回放格式并建议自己写脚本。[Sol 交卷笔记](../../boomerang/bots/gpt-6.2-sol/notes.md#L64)记载使用 lab/review.py | 主办方提供通用查看器，选手可另做专用分析 |
-| 第 14 期电梯 | [打包脚本](../../elevator/workspace/make_player_pack.py#L31)复制 viewer.html，[赛制](../../elevator/README.md#L10)用 120 个隐藏场景测程序 | 公开练习与封卷后评测分开 |
+| 第 8 期足球 | [历史选手包清单](../../../soccer/packages/player_pack_manifest.json#L178)列出 viewer.html 和原始哈希 | 核实赛时发放用清单 |
+| 第 9 期造桥 | [来源清单](../../../bridge/source_manifest.json#L37)标的是 player_pack，[说明](../../../bridge/workspace/README.md#L12)支持自带数据的网页和拖入 JSON | 同一份回放给程序和人 |
+| 第 10 期纸上谈兵 | [选手包](../../../battle/workspace/README.md#L53)提供命令行摘要、指定时刻战场和死因 | 批量测试时不用打开网页 |
+| 第 11 期回旋镖 | [选手包说明](../../../boomerang/workspace/README.md#L88)同时提供网页、回放格式并建议自己写脚本。[Sol 交卷笔记](../../../boomerang/bots/gpt-6.2-sol/notes.md#L64)记载使用 lab/review.py | 主办方提供通用查看器，选手可另做专用分析 |
+| 第 14 期电梯 | [打包脚本](../../../elevator/workspace/make_player_pack.py#L31)复制 viewer.html，[赛制](../../../elevator/README.md#L10)用 120 个隐藏场景测程序 | 公开练习与封卷后评测分开 |
 
 ## 题目什么时候公开？
 
-- **开赛时揭题**。可以像[造桥](../../bridge/workspace/RULES.md#L9)一样让选手在时限内调试，交每题的操作表。测的是针对这道题的优化能力。
+- **开赛时揭题**。可以像[造桥](../../../bridge/workspace/RULES.md#L9)一样让选手在时限内调试，交每题的操作表。测的是针对这道题的优化能力。
 - **封卷后揭题**。优先试交一个规划程序。裁判逐题给程序一份局面 JSON，程序一次性返回操作表。裁判独立重演，留存输入、操作、版本、摘要与轨迹。预先公布参数范围、工具、资源限额和失败口径。隐藏的只有实例。首轮可先按过关数排序，同过关数再比各过关开销占本关预算的比例之和，正式排名公式仍待试赛验证。
 - **执行中才出现新信息**。才需要考虑分步观察和反馈控制。单纯换一栋开局可见的楼，先用一次规划试验。
 

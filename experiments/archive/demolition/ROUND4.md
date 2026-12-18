@@ -70,7 +70,7 @@
 
 ## 复核
 
-在 `experiments/demolition` 下用 Node 24 执行。Rapier 初始化可能显示一条参数兼容性提示。
+在 `experiments/archive/demolition` 下用 Node 24 执行。Rapier 初始化可能显示一条参数兼容性提示。
 
 ```sh
 node --test yard/yard.test.cjs festival/festival.test.cjs tour/tour.test.cjs street3d/contract.test.cjs street3d/world.test.cjs lab.test.js

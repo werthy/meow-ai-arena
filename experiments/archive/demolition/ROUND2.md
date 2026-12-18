@@ -74,7 +74,7 @@ B 席把夹爪当作一对间距固定的推杆。在左右双楼上同时开动
 
 ## 复核
 
-在 `experiments/demolition` 使用 Node 24。默认命令只读归档，Rapier 初始化会产生兼容提示。
+在 `experiments/archive/demolition` 使用 Node 24。默认命令只读归档，Rapier 初始化会产生兼容提示。
 
 ```sh
 node --test tour/tour.test.cjs street3d/contract.test.cjs street3d/world.test.cjs lab.test.js

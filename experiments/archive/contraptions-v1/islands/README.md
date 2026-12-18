@@ -104,7 +104,7 @@
 
 ## 本地复核
 
-在 `experiments/contraptions` 下运行。此版用 Node.js 24 验证，物理引擎已随仓库提供。
+在 `experiments/archive/contraptions-v1` 下运行。此版用 Node.js 24 验证，物理引擎已随仓库提供。
 
 ```powershell
 node pack.cjs

@@ -1,4 +1,4 @@
-// Run from experiments/demolition with packages installed under .local/physics.
+// Run from experiments/archive/demolition with packages installed under .local/physics.
 const path=require('node:path'), fs=require('node:fs');
 const base=path.resolve(__dirname,'../.local/physics/node_modules');
 const esbuild=require(path.join(base,'esbuild'));

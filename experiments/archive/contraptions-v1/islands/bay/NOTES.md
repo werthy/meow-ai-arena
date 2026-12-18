@@ -90,7 +90,7 @@ node lab.cjs compare
 
 最初的试探用 `node scout.cjs compare`，四个起点各试三种偏好，车头对准各自的第一个点。这一轮 12 次里 9 次达成，其中东港三次走法完全相同。牧场的北坡和南路分别是 24.28 秒和 29.13 秒。用 `node scout.cjs example pasture open` 可导出这组车头对准首点的作品。界面上的同朝向对照可直接从「脚本与图纸」导出。这些是同一程序换参数的结果，没有独立选手参与。
 
-在 `experiments/contraptions` 运行 `node pack.cjs`，生成的 `bay.html` 可独立离线分享。可选检查 `node islands/bay/browser-check.cjs` 使用独立离线浏览器，接受单文件路径作为参数，依赖和 [群岛浏览器检查](../README.md) 一样。
+在 `experiments/archive/contraptions-v1` 运行 `node pack.cjs`，生成的 `bay.html` 可独立离线分享。可选检查 `node islands/bay/browser-check.cjs` 使用独立离线浏览器，接受单文件路径作为参数，依赖和 [群岛浏览器检查](../README.md) 一样。
 
 ## 离地以后，轮子还有用吗
 

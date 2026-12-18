@@ -77,4 +77,4 @@
 
 ## 复核入口
 
-在 experiments/demolition 下运行 [README 里的命令](README.md)。[match.cjs](street3d/match.cjs) 重算选手档案，[analyze.cjs](street3d/analyze.cjs) 从全量 JSONL 复核组合、分组、事故和报价，[survey.cjs](street3d/survey.cjs) 枚举全部合法方案。选手使用的引擎和计费接口保留在 [world.js](street3d/world.js) 和 [contract.js](street3d/contract.js)。席位脚本仅供可信本机试跑。
+在 experiments/archive/demolition 下运行 [README 里的命令](README.md)。[match.cjs](street3d/match.cjs) 重算选手档案，[analyze.cjs](street3d/analyze.cjs) 从全量 JSONL 复核组合、分组、事故和报价，[survey.cjs](street3d/survey.cjs) 枚举全部合法方案。选手使用的引擎和计费接口保留在 [world.js](street3d/world.js) 和 [contract.js](street3d/contract.js)。席位脚本仅供可信本机试跑。

@@ -108,4 +108,4 @@ elevator/engine/*.log
 !elevator/workspace/_共用/tools/
 
 # 本地实验依赖、赛场和临时输出
-/experiments/*/.local/
+/experiments/**/.local/

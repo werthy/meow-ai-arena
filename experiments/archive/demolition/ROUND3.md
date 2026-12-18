@@ -66,7 +66,7 @@
 
 ## 复核
 
-在 `experiments/demolition` 下使用 Node 24。默认只读归档。Rapier 初始化会打印兼容性提示。
+在 `experiments/archive/demolition` 下使用 Node 24。默认只读归档。Rapier 初始化会打印兼容性提示。
 
 ```sh
 node --test festival/festival.test.cjs tour/tour.test.cjs street3d/contract.test.cjs street3d/world.test.cjs lab.test.js

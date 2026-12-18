@@ -60,4 +60,4 @@ node trial.cjs machine.json lantern off 0.25
 
 接货、碰铃和起落使用真实碰撞。梁、台阶和包裹是长方体，车轮是圆柱体。铜铃和灯笼的判定外形取外包箱。路边支架、绳、花草与标线只作示意。
 
-在仓库根目录执行 `node --test experiments/contraptions/*.test.cjs`，包含静载悬臂、图纸校验、断电、空场、禁断、断后接触和逐帧重算对照。
+在仓库根目录执行 `node --test experiments/archive/contraptions-v1/*.test.cjs`，包含静载悬臂、图纸校验、断电、空场、禁断、断后接触和逐帧重算对照。

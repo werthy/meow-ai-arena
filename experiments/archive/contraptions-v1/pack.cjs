@@ -5,7 +5,8 @@ const { createHash } = require('node:crypto');
 
 const vendor='../demolition/street3d/';
 const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8');
-const licenses=['../../LICENSE',vendor+'THREE-LICENSE',vendor+'APACHE-2.0'];
+const repoLicense='../../../LICENSE';
+const licenses=[repoLicense,vendor+'THREE-LICENSE',vendor+'APACHE-2.0'];
 
 function offline(directory) {
   const local=name=>read(path.join(directory,name));
@@ -47,7 +48,7 @@ function pack() {
   const player=path.join(out,'player');
   const hashes=[];
   for (const file of playerFiles()) {
-    const dest=path.join(player,'experiments','contraptions',file);
+    const dest=file===repoLicense?path.join(player,'LICENSE'):path.join(player,'experiments','contraptions',file);
     fs.mkdirSync(path.dirname(dest),{recursive:true});
     fs.copyFileSync(path.join(__dirname,file),dest,fs.constants.COPYFILE_EXCL);
     const hash=createHash('sha256').update(fs.readFileSync(dest)).digest('hex');

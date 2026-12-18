@@ -16,7 +16,7 @@ test('B01 fixes the task, sources and settings without importing the gallery',as
   for (const machine of Object.values(W.designs)) assert.ok(!problem.includes(machine.name));
   assert.doesNotMatch(problem,/fixtures|\.local|\.json|README|^[A-Z]:/m);
   const loaded=execFileSync(process.execPath,['-e',
-    "require('./judge.cjs'); console.log(JSON.stringify(Object.keys(require.cache)))"],
+    "require('./judge.cjs'); console.log(JSON.stringify(Object.keys(require.cache).map(f=>require('node:path').relative(process.cwd(),f))))"],
   {cwd:join(__dirname,'workshop/blind'),encoding:'utf8'});
   assert.doesNotMatch(loaded,/fixtures|archive|survey|delivery|stage\.js/);
 });

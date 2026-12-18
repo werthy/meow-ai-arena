@@ -85,7 +85,7 @@ function renderer(){
   return [lib[0],init,...list.map(name=>read(name+'.js'))].join('\n');
 }
 function render(tape){
-  const licenses=['../../LICENSE',three+'THREE-LICENSE',three+'APACHE-2.0'].map(read).join('\n\n');
+  const licenses=['../../../LICENSE',three+'THREE-LICENSE',three+'APACHE-2.0'].map(read).join('\n\n');
   const include={style:read('islands/showcase/style.css'),tape,
     renderer:renderer(),player:read('islands/showcase/play.js'),
     licenses:licenses.replaceAll('&','&amp;').replaceAll('<','&lt;')};
