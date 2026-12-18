@@ -35,6 +35,17 @@ class AccountOnly(unittest.TestCase):
             self.assertEqual(app.ask("参赛文本"), "交稿")
             runner.assert_called_once()
 
+    def test_utf8_file_and_help(self):
+        with app.tempfile.TemporaryDirectory() as td, patch.object(app, "ask") as ask, patch("builtins.print"):
+            src = Path(td) / "task.txt"
+            src.write_text("本地假题", encoding="utf-8-sig")
+            app.main(["--help"])
+            with self.assertRaises(app.Unavailable):
+                app.main(["--api-key", "fake"])
+            ask.assert_not_called()
+            app.main(["--file", str(src)])
+            ask.assert_called_once_with("本地假题")
+
     def test_bad_inputs_make_no_requests(self):
         with patch.object(subprocess, "run") as runner:
             for text in [" ", "-h", "/run", "\0", "x"*12001]:

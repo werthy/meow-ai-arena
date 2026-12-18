@@ -40,10 +40,10 @@ python -I $ask ask agy --model claude-sonnet-5-5-medium --file .\task.txt
 本轮新增独立入口 [dsh.py](dsh.py)。它直接找用户目录下的 `DSH/resources/runtime/cli/bin/dsh.cmd`，无须改 PATH 或导出凭据。与下面的兼容 API 配置相互独立。本机在 0.2.2-rc.5 上通过实际投稿验证。
 
 ```powershell
-Get-Content -Raw -Encoding utf8 .\公开题面.txt | python -I -X utf8 -B .\experiments\contraptions\models\dsh.py
+python -I -X utf8 -B .\experiments\contraptions\models\dsh.py --file .\公开题面.txt
 ```
 
-以上命令在仓库根目录执行，输入需要 UTF-8 管道。在 Windows PowerShell 5.1 可先设置 `$OutputEncoding = [Text.UTF8Encoding]::new($false)`。一次命令发起一次文本任务，消耗账号额度。题面上限 12000 字符，勿传私密内容。不要用这个接口测试未经授权的输入。
+以上命令在仓库根目录执行，文件使用 UTF-8 编码。省略 `--file` 时从 UTF-8 标准输入读取。一次命令发起一次文本任务，消耗账号额度。题面上限 12000 字符，勿传私密内容。不要用这个接口测试未经授权的输入。
 
 - [官方无界面模式](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/bundle/headless/README.zh.md)的默认模型通道和桌面登录不同。脚本仅在本次进程应用临时补丁，选用[账号通道](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/llm/llm-deepseek-account/README.md)和 deepseek-flash，禁用 API Key 通道与第三方模型。不自动登录、充值或改写默认账号设置。
 - 在空临时目录用只读模式运行，禁用内置文件、终端、网页、子任务等工具。正文走标准输入，只取标准输出中的最终回答。脚本不转发错误日志、凭据或推理过程。登录、余额、服务历史和本地会话留存由 DSH 管理。只在信任的本机官方安装与配置下使用。

@@ -82,11 +82,25 @@ def ask(prompt):
         return r.stdout.strip()
 
 
+def main(args):
+    if args in (["-h"], ["--help"]):
+        print("python -I -X utf8 models/dsh.py [--file 提示.txt]，默认从标准输入读取 UTF-8 纯文本。")
+        return
+    if len(args) == 2 and args[0] == "--file":
+        with Path(args[1]).open("rb") as src:
+            raw = src.read(48004)
+    elif not args:
+        raw = sys.stdin.buffer.read(48004)
+    else:
+        raise Unavailable("只接受标准输入或 --file 指定的文本文件。")
+    print(ask(raw.decode("utf-8-sig")))
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     try:
-        print(ask(sys.stdin.buffer.read(48004).decode("utf-8-sig")))
+        main(sys.argv[1:])
     except Unavailable as err:
         print(err, file=sys.stderr)
         sys.exit(1)
