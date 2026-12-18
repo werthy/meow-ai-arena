@@ -153,5 +153,5 @@
   }
   const run=(design,trial,options,mission)=>I.run(design,prepare(trial,design,mission),options);
   Object.assign(B,{places,hz,seconds,controls,validate,run});
-  if(node)module.exports=Object.assign(B,{I});
+  if(node)module.exports=Object.assign(B,{I,prepare});
 })();

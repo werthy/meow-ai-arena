@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f3e9">
+<title>松湾城盲造赛 · 奇械大赛</title>
+<link rel="stylesheet" href="arena.css">
+</head>
+<body>
+<svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="rotor" viewBox="0 0 48 48">
+    <g fill="currentColor"><path id="sail" d="M25 21 29 3 40 7 27 23Z"/>
+    <use href="#sail" transform="rotate(90 24 24)"/><use href="#sail" transform="rotate(180 24 24)"/><use href="#sail" transform="rotate(270 24 24)"/>
+    <circle cx="24" cy="24" r="3.5"/></g>
+  </symbol>
+  <symbol id="start" viewBox="0 0 24 24"><path d="M7 4.3Q7 3 8.4 3.7L21 11.2q1.2.8 0 1.6L8.4 20.3Q7 21 7 19.7Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><path d="M7.5 5V19M16.5 5V19" stroke-width="4.8"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></symbol>
+  <symbol id="flag" viewBox="0 0 24 24"><path d="M5 22V4c4-5 10 3 15-1v10c-5 4-11-4-15 1"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.25"/></symbol>
+  <symbol id="lines" viewBox="0 0 24 24"><path d="M8 7 3 12l5 5m8-10 5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="lens" viewBox="0 0 24 24"><path d="M3 6h12v12H3zM15 10l6-3v10l-6-3"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12m-12 0 12-12"/></symbol>
+</svg>
+<header>
+  <div class="mast">
+    <div class="brand"><svg aria-hidden="true"><use href="#rotor"/></svg><span>奇械大赛</span></div>
+    <span class="place">松湾城<span>盲造赛</span></span>
+    <nav id="tasks" aria-label="赛题">
+      <button data-task="timber"><em>01</em>北坡运木</button>
+      <button data-task="bell"><em>02</em>进城敲钟</button>
+      <button data-task="mill"><em>03</em>拆风车</button>
+    </nav>
+    <div class="actions">
+      <button id="cuts" class="link"><svg><use href="#lens"/></svg>精选片段</button>
+      <button id="rules" class="link"><svg><use href="#info"/></svg>赛制</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="intro">
+    <h1 id="title">北坡运木</h1>
+    <p id="goal">从林场出发，让三根原木在东港栈桥同时停稳一秒。</p>
+    <span class="limit"><svg><use href="#flag"/></svg>限时 45 秒</span>
+  </section>
+  <div class="deck">
+    <section class="player" id="player" aria-label="三维回放">
+      <div class="stage" id="stage">
+        <canvas id="track" aria-label="松湾城三维场景，拖动调整视角，滚轮缩放"></canvas>
+        <canvas id="trail" aria-hidden="true"></canvas>
+        <div class="hud"><b id="live">准备发车</b><span id="motion"></span></div>
+        <div class="cameras" id="cameras" aria-label="回放视角">
+          <button data-camera="follow">跟拍</button><button data-camera="target">终点</button><button data-camera="high">俯拍</button><button data-camera="overview">全景</button>
+        </div>
+        <button class="map" id="map" title="切换全景和跟拍" aria-label="地图，切换全景和跟拍"><canvas id="mini" width="380" height="244"></canvas></button>
+        <button id="cargo" class="over" aria-pressed="false" title="透过车厢标出三根原木">看原木</button>
+        <button id="audio" class="over" aria-pressed="false" title="开启或关闭回放音效">音效关</button>
+        <button id="full" class="over" title="全屏" aria-label="全屏"><svg><use href="#expand"/></svg></button>
+        <div id="cover" role="status"><strong>正在复算物理轨迹</strong></div>
+      </div>
+      <div class="transport">
+        <button id="play" aria-label="播放" title="播放 / 暂停（空格）"><svg><use href="#start"/></svg></button>
+        <button id="again" aria-label="回到起点" title="回到起点"><svg><use href="#reset"/></svg></button>
+        <output id="clock">0.00</output>
+        <div class="scrub"><input id="time" type="range" min="0" max="2700" value="0" step="1" aria-label="回放时间"><div id="marks"></div></div>
+        <span id="end">45.00</span>
+        <select id="speed" aria-label="播放速度">
+          <option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
+        </select>
+      </div>
+    </section>
+    <aside>
+      <div class="roster-title"><h2>选手席</h2><button class="link" id="reveal" aria-pressed="false"><svg><use href="#eye"/></svg><span>揭晓成绩</span></button></div>
+      <div id="roster"></div>
+    </aside>
+    <section class="details">
+      <div class="meta">
+        <h2 id="name"></h2>
+        <span id="author"></span>
+        <div class="pick">
+          <button id="first">首稿</button><button id="best">最佳</button>
+          <select id="versions" aria-label="查看各批稿件"></select>
+        </div>
+        <button class="link" id="code"><svg><use href="#lines"/></svg>图纸</button>
+      </div>
+      <p id="plan"></p>
+      <div class="facts"><span id="pieces"></span><span class="jumps"><button class="link" id="lost" hidden>回看脱落</button><button class="link" id="moment">跳到关键处</button></span></div>
+      <div id="result" aria-live="polite" hidden></div>
+    </section>
+  </div>
+  <footer><span>松湾城 · 第 01 轮独立试造</span><span>空格播放　← → 逐帧　拖动画面转动镜头　滚轮缩放</span></footer>
+</main>
+<dialog id="dialog">
+  <div class="modal-title"><h2 id="heading"></h2><button aria-label="关闭" id="dismiss"><svg><use href="#close"/></svg></button></div>
+  <div id="explain"></div>
+  <pre id="source"></pre>
+  <button id="download">保存这份 JSON</button>
+</dialog>
+<noscript>请用支持 WebGL 2 和 WebAssembly 的浏览器打开。</noscript>
+<script src="../../../shared/physics/kit.min.js"></script>
+<script src="../../core/joints.js"></script>
+<script src="../../core/blueprint.js"></script>
+<script src="../../core/kit.js"></script>
+<script src="../../core/forces.js"></script>
+<script src="../../core/fields.js"></script>
+<script src="../../core/belts.js"></script>
+<script src="../../core/engine.js"></script>
+<script src="../../worlds/bay/land.js"></script>
+<script src="../../challenges/mill/stage.js"></script>
+<script src="../../challenges/mill/control.js"></script>
+<script src="../../challenges/mill/submission.js"></script>
+<script src="../../challenges/bell/target.js"></script>
+<script src="../../challenges/timber/cargo.js"></script>
+<script src="contest.js"></script>
+<script src="../../viewer/palette.js"></script>
+<script src="../../viewer/models.js"></script>
+<script src="../../viewer/sounds.js"></script>
+<script src="../../viewer/belt-art.js"></script>
+<script src="../../viewer/vessel.js"></script>
+<script src="../../viewer/mill.js"></script>
+<script src="../../viewer/objectives.js"></script>
+<script src="../../worlds/bay/landscape.js"></script>
+<script src="../../worlds/bay/town.js"></script>
+<script src="../../viewer/viewer.js"></script>
+<script src="map.js"></script>
+<script src="records.js"></script>
+<script src="arena.js"></script>
+</body>
+</html>

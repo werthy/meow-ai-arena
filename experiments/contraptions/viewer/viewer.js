@@ -145,6 +145,17 @@
   function square(run){
     if(run.result.touch==null)return null;
     const hit=Math.ceil(run.result.touch*run.fps/run.rate);
+    if(run.task==='bell'){
+      // A side-on camera puts the nearer pillar right in front of the bell.
+      // Hold an oblique close-up, and stay on the machine until it is near.
+      const tall=run.design.parts.some(p=>p.at[1]+p.size[1]/2>3)&&run.design.axles.length>0;
+      return (tick,aspect)=>{
+        const [u,,v]=point(run,tick);
+        if(tick<hit&&Math.hypot(u-16,v)>7)return null;
+        if(tall)return {x:16+clamp((u-16)*0.48,-3,3),y:4.75,z:0,yaw:0.51,tilt:0.17,distance:Math.max(22,24/aspect)};
+        return {x:16,y:7.35,z:0,yaw:0.63,tilt:0.16,distance:Math.max(14,15/aspect)};
+      };
+    }
     const approach=Math.max(0,hit-Math.round(run.fps*0.78));
     const [u,,v]=point(run,approach),mill=M.places.mill;
     const side=Math.sign(u-mill.x)||1,along=Math.abs(v-mill.z)>Math.abs(u-mill.x);
@@ -207,13 +218,15 @@
     const target=new T.Vector3(),tmp=new T.Vector3();
     let sizeX=0,sizeY=0,run,poses,ship,entry,directions,flight,closeup,tick=0;
     let mode='overview',zoom=1,heading=0.25,pitch=0.87,pan=[0,0],locked=false;
-    function load(r,lane=0,accent){
+    function load(r,lane=0,accent,decorate){
       if(entry)entry.clear();
       run=r;entry=batch(scene);directions=course(run);flight=crossing(run);
       closeup=square(run);
+      if(run.task==='timber')flight=null;
       poses=run.shapes.map(()=>new T.Object3D());
       ship=I.vessel(entry.api,run,poses,lane);
-      for(const o of run.shapes)if(!o.own)I.paintMill(entry.api,o,poses[o.id]);
+      if(decorate)decorate(entry.api,run,poses);
+      else for(const o of run.shapes)if(!o.own)I.paintMill(entry.api,o,poses[o.id]);
       trim(entry.api,run,poses,lane,accent);
       entry.mount();tick=0;
     }
@@ -268,7 +281,7 @@
         x=clamp(x,M.west,M.east);y=clamp(y,M.sea,110);z=clamp(z,M.north,M.south);
         let ahead=0,arch=0,expand=1;
         if(!locked&&follow){
-          const near=clamp((22-Math.hypot(x-16,z))/14,0,1);
+          const near=run.task==='timber'?0:clamp((22-Math.hypot(x-16,z))/14,0,1);
           // Favour the open side of the island when passing the curtain wall.
           const side=(z*Math.sin(-directions[tick])+(x-19)*Math.cos(directions[tick]))/17;
           const raw=directions[tick]+0.72*clamp(side,-1,1);
@@ -292,7 +305,40 @@
           x-=Math.sin(directions[tick])*ahead;
           z-=Math.cos(directions[tick])*ahead;
           x+=(16-x)*near*0.45;z-=z*near*0.48;y+=(2.22-y)*near*0.65;
-          if(flight){
+          if(run.task==='timber'){
+            const start=1-smooth((Math.hypot(x-24,z+56)-10)/15);
+            heading=blend(heading,-1.87,start);
+            pitch+=(0.48-pitch)*start;
+            expand-=0.30*start;
+            x+=Math.sin(directions[tick])*start*0.87;
+            z+=Math.cos(directions[tick])*start*0.87;
+            const dock=smooth((x-62)/14)*smooth((13-Math.abs(z))/9);
+            heading=blend(heading,-0.65,dock);
+            pitch+=(0.76-pitch)*dock;
+            const [mx,my,mz]=point(run,tick);
+            let roof=0;
+            for(const b of M.blocks)if(b.kind==='house'&&b.y+b.h+1.5>my){
+              roof=Math.max(roof,smooth((13-Math.hypot(mx-b.x,mz-b.z))/7));
+            }
+            pitch+=(1.13-pitch)*roof*(1-start);
+            const flightHeight=smooth((my-10)/10);
+            heading=blend(heading,1.44,flightHeight);
+            pitch+=(0.94-pitch)*flightHeight;
+            expand+=0.38*flightHeight;
+          }
+          if(run.task==='bell'){
+            const tiny=Math.max(...run.design.parts[0].size)<1&&run.design.parts.length===1;
+            if(tiny)expand=0.58;
+            const arrival=smooth((33-x)/10);
+            heading=blend(heading,0.63,arrival);
+            pitch+=(0.28-pitch)*arrival;
+            const main=point(run,tick);
+            y=main[1]+(7.35-main[1])*arrival*0.34;
+            if(run.design.axles.length&&run.design.parts.some(p=>p.at[1]+p.size[1]/2>3)){
+              y+=1.42-0.5*arrival;expand*=1.12;
+            }
+          }
+          if(flight&&run.task!=='bell'){
             const {a,b,across,town}=flight;
             const [u,h,v]=point(run,tick);
             if(town&&tick>=town){
@@ -316,6 +362,15 @@
         }
         d=(mode==='side'?Math.max(10,10.4/aspect):follow?Math.max(19,24/aspect)*(1-0.25*arch):Math.max(49,60/aspect))*zoom*expand;
         if(mode!=='side')y+=0.72;
+        if(mode==='target'){
+          const port=run.task==='timber',bell=run.task==='bell';
+          x=port?84:16;y=port?0.9:bell?6.4:2.8;z=0;
+          if(!locked){
+            heading=port?-0.59:bell?0.47:0.24;
+            pitch=port?0.82:bell?0.18:0.38;
+          }
+          d=Math.max(port?34:bell?20:17,(port?43:23)/aspect)*zoom;
+        }
         const shot=follow&&!locked&&closeup?.(tick,aspect);
         if(shot){
           ({x,y,z,yaw:heading,tilt:pitch}=shot);

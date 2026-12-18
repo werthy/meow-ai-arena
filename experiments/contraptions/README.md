@@ -6,7 +6,9 @@
 
 ## 松湾城三题盲造
 
-[三题赛制与复跑方法](rounds/songwan/README.md) · [通用选手手册](rounds/songwan/PLAYER.md) · [逐题条件](rounds/songwan/tasks.json)
+[打开七席回放](rounds/songwan/index.html) · [本轮复盘](rounds/songwan/RESULTS.md) · [三题赛制与复跑方法](rounds/songwan/README.md) · [通用选手手册](rounds/songwan/PLAYER.md)
+
+运木、敲钟、拆风车共用松湾城。观赛页面按稿件重新计算物理轨迹，选「精选片段」可直接看关键几秒。使用 `node pack.cjs --round` 生成独立离线文件 `.local/dist/songwan.html`。本轮题面、收稿、公开数据和复盘统一放在 [rounds/songwan](rounds/songwan/)，新题的物理目标分别放在 [timber](challenges/timber/cargo.js) 和 [bell](challenges/bell/target.js)。
 
 ## 开发入口
 

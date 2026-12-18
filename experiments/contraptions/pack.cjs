@@ -6,13 +6,14 @@ const {createHash} = require('node:crypto');
 const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8');
 const dist = path.join(__dirname, '.local', 'dist');
 
-function bay() {
+function bay(folder = '.') {
+  const asset = file => read(path.join(folder, file));
   const licenses = ['../../LICENSE', '../shared/physics/THREE-LICENSE', '../shared/physics/APACHE-2.0']
     .map(read).join('\n\n').replaceAll('&', '&amp;').replaceAll('<', '&lt;');
-  return read('index.html')
-    .replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, file) => '<style>' + read(file) + '</style>')
+  return asset('index.html')
+    .replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, file) => '<style>' + asset(file) + '</style>')
     .replace(/<script src="([^"]+)"><\/script>/g, (_, file) => {
-      const code = read(file);
+      const code = asset(file);
       if (/<\/script/i.test(code)) throw Error('无法内联脚本 ' + file);
       return '<script>' + code + '</script>';
     })
@@ -69,9 +70,9 @@ function player(parent = dist) {
   return out;
 }
 
-function spectator() {
-  const html = bay();
-  const file = path.join(dist, 'bay.html');
+function spectator(round = false) {
+  const html = bay(round ? 'rounds/songwan' : '.');
+  const file = path.join(dist, round ? 'songwan.html' : 'bay.html');
   fs.mkdirSync(path.dirname(file), {recursive:true});
   fs.writeFileSync(file, html);
   return file;
@@ -80,6 +81,7 @@ function spectator() {
 if (require.main === module) {
   if (process.argv.length === 2) console.log(spectator());
   else if (process.argv.length === 3 && process.argv[2] === '--player') console.log(player());
-  else throw Error('用法：node pack.cjs [--player]');
+  else if (process.argv.length === 3 && process.argv[2] === '--round') console.log(spectator(true));
+  else throw Error('用法：node pack.cjs [--player | --round]');
 }
 module.exports = {bay, player};
