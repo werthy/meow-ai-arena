@@ -59,7 +59,7 @@ function unpack(raw,rows){
     if(!Array.isArray(variants)||variants.length>35)throw Error('variants 应为至多 35 项的数组');
     for(const item of variants)list.push(baseOf(item,base));
   }
-  return {list,probe};
+  return {list,probe,scanning:!!scan};
 }
 const round=n=>+n.toFixed(2);
 function inspect(r,probe){
