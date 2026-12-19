@@ -7,6 +7,44 @@ const os=require('node:os');
 const B=require('../rounds/workshop/bench.cjs');
 const K=require('../rounds/workshop/kit.cjs');
 const L=require('../rounds/songwan/ledger.cjs');
+const tool=require('../rounds/workshop/tool.cjs');
+const {host,records}=require('../rounds/workshop/host.cjs');
+
+test('simulator calls can scan literals or geometry, with no prototype or arbitrary code access',()=>{
+  const base={script:'left=1',design:{parts:[{size:[1]}]}};
+  const rows=[{id:3,proposal:base}];
+  function scan(scan){return tool.unpack(JSON.stringify({ref:3,scan}),rows).list}
+  const a=scan({path:'design.parts.0.size.0',values:[2,3]});
+  assert.deepEqual(a.map(x=>x.design.parts[0].size[0]),[1,2,3]);
+  assert.deepEqual(scan({find:'left=1',values:['left=0']}).map(x=>x.script),['left=1','left=0']);
+  for(const p of ['design.parts.length','__proto__.x','constructor.name','script'])
+    assert.throws(()=>scan({path:p,values:[1]}));
+  assert.throws(()=>scan({find:'missing',values:[2]}));
+  assert.throws(()=>tool.unpack('{"ref":2}',rows));
+  assert.deepEqual(tool.remaining(Array(5).fill({valid:0})),{turns:5,fixes:0});
+});
+
+test('external tool loop feeds back only its own drawings, preserves replies and stops at first win',async t=>{
+  assert.equal(typeof require('../rounds/songwan/host.cjs').ask,'function');
+  const tmp=fs.mkdtempDisposableSync(path.join(os.tmpdir(),'bay-tool-'));
+  t.after(()=>tmp.remove());
+  const a=L.read().find(g=>g.task==='bell'&&g.seat==='astra63').attempts[0];
+  let i=0;
+  const send=(id,p)=>{
+    assert.equal(id,'kimi');
+    assert.ok(p.length<12000&&!p.includes('拆风车'));
+    if(++i===1)return 'broken';
+    if(i===2){assert.match(p,/broken/);return JSON.stringify({...a.entry,script:'left=noSuchVariable'})}
+    assert.match(p,/noSuchVariable/);
+    return JSON.stringify({ref:1,script:a.entry.script,variants:[{}],probe:{from:0,to:0.5,dt:0.1}});
+  };
+  for(let j=0;j<2;j++)await host('kimi',['bell'],send,tmp.path,()=>{});
+  assert.equal(i,3);
+  const turns=records(tmp.path,'bell');
+  assert.deepEqual(turns.map(a=>a.valid),[0,0,1]);
+  assert.equal(turns[2].probe.samples.length,6);
+  assert.equal(B.history(path.join(tmp.path,'runs'),'bell')[1].digest,a.digest);
+});
 
 test('standalone workshop has the real simulator, no designs, exact first-round verdict and a first-pass lock',async t=>{
   const tmp=fs.mkdtempDisposableSync(path.join(os.tmpdir(),'bay-open-'));

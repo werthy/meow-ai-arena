@@ -47,7 +47,7 @@ async function host(seat,tasks,send=ask){
     }
   }
 }
-module.exports={seats,host};
+module.exports={seats,host,ask};
 if(require.main===module)host(process.argv[2],process.argv.slice(3)).catch(e=>{
   console.error(e.message);process.exitCode=1;
 });
