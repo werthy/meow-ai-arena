@@ -1,6 +1,17 @@
 # 松湾城第二轮 · 开放试车
 
+[同屏回放](index.html) · [结果与解析](RESULTS.md) · [第一轮盲造](../songwan/README.md)
+
 想知道把模拟器交给设计者，三道原题是否很快就会失去挑战。视频制作暂缓，优先观察试车时设计者怎样做判断。
+
+## 怎么看
+
+直接打开本目录的 `index.html`。需要独立文件时，在 `experiments/contraptions` 下执行 `node pack.cjs --workshop`，打开 `.local/dist/workshop.html`。两种入口都在浏览器本地复算，不用启动服务器或连接模型。需要 WebAssembly 和 WebGL 2。
+
+- 「精选对局」包含同题不同解、改造前后和同图偏转。A、B 共用时间轴，不会互相碰撞。看点文字随进度更新，点击对应时间可以跳转。先结束的画面短暂停留后定格。
+- 「试车榜」可对照初稿和首胜稿，也能在表格底部选择正负两侧起步角。原地比较参数用「图纸对照」，需要完整 JSON 时点击各自的「图纸」。图纸计划由选手提供，批量扫描时同段文字可能沿用多次。
+- 拖动或滚轮可一起旋转、缩放。点当前视角复位，点右下角小地图看全程路线。左右方向键每次一帧，加 Shift 每次一秒。点击「下一事件」逐个查看进入城内、断开连接、触碰和达标。
+- 链接格式为 `#题号/席号.版本/席号.版本/起播秒数`。版本是有效趟号，`old` 表示上轮代表作，`x12` 表示独立加时第 12 趟。`neon.1-1.5` 表示 Neon 首胜第 1 趟的朝向减 1.5°。最后一段秒数可以省略。
 
 ## 开跑前约定
 
@@ -22,8 +33,26 @@
 
 在 `experiments/contraptions` 下使用 Node.js。运行 `node rounds/workshop/ledger.cjs --stats` 可检查公开档案和预算，`--verify` 用第一轮裁判逐稿复算，包括独立加时。加上单个席号或题号可以只验一部分。`--angles` 对首胜原稿重跑两种出发朝向，接受相同过滤条件。复算不需要模型服务。
 
-只有持有本机原始记录时才用下面的选项。
+赛后另加了三档中间角度，独立保存在首胜稿的 `sweep` 字段。赛前约定的 ±2° 保存在 `offsets`，独立加时只测 ±2°。下面命令都读取公开数据，不消耗选手机会。
 
-- `--preview` 把已结束组写到 `.local/workshop/preview.js`。`--export` 要求 21 组齐全。导出前核对三席试车包校验和、四席各次题面摘要、工具展开后的图纸顺序、每题的停止条件。公开档案只保留校验信息、报错、有效作品与结果。
+```sh
+node rounds/workshop/ledger.cjs --stats
+node rounds/workshop/ledger.cjs --verify
+node rounds/workshop/ledger.cjs --angles
+node rounds/workshop/ledger.cjs --sweep
+node rounds/workshop/review.cjs --totals
+node rounds/workshop/review.cjs --rules
+node rounds/workshop/review.cjs --cross
+```
+
+`--sweep` 重新计算六个中间朝向，输出从 −2° 到 +2°（含原方向）的达标步数，未过为 null。`--totals` 对照两轮各档有效预算下的通过数，汇总偏转测试和工具使用次数。`--rules` 复算运木，统计单根入区、三木入区、收紧高度和只计触碰等假设。`--cross` 只对 Kimi 拆风车第 12 和 36 趟做八种交叉组合。每次使用原裁判，不改正赛结果。
+
+日常验证运行 `node --test "tests/*.test.cjs"`。另有 Playwright 和 Chromium 时可以用 `node tests/workshop-browser.cjs .local/dist/workshop.html --all` 验证八种窗口尺寸、全部榜单入口和精选对局。设置 `ISLANDS_BROWSER` 可指向本机 Chrome。
+
+## 本机组织工作
+
+[试车包生成](kit.cjs)、[本机选手说明](LOCAL.md)、[工具选手说明](TOOL.md)与[收稿入口](host.cjs)放在同一目录。不要把整个仓库发给选手。只有持有本机原始记录时才用下面的选项。
+
+- `--preview` 把已结束组写到 `.local/workshop/preview.js`。`--export` 要求 21 组齐全，会重新计算全部偏转试跑。导出前核对三席试车包校验和、四席各次题面摘要、工具展开后的图纸顺序、每题的停止条件。公开档案只保留校验信息、报错、有效作品与结果。
 - `--rejections` 从第一轮的本机原稿中取回退稿，仅放宽文字规则，重新校验并运行恢复的图纸。不会补发反馈或改写第一轮成绩。
 - 本机组正赛结束后，只给该组还没通过的 Terra 运木做了一次额外观察。把 `extra.cjs` 放在它的试车包中，与 `sim.cjs` 同级。从启动计时起十分钟内可以继续试，不再限制总趟数，不提供参考车。到点停止接受新稿，或满分即停。`extra/` 独立保存，不改正赛 `runs/`，不算进正赛通过率。

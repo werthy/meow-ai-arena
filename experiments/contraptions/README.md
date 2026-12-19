@@ -4,7 +4,13 @@
 
 第二版在 `codex/contraptions-v2` 开发。要验证的问题是，独立设计者面对陌生任务，能否在相同试跑预算下造出原理不同、观众看得懂的机器。
 
-## 松湾城三题盲造
+## 松湾城第二轮 · 开放试车
+
+[打开同屏回放](rounds/workshop/index.html) · [试车复盘](rounds/workshop/RESULTS.md) · [赛制与复算](rounds/workshop/README.md)
+
+七席重新做三道原题。这次允许直接试跑，首次满分即停。可从[两辆举臂车](rounds/workshop/index.html#bell/opus.13/opus.16/12.8)或[最后一趟拆风车](rounds/workshop/index.html#mill/kimi.12/kimi.36/33)开始。左右共用时钟，点击「图纸对照」看具体改动。独立离线版用 `node pack.cjs --workshop` 生成到 `.local/dist/workshop.html`。
+
+## 松湾城第一轮 · 三题盲造
 
 [打开七席回放](rounds/songwan/index.html) · [本轮复盘](rounds/songwan/RESULTS.md) · [三题赛制与复跑方法](rounds/songwan/README.md) · [通用选手手册](rounds/songwan/PLAYER.md)
 

@@ -70,9 +70,9 @@ function player(parent = dist) {
   return out;
 }
 
-function spectator(round = false) {
-  const html = bay(round ? 'rounds/songwan' : '.');
-  const file = path.join(dist, round ? 'songwan.html' : 'bay.html');
+function spectator(round) {
+  const html = bay(round ? 'rounds/' + round : '.');
+  const file = path.join(dist, (round || 'bay') + '.html');
   fs.mkdirSync(path.dirname(file), {recursive:true});
   fs.writeFileSync(file, html);
   return file;
@@ -81,7 +81,8 @@ function spectator(round = false) {
 if (require.main === module) {
   if (process.argv.length === 2) console.log(spectator());
   else if (process.argv.length === 3 && process.argv[2] === '--player') console.log(player());
-  else if (process.argv.length === 3 && process.argv[2] === '--round') console.log(spectator(true));
-  else throw Error('用法：node pack.cjs [--player | --round]');
+  else if (process.argv.length === 3 && process.argv[2] === '--round') console.log(spectator('songwan'));
+  else if (process.argv.length === 3 && process.argv[2] === '--workshop') console.log(spectator('workshop'));
+  else throw Error('用法：node pack.cjs [--player | --round | --workshop]');
 }
 module.exports = {bay, player};

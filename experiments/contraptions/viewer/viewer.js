@@ -383,7 +383,7 @@
       camera.lookAt(target);camera.updateMatrixWorld();
       scene.fog.near=d+(wide?49:18);scene.fog.far=d+(wide?186:104);
     }
-    function draw(at=tick){
+    function draw(at=tick,shot=null){
       if(!run)return;
       const w=Math.round(canvas.clientWidth),h=Math.round(canvas.clientHeight);
       if(!w||!h)return;
@@ -392,7 +392,17 @@
         camera.aspect=w/h;camera.updateProjectionMatrix();
       }
       tick=clamp(Math.round(at),0,run.ticks);
-      pose();aim();renderer.render(scene,camera);
+      pose();
+      if(shot){
+        // A comparison can supply a continuous camera path shared by both
+        // replays. Only the camera moves, the recorded poses are immutable.
+        const {x,y,z,distance:d,yaw,tilt}=shot,h=Math.cos(tilt)*d;
+        target.set(x,y,z);
+        camera.position.set(x+Math.sin(yaw)*h,y+Math.sin(tilt)*d,z+Math.cos(yaw)*h);
+        camera.lookAt(target);camera.updateMatrixWorld();
+        scene.fog.near=d+30;scene.fog.far=d+150;
+      }else aim();
+      renderer.render(scene,camera);
     }
     function project(x,y,z){
       tmp.set(x,y,z).project(camera);
