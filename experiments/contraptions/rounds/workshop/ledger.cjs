@@ -191,23 +191,50 @@ function stats(book){
     reports[key]={n:groups.length,firstRound:count(groups,g=>g.original),
       firstDraft:count(groups,g=>win(g)?.id===1),
       ...Object.fromEntries([1,4,12,36].map(n=>['by'+n,count(groups,g=>win(g)?.number<=n)])),
+      both:count(groups,g=>{
+        const a=win(g);
+        return a?.offsets&&Object.values(a.offsets).every(s=>s.points===a.score.points);
+      }),
       valid:count(rows,a=>a.score),errors:count(rows,a=>a.error),shortened:count(rows,a=>a.planAdjusted),
       calls:groups.reduce((n,g)=>n+(g.calls?.length||0),0),limited:count(groups,g=>g.status==='turns')};
   }
   return reports;
 }
-async function angles(book,where){
+async function angles(book,where,attach=false){
   const {offset}=require('../songwan/review.cjs');
   for(const g of book){
     if(where&&where!==g.task&&where!==g.seat)continue;
-    if(g.extra){
-      const e={...g,attempts:g.extra};
-      if(win(e))console.log(json({seat:g.seat,task:g.task,extra:true,number:win(e).number,
-        minus:await offset(e,-2),original:win(e).score,plus:await offset(e,2)}));
+    for(const extra of [false,true]){
+      if(extra&&!g.extra)continue;
+      const group=extra?{...g,attempts:g.extra}:g;
+      const a=win(group);
+      if(!a)continue;
+      const minus=await offset(group,-2),plus=await offset(group,2);
+      if(attach)a.offsets={minus,plus};
+      else{
+        assert.deepEqual(a.offsets,{minus,plus},g.seat+'/'+g.task);
+        console.log(json({seat:g.seat,task:g.task,extra,number:a.number,minus,original:a.score,plus}));
+      }
     }
-    if(!win(g))continue;
-    const minus=await offset(g,-2),plus=await offset(g,2);
-    console.log(json({seat:g.seat,task:g.task,number:win(g).number,minus,original:win(g).score,plus}));
+  }
+}
+// Additional calibration after the two registered endpoints. Separate
+// fields keep the six exploratory tests out of the registered count.
+async function sweep(book,where,attach=false){
+  const {offset}=require('../songwan/review.cjs');
+  for(const g of book){
+    if(where&&where!==g.task&&where!==g.seat)continue;
+    const a=win(g);
+    if(!a)continue;
+    const scores={};
+    for(const d of [-1.5,-1,-.5,.5,1,1.5])scores[d]=await offset(g,d);
+    if(attach)a.sweep=scores;
+    else{
+      assert.deepEqual(a.sweep,scores,g.seat+'/'+g.task);
+      const tests={...scores,[-2]:a.offsets.minus,0:a.score,2:a.offsets.plus};
+      const runs=[-2,-1.5,-1,-.5,0,.5,1,1.5,2].map(d=>tests[d].points===a.score.points?tests[d].step:null);
+      console.log(json({task:g.task,seat:g.seat,runs}));
+    }
   }
 }
 // Organizer-side retrospective. Do not overwrite a submission, replay a
@@ -239,6 +266,10 @@ async function main(){
     const partial=op==='--preview';
     const book=collect(partial);
     validate(book,partial);
+    if(!partial){
+      await angles(book,null,true);
+      await sweep(book,null,true);
+    }
     const dest=partial?path.join(K.local,'preview.js'):file;
     fs.writeFileSync(dest,encode(book));
     console.log(book.length,'groups',dest);
@@ -248,10 +279,11 @@ async function main(){
   validate(book);
   if(op==='--verify')return verify(book,where);
   if(op==='--angles')return angles(book,where);
-  if(op&&op!=='--stats')throw Error('请选择 --stats / --verify / --angles / --export / --preview / --rejections');
+  if(op==='--sweep')return sweep(book,where);
+  if(op&&op!=='--stats')throw Error('请选择 --stats / --verify / --angles / --sweep / --export / --preview / --rejections');
   console.table(stats(book));
   for(const g of book)console.log(g.task,g.seat,g.original?'pass':'fail',g.status,
     win(g)?.number??'-',win(g)?.entry.design.name??'-',g.attempts.map(a=>a.error?'×':a.score.points).join(''));
 }
-module.exports={collect,loadGroup,validate,verify,stats,win,angles,encode,read};
+module.exports={collect,loadGroup,validate,verify,stats,win,angles,sweep,encode,read};
 if(require.main===module)main().catch(e=>{console.error(e.message.slice(0,350));process.exitCode=1});
