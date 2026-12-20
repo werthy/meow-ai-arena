@@ -10,11 +10,12 @@ function collect(){
     for(const {task,seat,attempts} of book)for(const a of attempts){
       if(!a.score)continue;
       const d=a.entry.design;
-      const {cents}=quote(d);
+      const {cents,lines}=quote(d);
       const fans=d.fans?.length||0;
       rows.push({round,task,seat,draft:round===1?a.batch+'.'+a.slot:String(a.number),
         won:a.score.points===(task==='timber'?3:1),step:a.score.step,cents,
-        boards:d.parts.length,fans,full:fans===6&&d.fans.every(f=>f.power===32),wheels:d.axles.length});
+        boards:d.parts.length,fans,full:fans===6&&d.fans.every(f=>f.power===32),wheels:d.axles.length,
+        items:lines.map(l=>[l.key,l.quantity])});
     }
   }
   return rows;
@@ -40,4 +41,6 @@ if(require.main===module){
       ({seat,task,boards,fans,wheels,price:money(cents)})));
   }
 }
-module.exports={collect,summarize};
+// Only the amounts needed to reprice previously successful machines. No driving programs.
+const inventory=()=>collect().filter(r=>r.won).map(({round,task,seat,cents,items})=>({round,task,seat,cents,items}));
+module.exports={collect,summarize,inventory};

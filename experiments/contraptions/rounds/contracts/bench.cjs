@@ -106,10 +106,10 @@ async function execute(task,raw,turns){
   }
   return turn;
 }
-function prompt(task,turns,previous=''){
+function prompt(task,turns,previous='',archived=false){
   const s=state(turns),rows=attempts(turns),last=turns.at(-1);
   if(s.closed)throw Error('已锁图');
-  let out=K.brief(task)+'\n还可操作 '+(8-s.used)+' 次、另有 '+(2-s.fixes)+' 次整批纠错和 '+(2-s.reads)+
+  let out=K.brief(task,archived)+'\n还可操作 '+(8-s.used)+' 次、另有 '+(2-s.fixes)+' 次整批纠错和 '+(2-s.reads)+
     ' 次源码查阅。剩有效 '+(24-s.valid)+' 趟、无效 '+(16-s.errors)+' 稿。';
   const tail='\n请独立设计，继续操作。仅回一个 JSON。';
   function put(line,clip=false){
