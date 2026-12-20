@@ -4,6 +4,10 @@
 
 第二版在 `codex/contraptions-v2` 开发。要验证的问题是，独立设计者面对陌生任务，能否在相同试跑预算下造出原理不同、观众看得懂的机器。
 
+## 松湾城市政招标 · 造价试算
+
+[硬件价目与两轮回算](rounds/contracts/PRICES.md) · [报价器](core/prices.js)
+
 ## 松湾城第二轮 · 开放试车
 
 [打开同屏回放](rounds/workshop/index.html) · [试车复盘](rounds/workshop/RESULTS.md) · [赛制与复算](rounds/workshop/README.md)
