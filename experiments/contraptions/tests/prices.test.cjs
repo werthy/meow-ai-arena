@@ -46,3 +46,24 @@ test('two historical rounds can be repriced without exhibition entries or invali
   assert.equal(after.find(a=>a.won&&a.seat==='kimi'&&a.task==='mill').cents,1754);
   assert.equal(after.find(a=>a.won&&a.seat==='astra63'&&a.task==='bell').cents,12614);
 });
+test('repricing retains the best affordable submitted plan and preserves original records',()=>{
+  const Q=require('../rounds/contracts/reprice.js');
+  const book=require('../rounds/contracts/ledger.cjs').read();
+  const original=JSON.stringify(book),groups=Q.candidates(book.groups);
+  const active=groups.map(group=>group.find(a=>a.fixed));
+  const rows=[...book.inventory,...active];
+  assert.deepEqual(Q.assess(rows,10000).totals,[8,7,4]);
+  assert.deepEqual(Q.assess(rows,0).totals,[0,0,0]);
+  assert.deepEqual(Q.assess(rows,5000).totals,[3,7,4]);
+  for(const a of rows)assert.equal(Q.assess([a],10000).entries[0].value,a.cents);
+  for(const group of groups){
+    const a=group.find(b=>b.fixed);
+    assert.deepEqual(Q.choose(group,10000),a);
+    assert.equal(Q.choose(group,a.cents).id,a.id);
+    assert.notEqual(Q.choose(group,a.cents-1)?.id,a.id);
+  }
+  assert.deepEqual(groups.map(g=>Q.choose(g,2500)?.id),[20,undefined,12,26]);
+  const alt=Q.choose(groups[3],10000,{...P.rates,iron:0});
+  assert.deepEqual([alt.id,alt.points,alt.cents],[5,4,1871]);
+  assert.equal(JSON.stringify(book),original);
+});

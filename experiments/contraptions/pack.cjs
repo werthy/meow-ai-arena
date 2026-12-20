@@ -83,6 +83,7 @@ if (require.main === module) {
   else if (process.argv.length === 3 && process.argv[2] === '--player') console.log(player());
   else if (process.argv.length === 3 && process.argv[2] === '--round') console.log(spectator('songwan'));
   else if (process.argv.length === 3 && process.argv[2] === '--workshop') console.log(spectator('workshop'));
-  else throw Error('用法：node pack.cjs [--player | --round | --workshop]');
+  else if (process.argv.length === 3 && process.argv[2] === '--contracts') console.log(spectator('contracts'));
+  else throw Error('用法：node pack.cjs [--player | --round | --workshop | --contracts]');
 }
 module.exports = {bay, player};

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#122f35">
+<title>松湾城市政招标 · 奇械大赛</title>
+<link rel="stylesheet" href="tender.css">
+</head>
+<body>
+<svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="windmill" viewBox="0 0 48 48">
+    <path id="wing" d="M25 21 29 3 40 7 27 23Z" fill="currentColor"/>
+    <use href="#wing" transform="rotate(90 24 24)"/><use href="#wing" transform="rotate(180 24 24)"/><use href="#wing" transform="rotate(270 24 24)"/>
+    <circle cx="24" cy="24" r="3.5" fill="currentColor"/>
+  </symbol>
+  <symbol id="start" viewBox="0 0 24 24"><path d="M6 3.5Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><path d="M7 5V19M17 5V19" stroke-width="5"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></symbol>
+  <symbol id="next-icon" viewBox="0 0 24 24"><path d="m4 5 10 7-10 7ZM19 5v14"/></symbol>
+  <symbol id="paper" viewBox="0 0 24 24"><path d="M5 2h14v20l-3.5-2-3.5 2-3.5-2L5 22zM9 7h6M9 11h6M9 15h3"/></symbol>
+  <symbol id="compare-icon" viewBox="0 0 24 24"><path d="M3 5h7v14H3zM14 5h7v14h-7z"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+  <symbol id="x-icon" viewBox="0 0 24 24"><path d="m6 6 12 12m-12 0 12-12"/></symbol>
+</svg>
+<header><div class="bar wrap">
+  <strong class="brand"><svg aria-hidden="true"><use href="#windmill"/></svg>奇械大赛</strong>
+  <div class="edition">松湾城 <b>03</b> 市政招标</div>
+  <nav id="tasks" aria-label="选择合同">
+    <button data-task="unload"><small>01</small>港口卸货</button>
+    <button data-task="precision"><small>02</small>定点拆迁</button>
+  </nav>
+  <div class="links"><button id="rules">赛制</button><button id="prices">造价试算</button><button id="ledger">试车簿</button></div>
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <div><h1 id="headline">把木头留下，车开回来</h1><p id="brief"></p></div>
+    <div class="switch" id="stages" aria-label="选择赛场">
+      <button data-site="bid">正式投标</button><button data-site="test">封题复检</button>
+    </div>
+  </div>
+  <section id="arena" aria-label="双机同步回放">
+    <div id="lanes"></div>
+    <div class="transport">
+      <button id="play" title="空格播放或暂停" aria-label="播放" disabled><svg><use href="#start"/></svg></button>
+      <button id="restart" title="回到起点" aria-label="回到起点"><svg><use href="#reset"/></svg></button>
+      <output id="now">0.00</output>
+      <div id="scrub"><input type="range" id="time" min="0" max="2700" step="1" value="0" aria-label="同步时间线"><div id="marks"></div></div>
+      <span id="end">45.00</span>
+      <select id="speed" aria-label="回放速度">
+        <option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option>
+        <option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
+      </select>
+      <button id="next"><svg><use href="#next-icon"/></svg>下一事件</button>
+      <button id="full" title="全屏" aria-label="全屏"><svg><use href="#expand"/></svg></button>
+    </div>
+    <div class="tools">
+      <div class="switch" id="cameras"><button data-mode="follow">跟随</button><button data-mode="high">俯拍</button><button data-mode="target">定点</button></div>
+      <button id="labels" aria-label="目标标记" title="目标标记" aria-pressed="true">目标标记</button>
+      <button id="sound" aria-pressed="false">音效关</button>
+      <button id="diff"><svg><use href="#compare-icon"/></svg>图纸对照</button>
+      <button id="result">开标结果</button>
+    </div>
+    <div id="cover" role="status">正在复算两份图纸…</div>
+  </section>
+  <div id="story"><b>场边笔记</b><p id="cue"></p><div id="times"></div></div>
+  <section id="highlights">
+    <div class="heading"><h2>改造回看</h2><button id="official">回到两席对决 ↗</button></div>
+    <div id="picks"></div>
+  </section>
+  <footer><span>松湾城市政招标试赛　·　预算 100 币　·　限时 45 秒</span><span>空格播放　← → 逐帧　拖动转向　滚轮缩放</span></footer>
+</main>
+<template id="lane">
+  <article>
+    <div class="nameplate"><span class="letter"></span><div class="identity"><button class="select" title="更换选手或稿件"></button><span class="design"></span></div>
+      <button class="receipt" title="展开整车报价"><svg><use href="#paper"/></svg><strong></strong> 币</button>
+      <button class="code">图纸</button>
+    </div>
+    <div class="screen">
+      <canvas class="render"></canvas><canvas class="overlay" aria-hidden="true"></canvas>
+      <div class="hud"></div><div class="reading"></div><div class="finish" hidden></div>
+    </div>
+    <div class="strip"><div class="chips"></div><span class="status"></span></div>
+  </article>
+</template>
+<dialog id="pop">
+  <div class="head"><h2 id="title"></h2><button id="close" aria-label="关闭"><svg><use href="#x-icon"/></svg></button></div>
+  <div id="body"></div>
+</dialog>
+<noscript>请用支持 WebGL 2 和 WebAssembly 的浏览器打开。</noscript>
+<script src="../../../shared/physics/kit.min.js"></script>
+<script src="../../core/joints.js"></script>
+<script src="../../core/blueprint.js"></script>
+<script src="../../core/kit.js"></script>
+<script src="../../core/prices.js"></script>
+<script src="../../core/forces.js"></script>
+<script src="../../core/fields.js"></script>
+<script src="../../core/belts.js"></script>
+<script src="../../core/engine.js"></script>
+<script src="../../worlds/bay/land.js"></script>
+<script src="../../challenges/mill/stage.js"></script>
+<script src="../../challenges/mill/control.js"></script>
+<script src="../../challenges/mill/submission.js"></script>
+<script src="../../challenges/timber/cargo.js"></script>
+<script src="../../challenges/unload/dock.js"></script>
+<script src="../../challenges/precision/square.js"></script>
+<script src="judge.js"></script>
+<script src="observe.js"></script>
+<script src="../../viewer/palette.js"></script>
+<script src="../../viewer/models.js"></script>
+<script src="../../viewer/sounds.js"></script>
+<script src="../../viewer/belt-art.js"></script>
+<script src="../../viewer/vessel.js"></script>
+<script src="../../viewer/mill.js"></script>
+<script src="../../viewer/objectives.js"></script>
+<script src="../../worlds/bay/landscape.js"></script>
+<script src="../../worlds/bay/town.js"></script>
+<script src="../../viewer/viewer.js"></script>
+<script src="../workshop/replay.js"></script>
+<script src="../workshop/camera.js"></script>
+<script src="site.js"></script>
+<script src="reprice.js"></script>
+<script src="records.js"></script>
+<script src="picks.js"></script>
+<script src="tender.js"></script>
+</body>
+</html>

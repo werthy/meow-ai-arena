@@ -4,9 +4,11 @@
 
 第二版在 `codex/contraptions-v2` 开发。要验证的问题是，独立设计者面对陌生任务，能否在相同试跑预算下造出原理不同、观众看得懂的机器。
 
-## 松湾城市政招标 · 造价试算
+## 松湾城第三轮 · 市政招标
 
-[硬件价目与两轮回算](rounds/contracts/PRICES.md) · [报价器](core/prices.js)
+[打开双机回放](rounds/contracts/index.html) · [试赛复盘](rounds/contracts/RESULTS.md) · [赛制与复算](rounds/contracts/README.md) · [硬件价目与两轮回算](rounds/contracts/PRICES.md) · [报价器](core/prices.js)
+
+Codex 和 Kimi 投标港口卸货、定点拆迁。两题各有 100 币，满分后仍能试跑降价。先看[一对轮子卸三根木头](rounds/contracts/index.html#unload/codex.20/kimi.25/4.5)，再看[掉了锤头怎么还能拆塔](rounds/contracts/index.html#precision/kimi.5/kimi.12/1.8)。在「造价试算」里改预算或单价，可以从全部 96 趟原场试车中重新选图。运行 `node pack.cjs --contracts` 生成独立离线版 `.local/dist/contracts.html`。
 
 ## 松湾城第二轮 · 开放试车
 

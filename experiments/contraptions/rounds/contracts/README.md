@@ -1,5 +1,7 @@
 # 松湾城 · 市政招标试赛
 
+[打开双机回放](index.html) · [正式结果与赛后对照](RESULTS.md)
+
 两家独立设计团队分别投标港口卸货和定点拆迁。公用[计价表](PRICES.md)、[题面](tasks.json)、[裁判](judge.js)和东港起点。每题 100 币、45 秒，物理 180 Hz，控制 20 Hz。旧题成绩不变。允许飞行、抛射和拆分，退出港口时需要车体完整。
 
 ## 评标
@@ -21,6 +23,12 @@ Codex 每题启用一个无历史子选手，Kimi Code 使用本机订阅的 `ki
 `node rounds/contracts/seat.cjs unload` 读取本机席当前题面，用 UTF-8 标准输入加 `--post` 提交一批。拆迁题号为 `precision`。只有主办方明确加 `--kimi` 会调用外部服务。请求、原始回复和试车流水仅留在 `.local/contracts`。用 `node rounds/contracts/kit.cjs` 在该目录下生成独立复算包，Node 入口为包中的 `contraptions/rounds/contracts/judge.js`，调用 `await run(task, proposal)`。比赛使用同一套源码，独立包用于复核。
 
 旧题仅增加风车构造函数的导出。旧公开成绩可直接复算。若要逐字节核对第二轮赛前发放的本机专用包，请用第二轮归档提交 `09ffb91`。
+
+## 观赛和检查
+
+点击「试车簿」将任意有效稿放入 A 或 B，或让同一台机器同时挑战原场与复检。两边共用时间轴，按空格播放或暂停，方向键逐帧，Shift 加方向键跨一秒。拖动画面可以同时转动两台相机。「造价试算」按改过的价格从各自的试车记录重选，不改变正式成绩。
+
+直接打开 `index.html` 即可。用 `node pack.cjs --contracts` 生成 `.local/dist/contracts.html`。有 Playwright 和 Chrome 时可用 `node tests/contracts-browser.cjs .local/dist/contracts.html --all` 在断网模式检查全部精选片段和九种窗口尺寸，环境变量 `ISLANDS_BROWSER` 可指定浏览器路径。
 
 ## 复算本轮
 
