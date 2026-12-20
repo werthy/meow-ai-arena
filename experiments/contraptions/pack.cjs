@@ -78,12 +78,14 @@ function spectator(round) {
   return file;
 }
 
+module.exports = {bay, player};
+
 if (require.main === module) {
   if (process.argv.length === 2) console.log(spectator());
   else if (process.argv.length === 3 && process.argv[2] === '--player') console.log(player());
   else if (process.argv.length === 3 && process.argv[2] === '--round') console.log(spectator('songwan'));
   else if (process.argv.length === 3 && process.argv[2] === '--workshop') console.log(spectator('workshop'));
   else if (process.argv.length === 3 && process.argv[2] === '--contracts') console.log(spectator('contracts'));
-  else throw Error('用法：node pack.cjs [--player | --round | --workshop | --contracts]');
+  else if (process.argv.length === 3 && process.argv[2] === '--forest') console.log(require('./rounds/forest/kit.cjs').publish());
+  else throw Error('用法：node pack.cjs [--player | --round | --workshop | --contracts | --forest]');
 }
-module.exports = {bay, player};

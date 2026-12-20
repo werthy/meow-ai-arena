@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#153e35">
+<title>北坡伐运 · 松湾城试车台</title>
+<link rel="stylesheet" href="field.css">
+</head>
+<body>
+<main>
+  <header>
+    <div class="mast">
+      <svg viewBox="0 0 58 53" aria-hidden="true" width="58" height="53">
+        <path fill="#153e35" d="M0 12 29 0l29 12v29L29 53 0 41Z"/>
+        <path fill="#f8eacb" d="M21 7 9 24h5L5 35h13v7h6v-7h12l-8-11h5Z"/>
+        <circle cx="42" cy="18" r="6" fill="#ee873f"/>
+        <path fill="none" stroke="#f8eacb" stroke-width="2" d="M36 28h15m-13 5h11m-14 5h10"/>
+      </svg>
+      <div><p class="eyebrow">松湾城　/　奇械大赛</p><h1>北坡伐运</h1></div>
+    </div>
+    <p class="brief">采下林场的一根松木，运到东港的驳船上。<br>把整车开回出发地。<b>一张图纸，四场复测。</b></p>
+    <nav><button id="rules">赛题规则</button><button id="edit" class="solid">导入图纸</button></nav>
+  </header>
+  <section class="bar" aria-label="试车设置">
+    <div class="barGroup"><span class="status" id="role">本地试车</span><strong id="name">空场勘察</strong><div id="rigs" hidden></div></div>
+    <div class="barGroup">
+      <label>开局<select id="case" aria-label="练习开局"></select></label>
+      <button id="setup" class="adjust"><svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M1 5h16M1 13h16M6 2v6m6 2v6" stroke="currentColor" stroke-width="2"/></svg>改开局</button>
+      <button id="run" class="solid">试跑</button>
+    </div>
+  </section>
+  <div class="desk">
+    <div class="left">
+      <section class="stage" aria-label="现场画面">
+        <canvas id="main" aria-label="松湾城三维试车场"></canvas>
+        <div class="hud">
+          <div class="plate"><i></i><span id="place">北坡林场</span></div>
+          <div class="cam"><button id="focus" title="切换跟车、看木头、看泊位或俯视">跟车</button><button id="reset" title="恢复默认视角" aria-label="恢复默认视角">↺</button></div>
+        </div>
+        <div id="mission"><small id="step">01 / 05</small><span id="cue">找带橙环的标记树</span></div>
+        <div id="cover" role="status"><span id="loading">正在铺设松湾城</span><progress id="progress" max="1"></progress></div>
+      </section>
+      <section class="transport" aria-label="播放控制">
+        <button id="play" class="solid" aria-label="播放" title="空格播放或暂停">▶</button>
+        <output id="clock">0.00</output>
+        <div class="timeline"><input id="time" type="range" min="0" max="120" step="any" value="0" aria-label="回放时间"><div id="dots"></div></div>
+        <output id="end">120 s</output>
+        <select id="rate" aria-label="播放速度"><option value=".25">¼ ×</option><option value=".5">½ ×</option><option value="1" selected>1 ×</option><option value="2">2 ×</option><option value="4">4 ×</option><option value="8">8 ×</option></select>
+      </section>
+      <div id="steps" aria-label="工序验收时间"></div>
+      <div class="summary">
+        <div><span class="eyebrow" id="verdict">整趟成绩</span><b id="points">—</b></div>
+        <p id="note"></p>
+        <button id="detail">看数据</button>
+      </div>
+    </div>
+    <aside>
+      <div class="sectionTitle"><h2>行车图</h2><span id="sceneName">标准场</span></div>
+      <canvas id="map" title="点击已经驶过的轨迹跳转" aria-label="林场、轨迹、原木与泊位"></canvas>
+      <div class="legend"><span>去程</span><span>回程</span><span>原木</span></div>
+      <div class="sectionTitle"><h2>随车仪表</h2><span id="cost">预算 100 币</span></div>
+      <dl class="meters">
+        <div><dt>车速 · m/s</dt><dd id="speed">—</dd></div>
+        <div><dt>距起点 · m</dt><dd id="home">—</dd></div>
+        <div><dt>有效载运 · m</dt><dd id="carry">—</dd></div>
+        <div><dt>原木状态</dt><dd id="cargo">直立</dd></div>
+      </dl>
+      <div class="field"><h2>本场参数</h2><div id="settings"></div></div>
+    </aside>
+  </div>
+  <footer><span>拖动画面转向 · 滚轮缩放 · 空格播放 · 方向键逐帧 · 点击工序回看</span><span>松湾城　/　物理 180 Hz　控制 20 Hz</span></footer>
+  <p id="error" role="alert" hidden></p>
+</main>
+<dialog id="modal">
+  <div class="dialogHead"><h2 id="title"></h2><button id="close" aria-label="关闭">×</button></div>
+  <section id="changes" hidden>
+    <p>同一份图纸要适应下列范围。拖动滑杆或直接输入数值。可从种子开始，再微调一项。</p>
+    <div class="seed"><label>种子 <input type="number" id="seed" min="0" max="4294967295" value="7"></label><button id="roll">按种子生成</button><button id="restore">恢复标准场</button></div>
+    <div id="fields"></div>
+    <div class="actions"><button id="saveScene">导出开局</button><button id="apply" class="solid">应用并试跑</button></div>
+  </section>
+  <section id="editor" hidden>
+    <p>粘贴投稿 JSON 或从本机导入。试车不联网。开局另设，投稿中只能包含机器、驾驶程序、路点、锯条和设想。</p>
+    <div class="actions"><label class="file">选择 JSON<input id="file" type="file" accept="application/json,.json"></label><button id="check">检查报价</button><button id="save">导出投稿</button></div>
+    <textarea id="json" aria-label="图纸 JSON" spellcheck="false" placeholder="请在这里粘贴包含 design 和 script 的 JSON"></textarea>
+    <div class="actions"><label>调试时长<select id="limit"><option value="120">120 秒 · 全程</option><option value="45">45 秒</option><option value="12">12 秒</option><option value="5">5 秒</option></select></label><button id="accept" class="solid">载入并试跑</button></div>
+    <div id="bill"></div>
+  </section>
+  <section id="data" hidden></section>
+  <section id="help" hidden>
+    <p>每趟最多 120 秒，硬件 100 币。五道工序依次计分。正式评测使用标准场和三个未公开开局。三场复检分别改变起点与朝向、树位与木重，以及包含泊位的组合。所有范围都列在「改开局」中。一份图纸跑完四场，先比最低分，再比完整往返次数、总分、低报价和最后得分的总用时。</p>
+    <ol>
+      <li><b>伐倒标记树</b>　撞击速度达到 1.5 米/秒，或给一块方梁装 8 币锯条，用前端贴根锯满 1 秒。</li>
+      <li><b>原木上车</b>　先让它落地，在树旁 10 米内把它托起，离地至少 0.10 米并持续半秒。</li>
+      <li><b>带货抵港</b>　向栈桥入口有效载运至少 50 米。抵达栈桥时车仍须承载原木。</li>
+      <li><b>木留船上</b>　整根进舱、触板、脱离车体，停稳 1.5 秒。船固定系泊。</li>
+      <li><b>空车回林场</b>　原木留在船上。主梁回到出发地 5 米内，整车完整归位并停稳 1 秒。</li>
+    </ol>
+    <p>可无限次练习，正式投稿只接收一个 JSON。程序能观察车、林场、树、原木和船，不能读取质量真值、种子或场次。完整判定以工程包 RULES.md 为准，装配和程序见 WORKSHOP.md。</p>
+  </section>
+  <p id="warning" role="alert" hidden></p>
+</dialog>
+<noscript>请启用 JavaScript 并使用支持 WebGL 2 与 WebAssembly 的浏览器。</noscript>
+<script src="../../../shared/physics/kit.min.js"></script>
+<script src="../../core/joints.js"></script>
+<script src="../../core/blueprint.js"></script>
+<script src="../../core/kit.js"></script>
+<script src="../../core/prices.js"></script>
+<script src="../../core/forces.js"></script>
+<script src="../../core/fields.js"></script>
+<script src="../../core/belts.js"></script>
+<script src="../../core/engine.js"></script>
+<script src="../../worlds/bay/land.js"></script>
+<script src="../../challenges/mill/stage.js"></script>
+<script src="../../challenges/mill/control.js"></script>
+<script src="../../challenges/forest/site.js"></script>
+<script src="../../challenges/forest/run.js"></script>
+<script src="lab.js"></script>
+<script src="../../viewer/palette.js"></script>
+<script src="../../viewer/models.js"></script>
+<script src="../../viewer/belt-art.js"></script>
+<script src="../../viewer/vessel.js"></script>
+<script src="../../viewer/mill.js"></script>
+<script src="../../viewer/objectives.js"></script>
+<script src="../../worlds/bay/landscape.js"></script>
+<script src="../../worlds/bay/town.js"></script>
+<script src="../../viewer/viewer.js"></script>
+<script src="art.js"></script>
+<script src="map.js"></script>
+<script src="inputs.js"></script>
+<!-- ORGANIZER -->
+<script src="view.js"></script>
+</body>
+</html>
