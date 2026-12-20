@@ -105,6 +105,18 @@ async function main(){
     assert.match(await content('note'),/66.55/);
     await seek(4.3);assert.match(await content('cue'),/锯切/);
     await seek(100);assert.equal(await content('cue'),'全程验收通过');
+    await $('[data-rig="high"]').click();await ready();
+    await click('setup');await $('#seed').fill('207');await click('roll');await click('apply');await ready();
+    assert.equal(await content('points'),'0 / 5');
+    await seek(2);
+    await $('[data-rig="aim"]').click();await ready();
+    assert.equal(await content('points'),'5 / 5');
+    assert.equal(await content('clock'),'2.00');
+    assert.match(await content('cost'),/49.41/);
+    assert.match(p.url(),/#aim\/custom\/2\.00\//);
+    await p.reload();await ready();
+    assert.equal(await content('points'),'5 / 5');
+    assert.equal(await content('clock'),'2.00');
     assert.deepEqual(errors,[]);
     console.log('主办方回放通过同秒换车、分段跳转、播放、返程、侧锯与九种窗口检查');
   }finally{await browser.close()}

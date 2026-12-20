@@ -9,6 +9,28 @@ const kit=require('../rounds/forest/kit.cjs');
 const lab=require('../rounds/forest/lab.js');
 const truck=require('../rounds/forest/calibration.js');
 
+test('the published seal identifies the exact player manifest and referee',()=>{
+  const seal=require('../rounds/forest/SEAL.json');
+  assert.deepEqual(Object.keys(seal),['version','kit','judge','commitment']);
+  assert.equal(seal.kit,kit.sha(kit.bundle().get('SHA256SUMS')));
+  assert.equal(seal.judge,kit.judgeHash());
+});
+test('the validation comparison keeps hardware and price fixed and includes regressions',()=>{
+  const bench=require('../rounds/forest/bench.cjs');
+  const high=truck(true),aim=truck.aim();
+  assert.notEqual(high.script,aim.script);
+  assert.deepEqual({...high.design,name:aim.design.name},aim.design);
+  assert.deepEqual(high.route,aim.route);
+  const a=bench.rows('validation','high'),b=bench.rows('validation','aim');
+  assert.equal(a.length,24);
+  assert.deepEqual(a.map(o=>o.changes),b.map(o=>o.changes));
+  const wins=rows=>rows.filter(o=>o.score.points===5).length;
+  assert.deepEqual([wins(a),wins(b)],[14,18]);
+  assert.equal(a[7].score.points,0);
+  assert.equal(b[7].score.step,11846);
+  const losses=a.filter((r,i)=>r.score.points===5&&b[i].score.points<5).map(r=>r.name);
+  assert.deepEqual(losses,['208','222']);
+});
 test('one price, worst case first, then completed trips, total, price and time',()=>{
   const group=(points,cents=5000,step=10000)=>lab.aggregate(points.map(n=>({points:n,cents,step:n?step:null})));
   const ahead=(a,b)=>assert.ok(lab.compare(a,b)<0&&lab.compare(b,a)>0);
@@ -58,7 +80,7 @@ test('the player receives a self-contained simulator but no rigs, inspection fil
   assert.match(kit.html(true),/侧锯铲车/);
   for(const [name,data] of files){
     assert.doesNotMatch(name,/archive|entries|calibration|host|demo|secret|record|\.local|\.json$/i);
-    assert.doesNotMatch(data,/高栏铲车|短栏铲车|侧锯铲车|Bay\.calibration|短栏掉货|锯座比主铲|保密场地/);
+    assert.doesNotMatch(data,/高栏铲车|短栏铲车|侧锯铲车|寻树铲车|Bay\.calibration|短栏掉货|锯座比主铲|保密场地/);
     if(name!=='SHA256SUMS')assert.ok(files.get('SHA256SUMS').includes(kit.sha(data)+'  '+name+'\n'));
   }
 });

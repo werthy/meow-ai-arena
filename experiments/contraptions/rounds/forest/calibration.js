@@ -57,6 +57,19 @@ if(phase>=4&&point==last&&dist<4.2){left=speed>.4?-.8:0;right=left}
 fan0=phase==4&&z< -27&&point<last?clamp(pitch+.3*(4-speed),0,1):0`;
     return {design,script,route,plan:'主办方校准。用蜡板铲起落地原木，把铲板竖作前挡门。空车上山时开启助推。'};
   }
+  truck.aim=function(){
+    const a=truck(true);
+    a.design.name='寻树铲车';
+    a.script+=`
+if(phase==0&&m4==0){
+  err=wrap(atan2(treeZ+0.8-z,treeX-x)-heading)
+  turn=clamp(7*err-0.27*turnRate,-.65,.65)
+  left=turn
+  right=-turn
+  if(abs(err)<.018&&abs(turnRate)<.18){m4=1}
+}`;
+    return a;
+  };
   // Split the left edge from the scoop. A short passive pivot lets its
   // projecting chain shoe follow the ground while the main wedge tips up.
   truck.saw=function(){

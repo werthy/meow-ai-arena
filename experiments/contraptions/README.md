@@ -4,6 +4,14 @@
 
 第二版在 `codex/contraptions-v2` 开发。要验证的问题是，独立设计者面对陌生任务，能否在相同试跑预算下造出原理不同、观众看得懂的机器。
 
+## 松湾城 · 北坡伐运（赛前实验）
+
+[打开空场试车台](rounds/forest/index.html) · [五道验收与变化范围](challenges/forest/RULES.md) · [选手工程包](rounds/forest/START.md) · [公开实验和复跑](rounds/forest/FINDINGS.md) · [封题和主办流程](rounds/forest/README.md)
+
+从林场采伐、拾取、装车，到东港交货再空车返场。每场 120 秒、100 币。一份投稿跑标准场和三个赛前封存场。公开起点、朝向、树位、木重和泊位的变化范围，选手可查阅模拟器源码、写搜索脚本并任意改开局自测。主办方已经做过校准，尚无正式比赛成绩。
+
+运行 `node pack.cjs --forest` 生成两份离线产物。只给选手发 `.local/dist/forest-kit-38324a30f4c5.zip`。自己看 `.local/dist/forest.html`，可以在同一秒切换短栏、高栏、锯车和先对准的版本。试试种子 207。
+
 ## 松湾城第三轮 · 市政招标
 
 [打开双机回放](rounds/contracts/index.html) · [试赛复盘](rounds/contracts/RESULTS.md) · [赛制与复算](rounds/contracts/README.md) · [硬件价目与两轮回算](rounds/contracts/PRICES.md) · [报价器](core/prices.js)

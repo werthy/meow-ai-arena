@@ -1,6 +1,6 @@
 # 松湾城 · 北坡伐运
 
-[勘察林场与试车](index.html) · [五道验收](../../challenges/forest/RULES.md) · [选手上手](START.md) · [装配与驾驶](WORKSHOP.md) · [赛前摘要](SEAL.json)
+[勘察林场与试车](index.html) · [五道验收](../../challenges/forest/RULES.md) · [选手上手](START.md) · [装配与驾驶](WORKSHOP.md) · [赛前摘要](SEAL.json) · [公开实验与对照](FINDINGS.md)
 
 同一份投稿从林场起步，采伐一棵标记树，把落地原木托离地面，沿山路运到东港，卸入系泊的驳船，再把整车开回当场的出发地。预算 100 币，每场 120 秒。锯条花 8 币，贴根切满一秒。也可以靠撞击断根。只有标记树有这两种采伐响应。船身固定，原木不吸附，掉落后仍是同一件物体。
 
