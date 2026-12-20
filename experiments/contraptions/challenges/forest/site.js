@@ -69,7 +69,7 @@
       const q=blade.b.rotation(),n=hit.normal1;
       return n.x*(1-2*(q.y*q.y+q.z*q.z))+2*n.y*(q.x*q.y+q.w*q.z)+2*n.z*(q.x*q.z-q.w*q.y)>.7;
     }
-    const nearby=new Map(),marks=[];
+    const nearby=new Map(),approaches=new Map(),marks=[];
     let phase=0,held=false,aboard=false,lift=0,last=-1000,carry=0,rest=0,home=0;
     let closest=Math.hypot(x-port.x,z),maxHit=0,firstLand=null;
     const rate=e.rate;
@@ -80,6 +80,10 @@
       else e.event(['','fell','load','port','deliver'][step],
         step===1?(method==='saw'?'锯断树根':'撞断树根'):phases[step]);
     }
+    function speedAt(o,{point1,normal1:n}){
+      const v=o.b.velocityAtPoint(point1);
+      return v.x*n.x+v.y*n.y+v.z*n.z;
+    }
     function before(){
       if(phase)return;
       nearby.clear();
@@ -88,7 +92,16 @@
         if(Math.hypot(dx,dz)>1+Math.hypot(...o.size)/2)continue;
         const v=o.b.velocityAtPoint({x,y:Math.min(floor+2.72,Math.max(floor+.02,p.y)),z});
         const closing=(dx*v.x+dz*v.z)/Math.max(.01,Math.hypot(dx,dz));
-        nearby.set(o,closing);
+        // The solver can remove speed just before the first <=1 mm contact.
+        // Remember only this body's immediately preceding approach, for four steps.
+        const samples=approaches.get(o)??[];
+        while(samples.length&&samples[0].step<=e.index-4)samples.shift();
+        samples.push({step:e.index,speed:closing});
+        approaches.set(o,samples);
+        // A speculative contact can also brake, then briefly separate the two
+        // shapes. Require same-step loss along the actual near-contact normal.
+        const pair=closing>=1.5&&(o.c.contactCollider(foot.c,.002)||o.c.contactCollider(timber.c,.002));
+        nearby.set(o,{hit:Math.max(...samples.map(s=>s.speed)),pair,speed:pair?speedAt(o,pair):0});
       }
     }
     function check(){
@@ -98,7 +111,9 @@
           if(!sawn)e.event('saw','锯条咬入树根');
           sawn++;gap=0;
         }else if(++gap>rate/20)sawn=0;
-        for(const [o,hit] of nearby)if(e.contact(foot,o)||e.contact(timber,o)){
+        for(const [o,{hit,pair,speed}] of nearby){
+          if(!e.contact(foot,o)&&!e.contact(timber,o)&&
+             !(pair&&speed>=1.5&&speed-speedAt(o,pair)>=.5))continue;
           maxHit=Math.max(maxHit,hit);
           if(hit<1.5&&(o!==blade||sawn<rate))continue;
           method=hit>=1.5?'impact':'saw';

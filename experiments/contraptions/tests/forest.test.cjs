@@ -52,6 +52,13 @@ test('a slow push is insufficient. A priced blade can cut with sustained contact
   const crash=await F.run(plain(.55),{},{limit:7});
   assert.equal(crash.result.method,'impact');
   assert.equal(crash.result.phase,1);
+  // At this oblique angle the solver brakes the wedge just before contact is reported.
+  const oblique=await F.run(truck(true),{heading:-6},{limit:3});
+  assert.equal(oblique.result.method,'impact');
+  assert.ok(oblique.result.maxHit>2);
+  const miss=await F.run(truck(),{heading:8,treeZ:-57.2},{limit:4});
+  assert.equal(miss.result.method,null);
+  assert.equal(miss.result.phase,0);
 });
 test('the entire cylinder must fit on the shifted ship',()=>{
   const q={x:0,y:0,z:0,w:1};
