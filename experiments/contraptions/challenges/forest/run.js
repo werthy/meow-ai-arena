@@ -97,6 +97,16 @@
     return {...r,entry,bill,scenario:c,task:'forest',practice:limit!==seconds,
       score:{points,cents:bill.cents,step}};
   }
-  const api={run,parse,seconds,cap,hz,extra,sawPrice,trees:F.trees,fields:F.fields,conditions:F.conditions,sample:F.sample,phases:F.phases};
+  // Inspect a real field without including an organizer design in the player kit.
+  async function preview(changes={}){
+    const scenario=F.conditions(changes);
+    const r=await I.run(null,{id:'forest',seconds:1,build(e){
+      e.terrain({...M,blocks:[...M.blocks,...F.trees]});
+      F.build(e,scenario);
+      return {check(){}};
+    }});
+    return {...r,task:'forest',scenario,practice:true};
+  }
+  const api={run,preview,parse,seconds,cap,hz,extra,sawPrice,trees:F.trees,fields:F.fields,conditions:F.conditions,sample:F.sample,phases:F.phases};
   if(node)module.exports=api;else Bay.forestry=api;
 })();

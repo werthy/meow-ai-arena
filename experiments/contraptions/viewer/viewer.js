@@ -227,7 +227,7 @@
       ship=I.vessel(entry.api,run,poses,lane);
       if(decorate)decorate(entry.api,run,poses);
       else for(const o of run.shapes)if(!o.own)I.paintMill(entry.api,o,poses[o.id]);
-      trim(entry.api,run,poses,lane,accent);
+      if(run.design)trim(entry.api,run,poses,lane,accent);
       entry.mount();tick=0;
     }
     function pose(){

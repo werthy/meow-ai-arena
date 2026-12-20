@@ -60,6 +60,23 @@ test('a slow push is insufficient. A priced blade can cut with sustained contact
   assert.equal(miss.result.method,null);
   assert.equal(miss.result.phase,0);
 });
+test('the empty field uses the same trees and berth, without any vehicle',async()=>{
+  const r=await F.preview({treeX:28.7,berth:.7});
+  assert.equal(r.design,null);
+  assert.ok(!r.shapes.some(o=>o.own));
+  assert.equal(r.shapes.find(o=>o.kind==='log').at[0],28.7);
+  assert.equal(r.shapes.find(o=>o.style==='deck').at[2],.7);
+});
+test('a dedicated side saw can make the round trip below the impact threshold',async()=>{
+  const a=truck.saw(),{saw,...without}=a;
+  const r=await F.run(a);
+  assert.equal(r.result.method,'saw');
+  assert.ok(r.result.maxHit<1.5);
+  assert.deepEqual(r.result.marks,[859,1370,5152,6572,11979]);
+  assert.deepEqual(r.score,{points:5,step:11979,cents:6538});
+  assert.equal((await F.run(without,{},{limit:9})).result.phase,0);
+});
+
 test('the entire cylinder must fit on the shifted ship',()=>{
   const q={x:0,y:0,z:0,w:1};
   assert.ok(S.inHold({x:100,z:3},q,.9));

@@ -58,7 +58,7 @@
     const foot=e.item('root',[x,floor+.36,z],[.48,.72,.48],{fixed:true});
     const timber=e.item('log',[x,floor+1.72,z],[.6,.6,2],{mass:c.mass,friction:.68,
       kinematic:true,angle:-Math.PI/2,axis:[1,0,0]});
-    const log=timber.b,main=e.main.b,own=e.all.filter(o=>o.own);
+    const log=timber.b,main=e.main?.b,own=e.all.filter(o=>o.own);
     const deck=ship(e,berth),blade=e.parts.get(saw);
     let sawn=0,gap=0,method=null;
     // A chain fits the forward face of one box. Only actual, supported root contact cuts.

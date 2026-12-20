@@ -57,6 +57,19 @@ if(phase>=4&&point==last&&dist<4.2){left=speed>.4?-.8:0;right=left}
 fan0=phase==4&&z< -27&&point<last?clamp(pitch+.3*(4-speed),0,1):0`;
     return {design,script,route,plan:'主办方校准。用蜡板铲起落地原木，把铲板竖作前挡门。空车上山时开启助推。'};
   }
+  // Split the left edge from the scoop. A short passive pivot lets its
+  // projecting chain shoe follow the ground while the main wedge tips up.
+  truck.saw=function(){
+    const a=truck(true),d=a.design;
+    d.name='侧锯铲车';
+    Object.assign(d.parts[1],{at:[1.84,.126,.2875],size:[1.68,.24,2.175]});
+    d.parts.push({id:'chain',at:[1.9,.078,-1.085],size:[1.8,.14,.57],material:'wax'});
+    d.links.push({kind:'pin',a:'fork',b:'chain',speed:0,limits:[-.03,.03],p:[1.92,.08,-.8]});
+    a.saw='chain';
+    a.script=a.script.replace('撞树后','锯断后').replace('0.4:m0','0.119:m0');
+    a.plan='主办方校准。左侧锯座比主铲多伸出 12 厘米，低速贴住树根。断根之后抬起整套铲斗。';
+    return a;
+  };
   if(typeof module!=='undefined')module.exports=truck;
   else Bay.calibration=truck;
 })();
