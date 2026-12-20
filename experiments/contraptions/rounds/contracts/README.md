@@ -12,4 +12,12 @@
 
 在 `experiments/contraptions` 运行 `node --test tests/contracts.test.cjs tests/prices.test.cjs`，用主办方独立夹具验证挡坎、卸货、整车退出、误伤和报价。夹具不提供给参赛者。
 
+## 试车台
+
+Codex 每题启用一个无历史子选手，Kimi Code 使用本机订阅的 `kimi-code/k3.1-pro`。两方都通过[同一工具](TOOL.md)逐题从零设计，每题 8 次操作，每次最多 6 稿，上限 24 趟有效模拟、16 份退稿。另有 2 次整批无效的纠错、2 次按需查阅源码的机会。没有统一的现实时间限时。允许随时锁定已有有效稿。
+
+不向选手提供主办方样机、封题和往届图纸。两方可按文件和行号查阅同一份引擎、地图、装配和裁判源码，按需测量、引用旧稿和批量扫描，都不开放直接执行任意搜索代码的比赛接口。Codex 本机席靠指令遵守范围，有对话记忆。Kimi 每次在独立临时目录通过无工具 CLI 作答，提示内附本席备忘、履历及关键遥测，长度最多 12000 字符。这个试赛观察解题方式，不能据此对模型排名。
+
+`node rounds/contracts/seat.cjs unload` 读取本机席当前题面，用 UTF-8 标准输入加 `--post` 提交一批。拆迁题号为 `precision`。只有主办方明确加 `--kimi` 会调用外部服务。请求、原始回复和试车流水仅留在 `.local/contracts`。用 `node rounds/contracts/kit.cjs` 在该目录下生成独立复算包，Node 入口为包中的 `contraptions/rounds/contracts/judge.js`，调用 `await run(task, proposal)`。比赛使用同一套源码，独立包用于复核。
+
 旧题仅增加风车构造函数的导出。旧公开成绩可直接复算。若要逐字节核对第二轮赛前发放的本机专用包，请用第二轮归档提交 `09ffb91`。
